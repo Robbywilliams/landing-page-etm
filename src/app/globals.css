@@ -1,0 +1,216 @@
+@import url('https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand: #6C3FF5;
+  --brand-2: #9A7CFF;
+  --bg: #FFFFFF;
+  --ink: #14102B;
+  --mute: #5E5A73;
+  --night: #150F33;
+  --card: #FFFFFF;
+  --line: #E3E0EE;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
+  background-color: #090518;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg);
+  font-family: var(--font-figtree), system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+}
+
+/* Semantics and interaction affordance (antislop R-39) */
+a[href],
+button,
+summary,
+select,
+label[for],
+input[type="checkbox"],
+input[type="radio"],
+[role="button"] {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+}
+
+/* Visible focus outline indicator (antislop R-32) */
+:focus-visible {
+  outline: 2px solid var(--brand-2);
+  outline-offset: 3px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Respect user preference for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Memverr-style interactive stage custom cursors */
+@media (hover: hover) and (pointer: fine) {
+  .stage-reject,
+  .stage-reject * {
+    cursor: url('/brand/cursor-reject.png') 50 50, pointer !important;
+  }
+
+  .stage-approve,
+  .stage-approve * {
+    cursor: url('/brand/cursor-approve.png') 50 50, pointer !important;
+  }
+}
+
+/* Folk.app CTA Grid Layout & Scroll Reveal */
+.folk-cta-grid-wrap {
+  width: 100%;
+  container-type: inline-size;
+}
+
+.folk-cta-grid {
+  --grid-cols: 32;
+  --grid-rows: 10;
+  position: relative;
+  display: grid;
+  gap: 0;
+  width: 100%;
+  height: 31.25cqw;
+  grid-template-columns: repeat(32, 3.125cqw);
+  grid-template-rows: repeat(10, 3.125cqw);
+  background-color: #13111c;
+  background-image:
+    linear-gradient(90deg, rgba(154, 124, 255, 0.2) 1px, transparent 1px),
+    linear-gradient(rgba(154, 124, 255, 0.2) 1px, transparent 1px);
+  background-position: 0 0;
+  background-size: 3.125cqw 3.125cqw;
+  box-shadow: inset -1px -1px rgba(154, 124, 255, 0.2);
+}
+
+.folk-cta-text {
+  grid-area: 3 / 3 / span 6 / span 21;
+  background-color: #13111c;
+  box-shadow: inset 1px 1px rgba(154, 124, 255, 0.2);
+  display: flex;
+  align-items: center;
+  padding-left: clamp(1.25rem, 3.5cqw, 3.5rem);
+  padding-right: clamp(1rem, 2.5cqw, 2.5rem);
+  position: relative;
+  z-index: 2;
+}
+
+.folk-cta-action {
+  grid-area: 5 / 25 / span 2 / span 6;
+  background-color: #6c3ff5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+@media screen and (min-width: 1440px) {
+  .folk-cta-grid {
+    --grid-cols: 48;
+    --grid-rows: 14;
+    height: 29.1667cqw;
+    grid-template-columns: repeat(48, 2.08333cqw);
+    grid-template-rows: repeat(14, 2.08333cqw);
+    background-size: 2.08333cqw 2.08333cqw;
+  }
+
+  .folk-cta-text {
+    grid-area: 4 / 4 / span 8 / span 26;
+  }
+
+  .folk-cta-action {
+    grid-area: 7 / 36 / span 2 / span 10;
+  }
+}
+
+@media screen and (max-width: 991px) {
+  .folk-cta-grid {
+    --grid-cols: 24;
+    --grid-rows: 11;
+    height: 45.8333cqw;
+    grid-template-columns: repeat(24, 4.16667cqw);
+    grid-template-rows: repeat(11, 4.16667cqw);
+    background-size: 4.16667cqw 4.16667cqw;
+  }
+
+  .folk-cta-text {
+    grid-area: 3 / 3 / span 4 / span 20;
+  }
+
+  .folk-cta-action {
+    grid-area: 8 / 13 / span 2 / span 10;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .folk-cta-grid {
+    --grid-cols: 16;
+    --grid-rows: 19;
+    height: 118.75cqw;
+    grid-template-columns: repeat(16, 6.25cqw);
+    grid-template-rows: repeat(19, 6.25cqw);
+    background-size: 6.25cqw 6.25cqw;
+  }
+
+  .folk-cta-text {
+    grid-area: 3 / 3 / span 10 / span 12;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .folk-cta-action {
+    grid-area: 14 / 3 / span 3 / span 12;
+  }
+}
+
+@media screen and (max-width: 479px) {
+  .folk-cta-grid {
+    --grid-rows: 20;
+    height: 125cqw;
+    grid-template-rows: repeat(20, 6.25cqw);
+  }
+
+  .folk-cta-text {
+    grid-row: 3 / span 11;
+  }
+
+  .folk-cta-action {
+    grid-row: 15 / span 3;
+  }
+}
+
+

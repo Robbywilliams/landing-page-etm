@@ -1,26 +1,45 @@
 import type { Metadata, Viewport } from 'next';
-import { Figtree, Arvo, IBM_Plex_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { siteConfig } from '@/config/site';
 import SmoothScroll from '@/components/SmoothScroll';
 
-const figtree = Figtree({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+const figtree = localFont({
+  src: './fonts/figtree-latin-var.woff2',
   variable: '--font-figtree',
   display: 'swap',
 });
 
-const arvo = Arvo({
-  subsets: ['latin'],
-  weight: ['400', '700'],
+const arvo = localFont({
+  src: [
+    {
+      path: './fonts/arvo-latin-400.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: './fonts/arvo-latin-700.woff2',
+      weight: '700',
+      style: 'normal',
+    },
+  ],
   variable: '--font-arvo',
   display: 'swap',
 });
 
-const plexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+const plexMono = localFont({
+  src: [
+    {
+      path: './fonts/ibm-plex-mono-latin-400.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: './fonts/ibm-plex-mono-latin-500.woff2',
+      weight: '500',
+      style: 'normal',
+    },
+  ],
   variable: '--font-mono',
   display: 'swap',
 });

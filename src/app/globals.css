@@ -13,6 +13,16 @@
   --night: #150F33;
   --card: #FFFFFF;
   --line: #E3E0EE;
+
+  /* Preloader design tokens (ETM-adapted from Bucks Sauce spec) */
+  --preloader-surface: #080516;
+  --preloader-ring-1: #9A7CFF;
+  --preloader-ring-2: #7C3AED;
+  --preloader-ring-3: #4C1D95;
+  --preloader-ring-4: #080516;
+  --preloader-accent: #6C3FF5;
+  --motion-instant: 150ms;
+  --motion-fast: 300ms;
 }
 
 html {
@@ -76,6 +86,54 @@ textarea:disabled {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* ═══ Preloader ═══ */
+.preloader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background-color: var(--preloader-surface);
+  will-change: transform;
+}
+
+.preloader-circles {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.preloader-circle {
+  position: absolute;
+  width: max(110vw, 110vh);
+  height: max(110vw, 110vh);
+  border-radius: 9999px;
+  will-change: transform, opacity;
+}
+
+.preloader-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.preloader-logo {
+  position: relative;
+  z-index: 20;
+  will-change: transform, opacity;
+}
+
+.preloader-orbit-item {
+  position: absolute;
+  will-change: transform, opacity;
+  pointer-events: none;
 }
 
 /* Memverr-style interactive stage custom cursors */

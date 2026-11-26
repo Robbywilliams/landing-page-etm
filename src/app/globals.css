@@ -63,7 +63,7 @@ textarea:disabled {
 
 /* Visible focus outline indicator (antislop R-32) */
 :focus-visible {
-  outline: 2px solid var(--brand-2);
+  outline: 2px solid #6C3FF5;
   outline-offset: 3px;
 }
 
@@ -76,10 +76,36 @@ textarea:disabled {
   animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes heroFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.hero-float-slow {
+  animation: heroFloat 5.2s ease-in-out infinite;
+}
+
+.hero-float-med {
+  animation: heroFloat 4.4s ease-in-out infinite;
+}
+
+.hero-float-paused .hero-float-slow,
+.hero-float-paused .hero-float-med {
+  animation-play-state: paused;
+}
+
 /* Respect user preference for reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .hero-float-slow,
+  .hero-float-med {
+    animation: none !important;
   }
   * {
     transition-duration: 0.01ms !important;
@@ -93,34 +119,34 @@ textarea:disabled {
   position: fixed;
   inset: 0;
   z-index: 9999;
+  display: grid;
+  place-items: center;
   overflow: hidden;
-  background-color: var(--preloader-surface);
-  will-change: transform;
+  background-color: #080516;
+  will-change: opacity;
 }
 
 .preloader-circles {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   pointer-events: none;
 }
 
 .preloader-circle {
   position: absolute;
-  width: max(110vw, 110vh);
-  height: max(110vw, 110vh);
-  border-radius: 9999px;
-  will-change: transform, opacity;
+  width: 150vmax;
+  height: 150vmax;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  will-change: transform;
 }
 
 .preloader-stage {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  display: grid;
+  place-items: center;
   pointer-events: none;
 }
 

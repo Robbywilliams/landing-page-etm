@@ -36,6 +36,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['var(--font-figtree)', 'system-ui', 'sans-serif'],
+        inter: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-inter-tight)', 'var(--font-inter)', 'system-ui', 'sans-serif'],
         serif: ['var(--font-arvo)', 'Georgia', 'serif'],
         heading: ['var(--font-arvo)', 'Georgia', 'serif'],
         mono: ['var(--font-mono)', 'monospace'],

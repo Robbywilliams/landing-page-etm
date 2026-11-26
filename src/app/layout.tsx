@@ -10,6 +10,18 @@ const figtree = localFont({
   display: 'swap',
 });
 
+const inter = localFont({
+  src: './fonts/inter-latin-var.woff2',
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const interTight = localFont({
+  src: './fonts/inter-tight-latin-var.woff2',
+  variable: '--font-inter-tight',
+  display: 'swap',
+});
+
 const arvo = localFont({
   src: [
     {
@@ -63,7 +75,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#150F33',
+  themeColor: '#FFFFFF',
   width: 'device-width',
   initialScale: 1,
 };
@@ -76,9 +88,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${figtree.variable} ${arvo.variable} ${plexMono.variable}`}
+      className={`${figtree.variable} ${inter.variable} ${interTight.variable} ${arvo.variable} ${plexMono.variable}`}
     >
-      <body className="font-sans antialiased text-ink bg-bg selection:bg-brand selection:text-white">
+      <body className="font-inter antialiased text-[#111111] bg-white selection:bg-[#66E279]/35 selection:text-[#111111]">
         <SmoothScroll />
         {children}
       </body>

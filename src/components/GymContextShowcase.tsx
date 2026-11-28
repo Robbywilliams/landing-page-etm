@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLanding } from './LandingContext';
 
 interface IntegrationSource {
   id: string;
@@ -13,7 +14,7 @@ interface IntegrationSource {
   iconSvg: React.ReactNode;
 }
 
-const sources: IntegrationSource[] = [
+const sourcesId: IntegrationSource[] = [
   {
     id: 'turnstile',
     name: 'Gate Face ID & Scan QR',
@@ -87,6 +88,59 @@ const sources: IntegrationSource[] = [
   },
 ];
 
+const sourcesEn: IntegrationSource[] = [
+  {
+    id: 'turnstile',
+    name: 'Face ID & QR Turnstile Gate',
+    count: '1,420 check-in scans today',
+    iconBg: 'bg-blue-50 text-blue-600 border border-blue-200/60',
+    iconColor: 'text-blue-600',
+    ballColor: '#2563EB',
+    category: 'access',
+    iconSvg: sourcesId[0].iconSvg,
+  },
+  {
+    id: 'whatsapp',
+    name: 'WhatsApp CRM Gateway',
+    count: '284 automated renewal notices sent',
+    iconBg: 'bg-emerald-50 text-emerald-600 border border-emerald-200/60',
+    iconColor: 'text-emerald-600',
+    ballColor: '#10B981',
+    category: 'retention',
+    iconSvg: sourcesId[1].iconSvg,
+  },
+  {
+    id: 'pos',
+    name: 'POS Cashier & Pro Shop',
+    count: '126 transactions closed today',
+    iconBg: 'bg-amber-50 text-amber-600 border border-amber-200/60',
+    iconColor: 'text-amber-600',
+    ballColor: '#F59E0B',
+    category: 'finance',
+    iconSvg: sourcesId[2].iconSvg,
+  },
+  {
+    id: 'qris',
+    name: 'Digital Payments & EDC',
+    count: 'Rp 42.5M auto-reconciliation',
+    iconBg: 'bg-teal-50 text-teal-600 border border-teal-200/60',
+    iconColor: 'text-teal-600',
+    ballColor: '#0D9488',
+    category: 'finance',
+    iconSvg: sourcesId[3].iconSvg,
+  },
+  {
+    id: 'trainer',
+    name: 'Trainer & Class Schedule',
+    count: '38 verified active sessions',
+    iconBg: 'bg-purple-50 text-purple-600 border border-purple-200/60',
+    iconColor: 'text-purple-600',
+    ballColor: '#8B5CF6',
+    category: 'trainer',
+    iconSvg: sourcesId[4].iconSvg,
+  },
+];
+
 interface LineCoords {
   x1: number;
   y1: number;
@@ -95,10 +149,11 @@ interface LineCoords {
 }
 
 export default function GymContextShowcase() {
+  const { lang, isAnimationsPaused: isPaused, toggleAnimationsPaused } = useLanding();
+  const sources = lang === 'en' ? sourcesEn : sourcesId;
   const [activeSource, setActiveSource] = useState<string | null>(null);
   const [pupilOffset, setPupilOffset] = useState({ x: 0, y: 0 });
   const [isBlinking, setIsBlinking] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
   const isInteractingRef = useRef(false);
   const isPausedRef = useRef(false);
 
@@ -281,40 +336,48 @@ export default function GymContextShowcase() {
   };
 
   return (
-    <section id="integrasi-ekosistem" className="relative w-full bg-white pt-8 sm:pt-14 pb-24 md:pb-36">
+    <section id="integrasi-ekosistem" data-nav-theme="light" className="relative w-full bg-white pt-8 sm:pt-14 pb-24 md:pb-36">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* ═══ 1. HEADER SECTION (MEMVERR EDITORIAL STYLE & PROPORTIONAL SCALE) ═══ */}
+        {/* ═══ 1. HEADER SECTION ═══ */}
         <div className="text-left mb-14 sm:mb-18">
-          <h2 className="font-serif font-normal text-2xl sm:text-4xl lg:text-[42px] leading-[1.18] tracking-[-0.02em] text-slate-900 max-w-2xl">
-            Semua operasional gym, terhubung dalam satu sistem.
+          <h2 className="font-display font-semibold text-[24px] sm:text-[30px] lg:text-[34px] leading-[1.2] tracking-[-0.025em] text-slate-900 max-w-2xl">
+            {lang === 'en'
+              ? 'All gym operations, unified in one platform.'
+              : 'Semua operasional gym, terhubung dalam satu sistem.'}
           </h2>
 
           {/* 3 Value Pillars */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-14 mt-10 sm:mt-12 pt-8 sm:pt-10 border-t border-slate-200/80">
             <div>
               <h3 className="font-semibold text-base sm:text-lg text-slate-900 tracking-tight">
-                Data member terpusat real-time
+                {lang === 'en' ? 'Centralized real-time member data' : 'Data member terpusat real-time'}
               </h3>
               <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-                Tidak ada lagi member masuk tanpa kartu aktif atau pencatatan ganda. Data check-in turnstile gate otomatis terhubung ke kasir dan laporan.
+                {lang === 'en'
+                  ? 'No more unauthorized entries or double records. Turnstile check-in data automatically syncs with POS cashiers and reports.'
+                  : 'Tidak ada lagi member masuk tanpa kartu aktif atau pencatatan ganda. Data check-in turnstile gate otomatis terhubung ke kasir dan laporan.'}
               </p>
             </div>
 
             <div>
               <h3 className="font-semibold text-base sm:text-lg text-slate-900 tracking-tight">
-                Otomatisasi tanpa kerja berulang
+                {lang === 'en' ? 'Automation without repetitive tasks' : 'Otomatisasi tanpa kerja berulang'}
               </h3>
               <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-                Kirim pesan tagihan perpanjangan dan konfirmasi sesi PT otomatis via WhatsApp tanpa perlu staf front-desk mengetik satu per satu.
+                {lang === 'en'
+                  ? 'Send automated WhatsApp renewal invoices and PT session confirmations without front-desk staff typing one by one.'
+                  : 'Kirim pesan tagihan perpanjangan dan konfirmasi sesi PT otomatis via WhatsApp tanpa perlu staf front-desk mengetik satu per satu.'}
               </p>
             </div>
 
             <div>
               <h3 className="font-semibold text-base sm:text-lg text-slate-900 tracking-tight">
-                Keputusan bisnis lebih akurat
+                {lang === 'en' ? 'Accurate data-driven business decisions' : 'Keputusan bisnis lebih akurat'}
               </h3>
               <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-                Pantau omzet harian, sisa sesi member, hingga bagi hasil komisi trainer dalam hitungan detik tanpa tunggu rekap manual akhir bulan.
+                {lang === 'en'
+                  ? 'Track daily revenue, member session balances, and trainer commissions in seconds without waiting for end-of-month manual recaps.'
+                  : 'Pantau omzet harian, sisa sesi member, hingga bagi hasil komisi trainer dalam hitungan detik tanpa tunggu rekap manual akhir bulan.'}
               </p>
             </div>
           </div>
@@ -460,7 +523,7 @@ export default function GymContextShowcase() {
               {/* ═══ EXACT NOTION FACE HUB NODE (MELIRIK-LIRIK) ═══ */}
               <div
                 ref={faceRef}
-                title="Sistem Cerdas COAD"
+                title={lang === 'en' ? 'COAD Intelligent Core' : 'Sistem Cerdas COAD'}
                 onMouseEnter={() => {
                   isInteractingRef.current = true;
                   setPupilOffset({ x: 0, y: 0 });
@@ -559,7 +622,9 @@ export default function GymContextShowcase() {
                           <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM16.5 13.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75ZM16.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 16.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75Z" />
                         </svg>
                       </div>
-                      <span className="text-sm sm:text-[15px] font-bold text-slate-900 tracking-tight">Check-in Presensi</span>
+                      <span className="text-sm sm:text-[15px] font-bold text-slate-900 tracking-tight">
+                        {lang === 'en' ? 'Check-in & Gate Access' : 'Check-in Presensi'}
+                      </span>
                     </div>
                     {/* Notion-style skeleton lines */}
                     <div className="space-y-2 pl-8.5">
@@ -577,7 +642,9 @@ export default function GymContextShowcase() {
                           <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
                         </svg>
                       </div>
-                      <span className="text-sm sm:text-[15px] font-bold text-slate-900 tracking-tight">Kasir POS</span>
+                      <span className="text-sm sm:text-[15px] font-bold text-slate-900 tracking-tight">
+                        {lang === 'en' ? 'POS Cashier' : 'Kasir POS'}
+                      </span>
                     </div>
                     {/* Notion-style skeleton lines */}
                     <div className="space-y-2 pl-8.5">
@@ -595,7 +662,9 @@ export default function GymContextShowcase() {
                           <path strokeLinecap="round" strokeLinejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z" />
                         </svg>
                       </div>
-                      <span className="text-sm sm:text-[15px] font-bold text-slate-900 tracking-tight">Data Coach</span>
+                      <span className="text-sm sm:text-[15px] font-bold text-slate-900 tracking-tight">
+                        {lang === 'en' ? 'Trainer Sessions' : 'Data Coach'}
+                      </span>
                     </div>
                     {/* Notion-style skeleton lines */}
                     <div className="space-y-2 pl-8.5">
@@ -631,9 +700,9 @@ export default function GymContextShowcase() {
           <div className="flex justify-end mt-3 sm:mt-4">
             <button
               type="button"
-              onClick={() => setIsPaused((prev) => !prev)}
-              title={isPaused ? 'Lanjutkan animasi' : 'Jeda animasi'}
-              aria-label={isPaused ? 'Lanjutkan animasi' : 'Jeda animasi'}
+              onClick={toggleAnimationsPaused}
+              title={isPaused ? (lang === 'en' ? 'Resume animation' : 'Lanjutkan animasi') : (lang === 'en' ? 'Pause animation' : 'Jeda animasi')}
+              aria-label={isPaused ? (lang === 'en' ? 'Resume animation' : 'Lanjutkan animasi') : (lang === 'en' ? 'Pause animation' : 'Jeda animasi')}
               className="w-8 h-8 rounded-full bg-white border border-slate-200/90 shadow-xs flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer"
             >
               {isPaused ? (

@@ -38,8 +38,16 @@ html {
 body {
   min-height: 100vh;
   background-color: var(--bg);
-  font-family: var(--font-figtree), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   overflow-x: clip;
+}
+
+/* Attio-inspired Inter geometric typography for Hero Section */
+.hero-typography {
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Semantics and interaction affordance (antislop R-39) */
@@ -74,6 +82,34 @@ textarea:disabled {
 
 .animate-fadeIn {
   animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ═══ ATTIO-STYLE BORDER BEAM (SVG RECT + RESIZEOBSERVER) ═══ */
+@keyframes attioBorderSpin {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-attio-beam {
+  animation: attioBorderSpin 4s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-attio-beam {
+    animation: none !important;
+    display: none;
+  }
+}
+
+[data-animation-paused="true"] .animate-attio-beam,
+.animation-paused .animate-attio-beam,
+.hero-float-paused .animate-attio-beam {
+  animation-play-state: paused !important;
 }
 
 @keyframes heroFloat {

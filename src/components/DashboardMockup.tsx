@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
+import { useLanding } from './LandingContext';
 
 type TabType =
   | 'dashboard'
@@ -141,7 +142,12 @@ interface CheckinItem {
   status: string;
 }
 
-export default function DashboardMockup() {
+export default function DashboardMockup({
+  embeddedInFrame = false,
+}: {
+  embeddedInFrame?: boolean;
+}) {
+  const { lang } = useLanding();
   const [activeTab, setActiveTab] = useState<TabType>('dashboard');
   const [trendFilter, setTrendFilter] = useState<TimeFilter>('7days');
   const [presensiFilter, setPresensiFilter] = useState<TimeFilter>('7days');
@@ -160,7 +166,7 @@ export default function DashboardMockup() {
   const [checkinSuccessMsg, setCheckinSuccessMsg] = useState<string | null>(null);
   const [checkinRecords, setCheckinRecords] = useState<CheckinItem[]>([
     { id: 'c1', time: '08:31 WIB', name: 'Maya Putri', code: 'M-0006', status: 'Check-in Berhasil' },
-    { id: 'c2', time: '08:31 WIB', name: 'Member Stress 100', code: 'M-0100', status: 'Check-in Berhasil' },
+    { id: 'c2', time: '08:31 WIB', name: 'Dimas Setiawan', code: 'M-0100', status: 'Check-in Berhasil' },
   ]);
 
   // Member Search & Selected Modal State
@@ -186,14 +192,20 @@ export default function DashboardMockup() {
   }) => {
     setFollowUpMember(member);
     setFollowUpMessage(
-      `Halo ${member.name}, membership gym Anda di COAD telah berakhir pada ${member.expiredDate}. Apakah ingin kami bantu untuk perpanjangan? Terima kasih.`
+      lang === 'en'
+        ? `Hello ${member.name}, your gym membership at COAD expired on ${member.expiredDate}. Would you like us to assist with renewal? Thank you.`
+        : `Halo ${member.name}, membership gym Anda di COAD telah berakhir pada ${member.expiredDate}. Apakah ingin kami bantu untuk perpanjangan? Terima kasih.`
     );
     setFollowUpNotes('');
   };
 
   const handleMarkFollowUpDone = () => {
     if (!followUpMember) return;
-    setFollowUpToast(`Follow-up untuk ${followUpMember.name} berhasil ditandai!`);
+    setFollowUpToast(
+      lang === 'en'
+        ? `Follow-up for ${followUpMember.name} recorded successfully.`
+        : `Follow-up untuk ${followUpMember.name} berhasil ditandai!`
+    );
     setFollowUpMember(null);
     setTimeout(() => {
       setFollowUpToast(null);
@@ -236,14 +248,14 @@ export default function DashboardMockup() {
 
   // Real member data extracted from MCL Fit Club COAD
   const membersData: MemberItem[] = [
-    { code: 'M-0315', name: 'Member Stress 315', phone: '081901000315', status: 'Aktif (8 Sesi)', package: 'Boxing 10 Sesi', statusType: 'active' },
-    { code: 'M-0314', name: 'Member Stress 314', phone: '081901000314', status: 'Aktif (9 Sesi)', package: 'Boxing 10 Sesi', statusType: 'active' },
-    { code: 'M-0313', name: 'Member Stress 313', phone: '081901000313', status: 'Aktif (10 Sesi)', package: 'Boxing 10 Sesi', statusType: 'active' },
-    { code: 'M-0312', name: 'Member Stress 312', phone: '081901000312', status: 'Aktif (8 Sesi)', package: 'Boxing 10 Sesi', statusType: 'active' },
-    { code: 'M-0311', name: 'Member Stress 311', phone: '081901000311', status: 'Aktif (9 Sesi)', package: 'Boxing 10 Sesi', statusType: 'active' },
-    { code: 'M-0310', name: 'Member Stress 310', phone: '081901000310', status: 'Aktif (10 Sesi)', package: 'Boxing 10 Sesi', statusType: 'active' },
-    { code: 'M-0283', name: 'Member Stress 283', phone: '081901000283', status: 'Expired', package: 'Promo Opening 3+1', statusType: 'expired' },
-    { code: 'M-0282', name: 'Member Stress 282', phone: '081901000282', status: 'Expired', package: 'Couple Promo', statusType: 'expired' },
+    { code: 'M-0315', name: 'Bagus Ramadhan', phone: '081901000315', status: 'Aktif (8 Sesi)', package: 'Boxing 10 Sesi', statusType: 'active' },
+    { code: 'M-0314', name: 'Rendra Kurnia', phone: '081901000314', status: 'Aktif (9 Sesi)', package: 'Boxing 10 Sesi', statusType: 'active' },
+    { code: 'M-0313', name: 'Farhan Alamsyah', phone: '081901000313', status: 'Aktif (10 Sesi)', package: 'Boxing 10 Sesi', statusType: 'active' },
+    { code: 'M-0312', name: 'Doni Haryanto', phone: '081901000312', status: 'Aktif (8 Sesi)', package: 'Boxing 10 Sesi', statusType: 'active' },
+    { code: 'M-0311', name: 'Fajar Nugroho', phone: '081901000311', status: 'Aktif (9 Sesi)', package: 'Boxing 10 Sesi', statusType: 'active' },
+    { code: 'M-0310', name: 'Gilang Saputra', phone: '081901000310', status: 'Aktif (10 Sesi)', package: 'Boxing 10 Sesi', statusType: 'active' },
+    { code: 'M-0283', name: 'Budi Santoso', phone: '081901000283', status: 'Expired', package: 'Promo Opening 3+1', statusType: 'expired' },
+    { code: 'M-0282', name: 'Rian Pratama', phone: '081901000282', status: 'Expired', package: 'Couple Promo', statusType: 'expired' },
     { code: 'M-0006', name: 'Maya Putri', phone: '081234567890', status: 'Aktif (30 Hari)', package: 'Gold Member', statusType: 'active' },
   ];
 
@@ -358,7 +370,7 @@ export default function DashboardMockup() {
     {
       invoice: 'TM-20260629-ST204635-0360',
       date: '29 Jun 2026',
-      member: 'Member Stress 285',
+      member: 'Hendra Prasetyo',
       package: 'Promo Opening 3+1',
       total: 'Rp 600.000',
       method: 'Transfer',
@@ -367,7 +379,7 @@ export default function DashboardMockup() {
     {
       invoice: 'TM-20260630-ST204635-0359',
       date: '30 Jun 2026',
-      member: 'Member Stress 284',
+      member: 'Eko Wahyudi',
       package: 'Presale 3+1',
       total: 'Rp 525.000',
       method: 'QRIS',
@@ -376,7 +388,7 @@ export default function DashboardMockup() {
     {
       invoice: 'TM-20250929-ST204635-0358',
       date: '29 Sep 2025',
-      member: 'Member Stress 283',
+      member: 'Budi Santoso',
       package: 'Paket Tahunan',
       total: 'Rp 3.500.000',
       method: 'Tunai',
@@ -385,7 +397,7 @@ export default function DashboardMockup() {
     {
       invoice: 'TM-20260831-ST204635-0357',
       date: '31 Agt 2026',
-      member: 'Member Stress 282',
+      member: 'Rian Pratama',
       package: 'Paket Bulanan Regular',
       total: 'Rp 350.000',
       method: 'Transfer',
@@ -394,7 +406,7 @@ export default function DashboardMockup() {
     {
       invoice: 'TM-20260924-ST204635-0356',
       date: '24 Sep 2026',
-      member: 'Member Stress 281',
+      member: 'Ilham Firmansyah',
       package: 'Paket Harian',
       total: 'Rp 50.000',
       method: 'QRIS',
@@ -530,7 +542,7 @@ export default function DashboardMockup() {
     {
       invoice: 'TM-20261114-ST204635-0390',
       date: '14 Nov 2026',
-      member: 'Member Stress 315',
+      member: 'Bagus Ramadhan',
       sessionPackage: 'Boxing 10 Sesi',
       coach: 'Coach Sarah Anastasya',
       total: 'Rp 500.000',
@@ -540,7 +552,7 @@ export default function DashboardMockup() {
     {
       invoice: 'TM-20261115-ST204635-0389',
       date: '15 Nov 2026',
-      member: 'Member Stress 314',
+      member: 'Rendra Kurnia',
       sessionPackage: 'Boxing 10 Sesi',
       coach: 'Coach Anton Pratama',
       total: 'Rp 500.000',
@@ -550,7 +562,7 @@ export default function DashboardMockup() {
     {
       invoice: 'TM-20261116-ST204635-0388',
       date: '16 Nov 2026',
-      member: 'Member Stress 313',
+      member: 'Farhan Alamsyah',
       sessionPackage: 'Boxing 10 Sesi',
       coach: 'Coach Sarah Anastasya',
       total: 'Rp 500.000',
@@ -560,7 +572,7 @@ export default function DashboardMockup() {
     {
       invoice: 'TM-20261117-ST204635-0387',
       date: '17 Nov 2026',
-      member: 'Member Stress 312',
+      member: 'Doni Haryanto',
       sessionPackage: 'Boxing 10 Sesi',
       coach: 'Coach Anton Pratama',
       total: 'Rp 500.000',
@@ -817,8 +829,20 @@ export default function DashboardMockup() {
     setTimeout(() => setCheckinSuccessMsg(null), 3500);
   };
 
+  const navBtnBase =
+    'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs whitespace-nowrap transition cursor-pointer text-left w-full';
+
+  const navGroupCls =
+    'hidden md:flex items-center justify-between px-3 mt-4 mb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase';
+
   return (
-    <div className="w-full max-w-6xl mx-auto rounded-xl md:rounded-2xl border border-slate-200/90 bg-white shadow-[0_25px_65px_-12px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.06)] overflow-hidden text-left transition-all relative select-none font-sans text-slate-800">
+    <div
+      className={
+        embeddedInFrame
+          ? 'w-full bg-white text-left transition-all relative select-none font-sans text-slate-800'
+          : 'w-full max-w-6xl mx-auto rounded-xl md:rounded-2xl border border-slate-200/90 bg-white shadow-[0_25px_65px_-12px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.06)] overflow-hidden text-left transition-all relative select-none font-sans text-slate-800'
+      }
+    >
       
       {/* ═══ 1. TOP NAVBAR (100% MATCH COAD) ═══ */}
       <header className="flex items-center justify-between h-14 px-4 sm:px-6 bg-white border-b border-slate-200/80 z-20 relative">
@@ -853,7 +877,7 @@ export default function DashboardMockup() {
                   setActiveTab('members');
                 }
               }}
-              placeholder="Cari"
+              placeholder={lang === 'en' ? 'Search' : 'Cari'}
               className="w-full bg-transparent border-none text-xs text-slate-800 placeholder-slate-400 focus:outline-none"
             />
           </div>
@@ -862,7 +886,7 @@ export default function DashboardMockup() {
           <button
             onClick={() => setShowNotifications((prev) => !prev)}
             className="relative p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition cursor-pointer"
-            title="Notifikasi"
+            title={lang === 'en' ? 'Notifications' : 'Notifikasi'}
             aria-expanded={showNotifications}
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -888,7 +912,7 @@ export default function DashboardMockup() {
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-white">
             <div className="flex items-center gap-2">
-              <h4 className="text-sm font-bold text-slate-900">Notifikasi</h4>
+              <h4 className="text-sm font-bold text-slate-900">{lang === 'en' ? 'Notifications' : 'Notifikasi'}</h4>
               {unreadCount > 0 && (
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100">
                   {unreadCount}
@@ -900,12 +924,12 @@ export default function DashboardMockup() {
                 onClick={() => setUnreadCount(0)}
                 className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 transition cursor-pointer"
               >
-                Tandai semua sudah dibaca
+                {lang === 'en' ? 'Mark all as read' : 'Tandai semua sudah dibaca'}
               </button>
               <button
                 onClick={() => setShowNotifications(false)}
                 className="text-slate-400 hover:text-slate-700 text-sm font-bold cursor-pointer p-1"
-                title="Tutup notifikasi"
+                title={lang === 'en' ? 'Close notifications' : 'Tutup notifikasi'}
               >
                 ✕
               </button>
@@ -928,15 +952,15 @@ export default function DashboardMockup() {
                 </svg>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-slate-900">Membership Segera Berakhir (H-3)</p>
+                <p className="text-xs font-bold text-slate-900">{lang === 'en' ? 'Membership Expiring Soon (D-3)' : 'Membership Segera Berakhir (H-3)'}</p>
                 <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                  Membership Member Stress 232 (M-0232) akan berakhir pada 26-11-2026.
+                  {lang === 'en' ? 'Membership Siti Rahma (M-0232) will expire on 26-11-2026.' : 'Membership Siti Rahma (M-0232) akan berakhir pada 26-11-2026.'}
                 </p>
                 <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-1 font-sans">
                   <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <span>9 jam yang lalu</span>
+                  <span>{lang === 'en' ? '9 hours ago' : '9 jam yang lalu'}</span>
                 </p>
               </div>
             </div>
@@ -955,15 +979,15 @@ export default function DashboardMockup() {
                 </svg>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-slate-900">Membership Segera Berakhir (H-3)</p>
+                <p className="text-xs font-bold text-slate-900">{lang === 'en' ? 'Membership Expiring Soon (D-3)' : 'Membership Segera Berakhir (H-3)'}</p>
                 <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                  Membership Member Stress 218 (M-0218) akan berakhir pada 26-11-2026.
+                  {lang === 'en' ? 'Membership Aditya Putra (M-0218) will expire on 26-11-2026.' : 'Membership Aditya Putra (M-0218) akan berakhir pada 26-11-2026.'}
                 </p>
                 <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-1 font-sans">
                   <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <span>9 jam yang lalu</span>
+                  <span>{lang === 'en' ? '9 hours ago' : '9 jam yang lalu'}</span>
                 </p>
               </div>
             </div>
@@ -982,15 +1006,15 @@ export default function DashboardMockup() {
                 </svg>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-slate-900">Membership Segera Berakhir (H-3)</p>
+                <p className="text-xs font-bold text-slate-900">{lang === 'en' ? 'Membership Expiring Soon (D-3)' : 'Membership Segera Berakhir (H-3)'}</p>
                 <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                  Membership Member Stress 197 (M-0197) akan berakhir pada 26-11-2026.
+                  {lang === 'en' ? 'Membership Reza Gunawan (M-0197) will expire on 26-11-2026.' : 'Membership Reza Gunawan (M-0197) akan berakhir pada 26-11-2026.'}
                 </p>
                 <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-1 font-sans">
                   <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <span>9 jam yang lalu</span>
+                  <span>{lang === 'en' ? '9 hours ago' : '9 jam yang lalu'}</span>
                 </p>
               </div>
             </div>
@@ -1009,15 +1033,15 @@ export default function DashboardMockup() {
                 </svg>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-slate-900">Membership Telah Berakhir</p>
+                <p className="text-xs font-bold text-slate-900">{lang === 'en' ? 'Membership Expired' : 'Membership Telah Berakhir'}</p>
                 <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                  Membership Member Stress 228 (M-0228) telah berakhir pada 22-11-2026.
+                  {lang === 'en' ? 'Membership Tari Lestari (M-0228) expired on 22-11-2026.' : 'Membership Tari Lestari (M-0228) telah berakhir pada 22-11-2026.'}
                 </p>
                 <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-1 font-sans">
                   <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <span>9 jam yang lalu</span>
+                  <span>{lang === 'en' ? '9 hours ago' : '9 jam yang lalu'}</span>
                 </p>
               </div>
             </div>
@@ -1029,7 +1053,7 @@ export default function DashboardMockup() {
               onClick={() => setShowNotifications(false)}
               className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition cursor-pointer shadow-2xs"
             >
-              Selanjutnya
+              {lang === 'en' ? 'Next' : 'Selanjutnya'}
             </button>
           </div>
         </div>
@@ -1045,7 +1069,7 @@ export default function DashboardMockup() {
             {/* 1. Dashboard - heroicon-o-home */}
             <button
               onClick={() => setActiveTab('dashboard')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} font-semibold ${
                 activeTab === 'dashboard'
                   ? 'bg-slate-900 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
@@ -1060,7 +1084,7 @@ export default function DashboardMockup() {
             {/* 2. Check-in Presensi - heroicon-o-qr-code */}
             <button
               onClick={() => setActiveTab('checkin')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} font-semibold ${
                 activeTab === 'checkin'
                   ? 'bg-slate-900 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
@@ -1070,11 +1094,11 @@ export default function DashboardMockup() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM16.5 13.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75ZM16.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 16.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75Z" />
               </svg>
-              <span>Check-in Presensi</span>
+              <span>{lang === 'en' ? 'Check-in Attendance' : 'Check-in Presensi'}</span>
             </button>
 
             {/* GROUP: MEMBERSHIP */}
-            <div className="hidden md:flex items-center justify-between px-3 mt-4 mb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+            <div className={navGroupCls}>
               <span>MEMBERSHIP</span>
               <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
@@ -1084,50 +1108,50 @@ export default function DashboardMockup() {
             {/* 3. Data Member - heroicon-o-users */}
             <button
               onClick={() => setActiveTab('members')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'members'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
               </svg>
-              <span>Data Member</span>
+              <span>{lang === 'en' ? 'Member Data' : 'Data Member'}</span>
             </button>
 
             {/* 4. Paket Membership - heroicon-o-archive-box */}
             <button
               onClick={() => setActiveTab('packages')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'packages'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
               </svg>
-              <span>Paket Membership</span>
+              <span>{lang === 'en' ? 'Membership Plans' : 'Paket Membership'}</span>
             </button>
 
             {/* 5. Riwayat Membership - heroicon-o-credit-card */}
             <button
               onClick={() => setActiveTab('membership-transactions')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'membership-transactions'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
               </svg>
-              <span>Riwayat Membership</span>
+              <span>{lang === 'en' ? 'Membership History' : 'Riwayat Membership'}</span>
             </button>
 
             {/* GROUP: PERSONAL TRAINER */}
-            <div className="hidden md:flex items-center justify-between px-3 mt-4 mb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+            <div className={navGroupCls}>
               <span>PERSONAL TRAINER</span>
               <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
@@ -1137,25 +1161,25 @@ export default function DashboardMockup() {
             {/* 6. Data Coach - heroicon-o-identification */}
             <button
               onClick={() => setActiveTab('coaches')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'coaches'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z" />
               </svg>
-              <span>Data Coach</span>
+              <span>{lang === 'en' ? 'Coach Data' : 'Data Coach'}</span>
             </button>
 
             {/* 7. Add-on - heroicon-o-bookmark-square */}
             <button
               onClick={() => setActiveTab('addon')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'addon'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -1167,21 +1191,21 @@ export default function DashboardMockup() {
             {/* 8. Riwayat Add-on - heroicon-o-banknotes */}
             <button
               onClick={() => setActiveTab('addon-transactions')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'addon-transactions'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
               </svg>
-              <span>Riwayat Add-on</span>
+              <span>{lang === 'en' ? 'Add-on History' : 'Riwayat Add-on'}</span>
             </button>
 
             {/* GROUP: KASIR */}
-            <div className="hidden md:flex items-center justify-between px-3 mt-4 mb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-              <span>KASIR</span>
+            <div className={navGroupCls}>
+              <span>{lang === 'en' ? 'CASHIER' : 'KASIR'}</span>
               <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
               </svg>
@@ -1190,36 +1214,36 @@ export default function DashboardMockup() {
             {/* 9. Kasir POS - heroicon-o-shopping-cart */}
             <button
               onClick={() => setActiveTab('pos')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'pos'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
               </svg>
-              <span>Kasir POS</span>
+              <span>{lang === 'en' ? 'POS Cashier' : 'Kasir POS'}</span>
             </button>
 
             {/* 10. Riwayat Kasir - heroicon-o-receipt-percent */}
             <button
               onClick={() => setActiveTab('pos-transactions')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'pos-transactions'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="m9 14.25 6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185ZM9.75 9h.008v.008H9.75V9Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm4.125 4.5h.008v.008h-.008V13.5Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
               </svg>
-              <span>Riwayat Kasir</span>
+              <span>{lang === 'en' ? 'Cashier History' : 'Riwayat Kasir'}</span>
             </button>
 
             {/* GROUP: PRODUK */}
-            <div className="hidden md:flex items-center justify-between px-3 mt-4 mb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-              <span>PRODUK</span>
+            <div className={navGroupCls}>
+              <span>{lang === 'en' ? 'PRODUCTS' : 'PRODUK'}</span>
               <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
               </svg>
@@ -1228,67 +1252,67 @@ export default function DashboardMockup() {
             {/* 11. Produk - heroicon-o-cube */}
             <button
               onClick={() => setActiveTab('products')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'products'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
               </svg>
-              <span>Produk</span>
+              <span>{lang === 'en' ? 'Products' : 'Produk'}</span>
             </button>
 
             {/* 12. Kategori Produk - heroicon-o-tag */}
             <button
               onClick={() => setActiveTab('product-categories')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'product-categories'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 6h.008v.008H6V6Z" />
               </svg>
-              <span>Kategori Produk</span>
+              <span>{lang === 'en' ? 'Product Categories' : 'Kategori Produk'}</span>
             </button>
 
             {/* 13. Satuan - heroicon-o-cube */}
             <button
               onClick={() => setActiveTab('product-units')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'product-units'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
               </svg>
-              <span>Satuan</span>
+              <span>{lang === 'en' ? 'Units' : 'Satuan'}</span>
             </button>
 
             {/* 14. Stok Opname - heroicon-o-clipboard-document-list */}
             <button
               onClick={() => setActiveTab('stock-opname')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'stock-opname'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" />
               </svg>
-              <span>Stok Opname</span>
+              <span>{lang === 'en' ? 'Stock Audit' : 'Stok Opname'}</span>
             </button>
 
             {/* GROUP: LAPORAN */}
-            <div className="hidden md:flex items-center justify-between px-3 mt-4 mb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-              <span>LAPORAN</span>
+            <div className={navGroupCls}>
+              <span>{lang === 'en' ? 'REPORTS' : 'LAPORAN'}</span>
               <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
               </svg>
@@ -1297,25 +1321,25 @@ export default function DashboardMockup() {
             {/* 15. Laporan Transaksi - heroicon-o-chart-bar */}
             <button
               onClick={() => setActiveTab('transaction-reports')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'transaction-reports'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
               </svg>
-              <span>Laporan Transaksi</span>
+              <span>{lang === 'en' ? 'Transaction Reports' : 'Laporan Transaksi'}</span>
             </button>
 
             {/* 16. Laporan Presensi - Table Grid (1 header row + 3 split rows) */}
             <button
               onClick={() => setActiveTab('attendance-reports')}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-left w-full ${
+              className={`${navBtnBase} ${
                 activeTab === 'attendance-reports'
                   ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
@@ -1325,7 +1349,7 @@ export default function DashboardMockup() {
                 <path d="M3 16.5h18" />
                 <path d="M12 7.5v13.5" />
               </svg>
-              <span>Laporan Presensi</span>
+              <span>{lang === 'en' ? 'Attendance Reports' : 'Laporan Presensi'}</span>
             </button>
           </nav>
         </aside>
@@ -1342,7 +1366,7 @@ export default function DashboardMockup() {
                   Dashboard
                 </h1>
                 <div className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 shadow-2xs self-start sm:self-auto">
-                  Senin, 23 November 2026
+                  {lang === 'en' ? 'Monday, 23 November 2026' : 'Senin, 23 November 2026'}
                 </div>
               </div>
 
@@ -1350,36 +1374,64 @@ export default function DashboardMockup() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 
                 {/* 1.1 Pemasukan Card (100% Exact Authentic COAD) */}
-                <div className="relative rounded-2xl overflow-hidden shadow-xs border border-slate-200/50 bg-[#1dabe6]">
-                  <Image
-                    src="/brand/coad-card-pemasukan.png"
-                    alt="Pemasukan: Rp 0, Belum ada transaksi"
-                    width={496}
-                    height={120}
-                    className="w-full h-auto object-cover block"
-                    priority
-                    unoptimized
-                  />
-                </div>
+                {lang === 'en' ? (
+                  <div className="relative rounded-2xl overflow-hidden shadow-xs border border-slate-200/50 bg-[#1dabe6] p-5 text-white flex flex-col justify-between min-h-[120px]">
+                    <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 496 120" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M0 80 C160 55, 320 115, 496 60 L496 120 L0 120 Z" fill="#ffffff" fillOpacity="0.14" />
+                      <path d="M0 100 C180 75, 340 105, 496 85 L496 120 L0 120 Z" fill="#ffffff" fillOpacity="0.10" />
+                    </svg>
+                    <div className="relative z-10">
+                      <p className="text-xs font-semibold text-white/90">Revenue</p>
+                      <p className="text-3xl font-black text-white mt-1 tracking-tight">Rp 0</p>
+                    </div>
+                    <p className="relative z-10 text-xs text-white/80">No transactions yet</p>
+                  </div>
+                ) : (
+                  <div className="relative rounded-2xl overflow-hidden shadow-xs border border-slate-200/50 bg-[#1dabe6]">
+                    <Image
+                      src="/brand/coad-card-pemasukan.png"
+                      alt="Pemasukan: Rp 0, Belum ada transaksi"
+                      width={496}
+                      height={120}
+                      className="w-full h-auto object-cover block"
+                      priority
+                      unoptimized
+                    />
+                  </div>
+                )}
 
                 {/* 1.2 Check in hari ini Card (100% Exact Authentic COAD) */}
-                <div className="relative rounded-2xl overflow-hidden shadow-xs border border-slate-200/50 bg-[#2bc155]">
-                  <Image
-                    src="/brand/coad-card-checkin.png"
-                    alt={`Check in hari ini: ${checkinRecords.length}`}
-                    width={497}
-                    height={120}
-                    className="w-full h-auto object-cover block"
-                    priority
-                    unoptimized
-                  />
-                  {/* Dynamic count overlay if count changes from 2 */}
-                  {checkinRecords.length !== 2 && (
-                    <div className="absolute top-[32px] sm:top-[34px] left-[16px] sm:left-[19px] bg-[#2bc155] text-white text-3xl font-extrabold pr-3 tracking-tight leading-none">
-                      {checkinRecords.length}
+                {lang === 'en' ? (
+                  <div className="relative rounded-2xl overflow-hidden shadow-xs border border-slate-200/50 bg-[#2bc155] p-5 text-white flex flex-col justify-between min-h-[120px]">
+                    <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 497 120" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M0 80 C160 55, 320 115, 497 60 L497 120 L0 120 Z" fill="#ffffff" fillOpacity="0.14" />
+                      <path d="M0 100 C180 75, 340 105, 497 85 L497 120 L0 120 Z" fill="#ffffff" fillOpacity="0.10" />
+                    </svg>
+                    <div className="relative z-10">
+                      <p className="text-xs font-semibold text-white/90">Check-in Today</p>
+                      <p className="text-3xl font-black text-white mt-1 tracking-tight">{checkinRecords.length}</p>
                     </div>
-                  )}
-                </div>
+                    <p className="relative z-10 text-xs text-white/80">members checked-in</p>
+                  </div>
+                ) : (
+                  <div className="relative rounded-2xl overflow-hidden shadow-xs border border-slate-200/50 bg-[#2bc155]">
+                    <Image
+                      src="/brand/coad-card-checkin.png"
+                      alt={`Check in hari ini: ${checkinRecords.length}`}
+                      width={497}
+                      height={120}
+                      className="w-full h-auto object-cover block"
+                      priority
+                      unoptimized
+                    />
+                    {/* Dynamic count overlay if count changes from 2 */}
+                    {checkinRecords.length !== 2 && (
+                      <div className="absolute top-[32px] sm:top-[34px] left-[16px] sm:left-[19px] bg-[#2bc155] text-white text-3xl font-extrabold pr-3 tracking-tight leading-none">
+                        {checkinRecords.length}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Row 2: Member Aktif, Member Baru, Follow Up Member Expired (Spacious 1:1 match to COAD) */}
@@ -1387,16 +1439,16 @@ export default function DashboardMockup() {
                 
                 {/* 2.1 Member Aktif (3 cols / 25%) */}
                 <div className="md:col-span-3 p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between min-h-[140px]">
-                  <p className="text-xs font-semibold text-slate-500">Member Aktif</p>
+                  <p className="text-xs font-semibold text-slate-500">{lang === 'en' ? 'Active Members' : 'Member Aktif'}</p>
                   <p className="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">227</p>
-                  <p className="text-xs text-slate-400 mt-2">dari 315 total member</p>
+                  <p className="text-xs text-slate-400 mt-2">{lang === 'en' ? 'of 315 total members' : 'dari 315 total member'}</p>
                 </div>
 
                 {/* 2.2 Member Baru Bulan Ini (3 cols / 25%) */}
                 <div className="md:col-span-3 p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between min-h-[140px]">
-                  <p className="text-xs font-semibold text-slate-500">Member Baru Bulan Ini</p>
+                  <p className="text-xs font-semibold text-slate-500">{lang === 'en' ? 'New Members This Month' : 'Member Baru Bulan Ini'}</p>
                   <p className="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">315</p>
-                  <p className="text-xs text-slate-400 mt-2">terdaftar November 2026</p>
+                  <p className="text-xs text-slate-400 mt-2">{lang === 'en' ? 'registered November 2026' : 'terdaftar November 2026'}</p>
                 </div>
 
                 {/* 2.3 Follow Up Member Expired (6 cols / 50% - Pure Tailwind CSS + SVG, Zero Glitch / Halo) */}
@@ -1428,29 +1480,29 @@ export default function DashboardMockup() {
                   </svg>
 
                   {/* Header: Title & Lihat semua link */}
-                  <div className="relative z-10 flex items-center justify-between">
-                    <h3 className="text-sm sm:text-base font-bold text-white tracking-tight">
-                      Follow Up Member Expired
+                  <div className="relative z-10 flex items-center justify-between gap-2">
+                    <h3 className="text-sm sm:text-base font-bold text-white tracking-tight whitespace-nowrap">
+                      {lang === 'en' ? 'Follow Up Expired Members' : 'Follow Up Member Expired'}
                     </h3>
                     <button
                       type="button"
                       onClick={() => setActiveTab('members')}
-                      className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-white/90 hover:text-white transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs sm:text-sm font-medium text-white/90 hover:text-white transition-colors cursor-pointer"
                     >
-                      <span>Lihat semua</span>
+                      <span>{lang === 'en' ? 'View all' : 'Lihat semua'}</span>
                       <span aria-hidden="true">&rarr;</span>
                     </button>
                   </div>
 
                   {/* Member Pills */}
                   <div className="relative z-10 flex flex-col gap-2.5 mt-3 sm:mt-4">
-                    {/* Pill 1: Member Stress 283 */}
+                    {/* Pill 1: Budi Santoso */}
                     <button
                       type="button"
                       onClick={() =>
                         handleOpenFollowUp({
                           code: 'M-0283',
-                          name: 'Member Stress 283',
+                          name: 'Budi Santoso',
                           expiredDate: '28/09/2026',
                           phone: '081901000283',
                         })
@@ -1458,7 +1510,7 @@ export default function DashboardMockup() {
                       className="w-full flex items-center justify-between px-4 sm:px-5 py-2.5 rounded-full border border-white/40 bg-transparent hover:bg-white text-white hover:text-[#c4141c] hover:border-white transition-all text-left cursor-pointer group shadow-2xs"
                     >
                       <span className="text-xs sm:text-sm font-semibold tracking-wide">
-                        Member Stress 283
+                        Budi Santoso
                       </span>
                       <span className="shrink-0 flex items-center justify-center">
                         {/* Normal: Speech bubble with 3 dots */}
@@ -1472,13 +1524,13 @@ export default function DashboardMockup() {
                       </span>
                     </button>
 
-                    {/* Pill 2: Member Stress 282 */}
+                    {/* Pill 2: Rian Pratama */}
                     <button
                       type="button"
                       onClick={() =>
                         handleOpenFollowUp({
                           code: 'M-0282',
-                          name: 'Member Stress 282',
+                          name: 'Rian Pratama',
                           expiredDate: '28/09/2026',
                           phone: '081901000282',
                         })
@@ -1486,7 +1538,7 @@ export default function DashboardMockup() {
                       className="w-full flex items-center justify-between px-4 sm:px-5 py-2.5 rounded-full border border-white/40 bg-transparent hover:bg-white text-white hover:text-[#c4141c] hover:border-white transition-all text-left cursor-pointer group shadow-2xs"
                     >
                       <span className="text-xs sm:text-sm font-semibold tracking-wide">
-                        Member Stress 282
+                        Rian Pratama
                       </span>
                       <span className="shrink-0 flex items-center justify-center">
                         {/* Normal: Speech bubble with 3 dots */}
@@ -1509,16 +1561,16 @@ export default function DashboardMockup() {
                 {/* 3.1 Penjualan Membership */}
                 <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between">
                   <div>
-                    <p className="text-xs font-semibold text-slate-500">Penjualan Membership</p>
+                    <p className="text-xs font-semibold text-slate-500">{lang === 'en' ? 'Membership Sales' : 'Penjualan Membership'}</p>
                     <p className="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</p>
                   </div>
                   <div className="flex items-center justify-between mt-3 pt-2">
-                    <p className="text-xs text-slate-400">0 paket terjual</p>
+                    <p className="text-xs text-slate-400">{lang === 'en' ? '0 packages sold' : '0 paket terjual'}</p>
                     <button
                       onClick={() => setActiveTab('packages')}
-                      className="text-xs font-bold text-slate-900 hover:text-blue-600 cursor-pointer"
+                      className="text-xs font-bold text-slate-900 hover:text-blue-600 cursor-pointer whitespace-nowrap"
                     >
-                      Lihat detail
+                      {lang === 'en' ? 'View details' : 'Lihat detail'}
                     </button>
                   </div>
                 </div>
@@ -1526,16 +1578,16 @@ export default function DashboardMockup() {
                 {/* 3.2 Penjualan Add-on */}
                 <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between">
                   <div>
-                    <p className="text-xs font-semibold text-slate-500">Penjualan Add-on</p>
+                    <p className="text-xs font-semibold text-slate-500">{lang === 'en' ? 'Add-on Sales' : 'Penjualan Add-on'}</p>
                     <p className="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</p>
                   </div>
                   <div className="flex items-center justify-between mt-3 pt-2">
-                    <p className="text-xs text-slate-400">0 transaksi</p>
+                    <p className="text-xs text-slate-400">{lang === 'en' ? '0 transactions' : '0 transaksi'}</p>
                     <button
                       onClick={() => setActiveTab('addon')}
-                      className="text-xs font-bold text-slate-900 hover:text-blue-600 cursor-pointer"
+                      className="text-xs font-bold text-slate-900 hover:text-blue-600 cursor-pointer whitespace-nowrap"
                     >
-                      Lihat detail
+                      {lang === 'en' ? 'View details' : 'Lihat detail'}
                     </button>
                   </div>
                 </div>
@@ -1543,16 +1595,16 @@ export default function DashboardMockup() {
                 {/* 3.3 Penjualan Kasir */}
                 <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between">
                   <div>
-                    <p className="text-xs font-semibold text-slate-500">Penjualan Kasir</p>
+                    <p className="text-xs font-semibold text-slate-500">{lang === 'en' ? 'Cashier Sales' : 'Penjualan Kasir'}</p>
                     <p className="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</p>
                   </div>
                   <div className="flex items-center justify-between mt-3 pt-2">
-                    <p className="text-xs text-slate-400">0 transaksi</p>
+                    <p className="text-xs text-slate-400">{lang === 'en' ? '0 transactions' : '0 transaksi'}</p>
                     <button
                       onClick={() => setActiveTab('pos')}
-                      className="text-xs font-bold text-slate-900 hover:text-blue-600 cursor-pointer"
+                      className="text-xs font-bold text-slate-900 hover:text-blue-600 cursor-pointer whitespace-nowrap"
                     >
-                      Lihat detail
+                      {lang === 'en' ? 'View details' : 'Lihat detail'}
                     </button>
                   </div>
                 </div>
@@ -1564,15 +1616,15 @@ export default function DashboardMockup() {
                 {/* 4.1 Tren Pemasukan (Line & Area Chart) */}
                 <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between">
                   <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-base font-bold text-slate-900 tracking-tight">Tren Pemasukan</h3>
+                    <h3 className="text-base font-bold text-slate-900 tracking-tight">{lang === 'en' ? 'Revenue Trend' : 'Tren Pemasukan'}</h3>
                     <div className="relative">
                       <select
                         value={trendFilter}
                         onChange={(e) => setTrendFilter(e.target.value as TimeFilter)}
                         className="appearance-none text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg pl-3 pr-7 py-1.5 cursor-pointer hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-slate-900 shadow-2xs transition"
                       >
-                        <option value="7days">7 Hari Terakhir</option>
-                        <option value="30days">30 Hari Terakhir</option>
+                        <option value="7days">{lang === 'en' ? 'Last 7 Days' : '7 Hari Terakhir'}</option>
+                        <option value="30days">{lang === 'en' ? 'Last 30 Days' : '30 Hari Terakhir'}</option>
                       </select>
                       <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400">
                         <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -1590,7 +1642,7 @@ export default function DashboardMockup() {
                       className={`inline-flex items-center gap-1.5 transition cursor-pointer select-none ${
                         showMembership ? 'opacity-100' : 'opacity-40 line-through text-slate-400'
                       }`}
-                      title="Klik untuk menyembunyikan / menampilkan Membership"
+                      title={lang === 'en' ? 'Click to toggle Membership' : 'Klik untuk menyembunyikan / menampilkan Membership'}
                     >
                       <span className="w-3 h-3 rounded-[2px] border-2 border-[#4099ff] bg-transparent" />
                       <span>Membership</span>
@@ -1602,7 +1654,7 @@ export default function DashboardMockup() {
                       className={`inline-flex items-center gap-1.5 transition cursor-pointer select-none ${
                         showAddon ? 'opacity-100' : 'opacity-40 line-through text-slate-400'
                       }`}
-                      title="Klik untuk menyembunyikan / menampilkan Add-on"
+                      title={lang === 'en' ? 'Click to toggle Add-on' : 'Klik untuk menyembunyikan / menampilkan Add-on'}
                     >
                       <span className="w-3 h-3 rounded-[2px] border-2 border-[#18bb85] bg-transparent" />
                       <span>Add-on</span>
@@ -1614,10 +1666,10 @@ export default function DashboardMockup() {
                       className={`inline-flex items-center gap-1.5 transition cursor-pointer select-none ${
                         showPos ? 'opacity-100' : 'opacity-40 line-through text-slate-400'
                       }`}
-                      title="Klik untuk menyembunyikan / menampilkan POS (Kasir)"
+                      title={lang === 'en' ? 'Click to toggle POS (Cashier)' : 'Klik untuk menyembunyikan / menampilkan POS (Kasir)'}
                     >
                       <span className="w-3 h-3 rounded-[2px] border-2 border-[#64748b] bg-transparent" />
-                      <span>POS (Kasir)</span>
+                      <span>{lang === 'en' ? 'POS (Cashier)' : 'POS (Kasir)'}</span>
                     </button>
                   </div>
 
@@ -1851,15 +1903,15 @@ export default function DashboardMockup() {
                 {/* 4.2 Presensi Member (Bar Chart) */}
                 <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between">
                   <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-base font-bold text-slate-900 tracking-tight">Presensi Member</h3>
+                    <h3 className="text-base font-bold text-slate-900 tracking-tight">{lang === 'en' ? 'Member Attendance' : 'Presensi Member'}</h3>
                     <div className="relative">
                       <select
                         value={presensiFilter}
                         onChange={(e) => setPresensiFilter(e.target.value as TimeFilter)}
                         className="appearance-none text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg pl-3 pr-7 py-1.5 cursor-pointer hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-slate-900 shadow-2xs transition"
                       >
-                        <option value="7days">7 Hari Terakhir</option>
-                        <option value="30days">30 Hari Terakhir</option>
+                        <option value="7days">{lang === 'en' ? 'Last 7 Days' : '7 Hari Terakhir'}</option>
+                        <option value="30days">{lang === 'en' ? 'Last 30 Days' : '30 Hari Terakhir'}</option>
                       </select>
                       <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400">
                         <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -2035,7 +2087,7 @@ export default function DashboardMockup() {
             <div className="space-y-6">
               <div>
                 <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Check-in Presensi Member
+                  {lang === 'en' ? 'Member Attendance Check-in' : 'Check-in Presensi Member'}
                 </h1>
               </div>
 
@@ -2050,17 +2102,17 @@ export default function DashboardMockup() {
                       </svg>
                     </span>
                     <h2 className="text-sm font-semibold text-slate-800">
-                      Scan QR atau Cari Member
+                      {lang === 'en' ? 'Scan QR or Search Member' : 'Scan QR atau Cari Member'}
                     </h2>
                   </div>
                   <span className="text-xs text-slate-500">
-                    Input otomatis fokus untuk scanner
+                    {lang === 'en' ? 'Input automatically focused for scanner' : 'Input otomatis fokus untuk scanner'}
                   </span>
                 </div>
 
                 <div className="relative">
                   <label htmlFor="checkin-scan-input" className="sr-only">
-                    Scan QR kartu member atau cari member
+                    {lang === 'en' ? 'Scan member QR or search member' : 'Scan QR kartu member atau cari member'}
                   </label>
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400" aria-hidden="true">
                     <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
@@ -2079,7 +2131,7 @@ export default function DashboardMockup() {
                         handlePerformCheckin();
                       }
                     }}
-                    placeholder="Scan QR kartu, ketik nama, kode (M-0001), atau HP..."
+                    placeholder={lang === 'en' ? 'Scan card QR, type name, code (M-0001), or phone...' : 'Scan QR kartu, ketik nama, kode (M-0001), atau HP...'}
                     className="w-full pl-11 pr-4 py-2.5 sm:py-3 text-sm sm:text-base bg-slate-50/50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-0 focus:border-slate-300 transition"
                   />
                 </div>
@@ -2104,10 +2156,10 @@ export default function DashboardMockup() {
                       </svg>
                     </span>
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
-                      Presensi Hari Ini ({checkinRecords.length})
+                      {lang === 'en' ? `Today's Attendance (${checkinRecords.length})` : `Presensi Hari Ini (${checkinRecords.length})`}
                     </h3>
                   </div>
-                  <span className="text-xs text-slate-500">Verifikasi kehadiran realtime</span>
+                  <span className="text-xs text-slate-500">{lang === 'en' ? 'Realtime attendance verification' : 'Verifikasi kehadiran realtime'}</span>
                 </div>
 
                 <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto" role="region" aria-label="Daftar presensi hari ini" tabIndex={0}>
@@ -2119,7 +2171,7 @@ export default function DashboardMockup() {
                         <span className="text-xs text-slate-400 font-mono">({item.code})</span>
                       </div>
                       <span className="inline-flex items-center w-fit text-xs text-green-700 font-medium bg-green-100 px-2 py-0.5 rounded border border-green-300">
-                        {item.status}
+                        {item.status === 'Check-in Berhasil' && lang === 'en' ? 'Check-in Successful' : item.status}
                       </span>
                     </div>
                   ))}
@@ -2133,22 +2185,22 @@ export default function DashboardMockup() {
             <div className="space-y-4">
               {/* Breadcrumb */}
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <span className="hover:text-slate-700 cursor-pointer">Member</span>
+                <span className="hover:text-slate-700 cursor-pointer">{lang === 'en' ? 'Members' : 'Member'}</span>
                 <span className="text-slate-400">&gt;</span>
-                <span className="text-slate-700 font-medium">Daftar</span>
+                <span className="text-slate-700 font-medium">{lang === 'en' ? 'List' : 'Daftar'}</span>
               </div>
 
               {/* Page Title & Tambah Member Button */}
               <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Member
+                  {lang === 'en' ? 'Members' : 'Member'}
                 </h1>
                 <button
                   type="button"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0f172a] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition cursor-pointer"
                 >
                   <span className="text-base leading-none font-bold">+</span>
-                  <span>Tambah Member</span>
+                  <span>{lang === 'en' ? 'Add Member' : 'Tambah Member'}</span>
                 </button>
               </div>
 
@@ -2164,7 +2216,7 @@ export default function DashboardMockup() {
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                     }`}
                   >
-                    <span>Semua</span>
+                    <span>{lang === 'en' ? 'All' : 'Semua'}</span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                         memberStatusTab === 'all'
@@ -2185,7 +2237,7 @@ export default function DashboardMockup() {
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                     }`}
                   >
-                    <span>Aktif</span>
+                    <span>{lang === 'en' ? 'Active' : 'Aktif'}</span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                         memberStatusTab === 'active'
@@ -2206,7 +2258,7 @@ export default function DashboardMockup() {
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                     }`}
                   >
-                    <span>Tidak Aktif</span>
+                    <span>{lang === 'en' ? 'Inactive' : 'Tidak Aktif'}</span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                         memberStatusTab === 'inactive'
@@ -2234,7 +2286,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={memberSearch}
                       onChange={(e) => setMemberSearch(e.target.value)}
-                      placeholder="Cari nama, kode member, atau no..."
+                      placeholder={lang === 'en' ? 'Search name, member code, or phone...' : 'Cari nama, kode member, atau no...'}
                       className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -2243,7 +2295,7 @@ export default function DashboardMockup() {
                   <button
                     type="button"
                     className="relative p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-slate-700 transition cursor-pointer"
-                    title="Filter Data"
+                    title={lang === 'en' ? 'Filter Data' : 'Filter Data'}
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
@@ -2261,7 +2313,7 @@ export default function DashboardMockup() {
                       <tr>
                         <th className="py-3 px-4 sm:px-6">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Kode</span>
+                            <span>{lang === 'en' ? 'Code' : 'Kode'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -2269,15 +2321,15 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Nama Member</span>
+                            <span>{lang === 'en' ? 'Member Name' : 'Nama Member'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
                           </div>
                         </th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">No. HP / WA</th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Status Membership</th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Paket Terakhir</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Phone / WhatsApp' : 'No. HP / WA'}</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Membership Status' : 'Status Membership'}</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Latest Package' : 'Paket Terakhir'}</th>
                         <th className="py-3 px-4 text-right"></th>
                       </tr>
                     </thead>
@@ -2346,22 +2398,22 @@ export default function DashboardMockup() {
             <div className="space-y-4">
               {/* Breadcrumb */}
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <span className="hover:text-slate-700 cursor-pointer">Paket Membership</span>
+                <span className="hover:text-slate-700 cursor-pointer">{lang === 'en' ? 'Membership Plans' : 'Paket Membership'}</span>
                 <span className="text-slate-400">&gt;</span>
-                <span className="text-slate-700 font-medium">Daftar</span>
+                <span className="text-slate-700 font-medium">{lang === 'en' ? 'List' : 'Daftar'}</span>
               </div>
 
               {/* Title & Tambah Paket Membership Button */}
               <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Paket Membership
+                  {lang === 'en' ? 'Membership Plans' : 'Paket Membership'}
                 </h1>
                 <button
                   type="button"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0f172a] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition cursor-pointer"
                 >
                   <span className="text-base leading-none font-bold">+</span>
-                  <span>Tambah Paket Membership</span>
+                  <span>{lang === 'en' ? 'Add Membership Plan' : 'Tambah Paket Membership'}</span>
                 </button>
               </div>
 
@@ -2379,7 +2431,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={packageSearch}
                       onChange={(e) => setPackageSearch(e.target.value)}
-                      placeholder="Cari nama paket..."
+                      placeholder={lang === 'en' ? 'Search plan name...' : 'Cari nama paket...'}
                       className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -2392,7 +2444,7 @@ export default function DashboardMockup() {
                       <tr>
                         <th className="py-3 px-4 sm:px-6">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Nama Paket</span>
+                            <span>{lang === 'en' ? 'Plan Name' : 'Nama Paket'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -2400,7 +2452,7 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Tipe</span>
+                            <span>{lang === 'en' ? 'Type' : 'Tipe'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -2408,7 +2460,7 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Harga</span>
+                            <span>{lang === 'en' ? 'Price' : 'Harga'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -2416,15 +2468,15 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Durasi</span>
+                            <span>{lang === 'en' ? 'Duration' : 'Durasi'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
                           </div>
                         </th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Kuota</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Quota' : 'Kuota'}</th>
                         <th className="py-3 px-4 font-semibold text-slate-700">Price Lock</th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Aktif</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Active' : 'Aktif'}</th>
                         <th className="py-3 px-4 text-right"></th>
                       </tr>
                     </thead>
@@ -2442,7 +2494,7 @@ export default function DashboardMockup() {
                                   : 'bg-slate-100 text-slate-700'
                               }`}
                             >
-                              {pkg.type}
+                              {lang === 'en' && pkg.type === 'Insidentil' ? 'Incidental' : pkg.type}
                             </span>
                           </td>
                           <td className="py-3.5 px-4 font-medium text-slate-800 text-xs sm:text-sm">
@@ -2450,7 +2502,9 @@ export default function DashboardMockup() {
                           </td>
                           <td className="py-3.5 px-4">
                             <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600">
-                              {pkg.duration}
+                              {lang === 'en'
+                                ? pkg.duration.replace('Hari', 'Days').replace('Bulan', 'Months')
+                                : pkg.duration}
                             </span>
                           </td>
                           <td className="py-3.5 px-4">
@@ -2507,22 +2561,22 @@ export default function DashboardMockup() {
             <div className="space-y-4">
               {/* Breadcrumb */}
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <span className="hover:text-slate-700 cursor-pointer">Transaksi Membership</span>
+                <span className="hover:text-slate-700 cursor-pointer">{lang === 'en' ? 'Membership Transactions' : 'Transaksi Membership'}</span>
                 <span className="text-slate-400">&gt;</span>
-                <span className="text-slate-700 font-medium">Daftar</span>
+                <span className="text-slate-700 font-medium">{lang === 'en' ? 'List' : 'Daftar'}</span>
               </div>
 
               {/* Title & Tambah Transaksi Button */}
               <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Transaksi Membership
+                  {lang === 'en' ? 'Membership Transactions' : 'Transaksi Membership'}
                 </h1>
                 <button
                   type="button"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0f172a] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition cursor-pointer"
                 >
                   <span className="text-base leading-none font-bold">+</span>
-                  <span>Tambah Transaksi</span>
+                  <span>{lang === 'en' ? 'Add Transaction' : 'Tambah Transaksi'}</span>
                 </button>
               </div>
 
@@ -2540,7 +2594,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={membershipTxSearch}
                       onChange={(e) => setMembershipTxSearch(e.target.value)}
-                      placeholder="Cari invoice, nama member, pake..."
+                      placeholder={lang === 'en' ? 'Search invoice, member name, plan...' : 'Cari invoice, nama member, pake...'}
                       className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -2549,8 +2603,8 @@ export default function DashboardMockup() {
                   <button
                     type="button"
                     className="relative p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-slate-700 transition cursor-pointer"
-                    title="Filter Transaksi"
-                    aria-label="Filter Transaksi"
+                    title={lang === 'en' ? 'Filter Transactions' : 'Filter Transaksi'}
+                    aria-label={lang === 'en' ? 'Filter Transactions' : 'Filter Transaksi'}
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
@@ -2576,14 +2630,14 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Tanggal</span>
+                            <span>{lang === 'en' ? 'Date' : 'Tanggal'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
                           </div>
                         </th>
                         <th className="py-3 px-4 font-semibold text-slate-700">Member</th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Paket</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Plan' : 'Paket'}</th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
                             <span>Total</span>
@@ -2592,7 +2646,7 @@ export default function DashboardMockup() {
                             </svg>
                           </div>
                         </th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Metode</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Method' : 'Metode'}</th>
                         <th className="py-3 px-4 font-semibold text-slate-700">Status</th>
                         <th className="py-3 px-4 text-right"></th>
                       </tr>
@@ -2617,7 +2671,7 @@ export default function DashboardMockup() {
                           </td>
                           <td className="py-3.5 px-4">
                             <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">
-                              {tx.method}
+                              {lang === 'en' && tx.method === 'Tunai' ? 'Cash' : tx.method}
                             </span>
                           </td>
                           <td className="py-3.5 px-4">
@@ -2625,15 +2679,15 @@ export default function DashboardMockup() {
                               <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                               </svg>
-                              <span>{tx.status}</span>
+                              <span>{lang === 'en' && tx.status === 'Lunas' ? 'Paid' : tx.status}</span>
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-right">
                             <button
                               type="button"
                               className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition cursor-pointer"
-                              title="Menu Opsi"
-                              aria-label="Menu Opsi"
+                              title={lang === 'en' ? 'Options' : 'Menu Opsi'}
+                              aria-label={lang === 'en' ? 'Options' : 'Menu Opsi'}
                             >
                               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z" />
@@ -2656,7 +2710,7 @@ export default function DashboardMockup() {
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
                 <span className="hover:text-slate-700 cursor-pointer">Coach / PT</span>
                 <span className="text-slate-400">&gt;</span>
-                <span className="text-slate-700 font-medium">Daftar</span>
+                <span className="text-slate-700 font-medium">{lang === 'en' ? 'List' : 'Daftar'}</span>
               </div>
 
               {/* Title & Tambah Coach Button */}
@@ -2669,7 +2723,7 @@ export default function DashboardMockup() {
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0f172a] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition cursor-pointer"
                 >
                   <span className="text-base leading-none font-bold">+</span>
-                  <span>Tambah Coach</span>
+                  <span>{lang === 'en' ? 'Add Coach' : 'Tambah Coach'}</span>
                 </button>
               </div>
 
@@ -2687,7 +2741,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={coachSearch}
                       onChange={(e) => setCoachSearch(e.target.value)}
-                      placeholder="Cari"
+                      placeholder={lang === 'en' ? 'Search' : 'Cari'}
                       className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -2696,8 +2750,8 @@ export default function DashboardMockup() {
                   <button
                     type="button"
                     className="relative p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-slate-700 transition cursor-pointer"
-                    title="Filter Coach"
-                    aria-label="Filter Coach"
+                    title={lang === 'en' ? 'Filter Coach' : 'Filter Coach'}
+                    aria-label={lang === 'en' ? 'Filter Coach' : 'Filter Coach'}
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
@@ -2715,15 +2769,15 @@ export default function DashboardMockup() {
                       <tr>
                         <th className="py-3 px-4 sm:px-6">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Nama Coach / PT</span>
+                            <span>{lang === 'en' ? 'Coach / PT Name' : 'Nama Coach / PT'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
                           </div>
                         </th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Tipe</th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Spesialisasi</th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Kontak / WA</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Type' : 'Tipe'}</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Specialization' : 'Spesialisasi'}</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Contact / WhatsApp' : 'Kontak / WA'}</th>
                         <th className="py-3 px-4 font-semibold text-slate-700">Status</th>
                         <th className="py-3 px-4 text-right"></th>
                       </tr>
@@ -2760,8 +2814,8 @@ export default function DashboardMockup() {
                             <button
                               type="button"
                               className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition cursor-pointer"
-                              title="Menu Opsi"
-                              aria-label="Menu Opsi"
+                              title={lang === 'en' ? 'Options' : 'Menu Opsi'}
+                              aria-label={lang === 'en' ? 'Options' : 'Menu Opsi'}
                             >
                               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z" />
@@ -2776,9 +2830,9 @@ export default function DashboardMockup() {
 
                 {/* Table Footer Pagination */}
                 <div className="p-3.5 sm:p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                  <span>Menampilkan 1 sampai 4 dari 4 hasil</span>
+                  <span>{lang === 'en' ? 'Showing 1 to 4 of 4 results' : 'Menampilkan 1 sampai 4 dari 4 hasil'}</span>
                   <div className="flex items-center gap-2">
-                    <span>per halaman</span>
+                    <span>{lang === 'en' ? 'per page' : 'per halaman'}</span>
                     <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-slate-200 bg-white text-slate-700 font-medium">
                       <span>10</span>
                       <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
@@ -2798,7 +2852,7 @@ export default function DashboardMockup() {
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
                 <span className="hover:text-slate-700 cursor-pointer">Add-on</span>
                 <span className="text-slate-400">&gt;</span>
-                <span className="text-slate-700 font-medium">Daftar</span>
+                <span className="text-slate-700 font-medium">{lang === 'en' ? 'List' : 'Daftar'}</span>
               </div>
 
               {/* Title & Buat Add-on Button */}
@@ -2811,7 +2865,7 @@ export default function DashboardMockup() {
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0f172a] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition cursor-pointer"
                 >
                   <span className="text-base leading-none font-bold">+</span>
-                  <span>Buat Add-on</span>
+                  <span>{lang === 'en' ? 'Create Add-on' : 'Buat Add-on'}</span>
                 </button>
               </div>
 
@@ -2829,7 +2883,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={addonSearch}
                       onChange={(e) => setAddonSearch(e.target.value)}
-                      placeholder="Cari paket add-on..."
+                      placeholder={lang === 'en' ? 'Search add-on package...' : 'Cari paket add-on...'}
                       className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -2842,16 +2896,16 @@ export default function DashboardMockup() {
                       <tr>
                         <th className="py-3 px-4 sm:px-6">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Nama Program / Paket</span>
+                            <span>{lang === 'en' ? 'Program / Package Name' : 'Nama Program / Paket'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
                           </div>
                         </th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Kategori</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Category' : 'Kategori'}</th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Kuota</span>
+                            <span>{lang === 'en' ? 'Quota' : 'Kuota'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -2859,13 +2913,13 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Harga</span>
+                            <span>{lang === 'en' ? 'Price' : 'Harga'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
                           </div>
                         </th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Aktif</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Active' : 'Aktif'}</th>
                         <th className="py-3 px-4 text-right"></th>
                       </tr>
                     </thead>
@@ -2887,7 +2941,7 @@ export default function DashboardMockup() {
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-xs text-slate-600">
-                            {ad.quota}
+                            {lang === 'en' ? ad.quota.replace('Sesi', 'Sessions') : ad.quota}
                           </td>
                           <td className="py-3.5 px-4 font-bold text-slate-900 text-xs font-mono">
                             {ad.price}
@@ -2922,9 +2976,9 @@ export default function DashboardMockup() {
 
                 {/* Table Footer Pagination */}
                 <div className="p-3.5 sm:p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                  <span>Menampilkan 1 sampai 6 dari 6 hasil</span>
+                  <span>{lang === 'en' ? 'Showing 1 to 6 of 6 results' : 'Menampilkan 1 sampai 6 dari 6 hasil'}</span>
                   <div className="flex items-center gap-2">
-                    <span>per halaman</span>
+                    <span>{lang === 'en' ? 'per page' : 'per halaman'}</span>
                     <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-slate-200 bg-white text-slate-700 font-medium">
                       <span>10</span>
                       <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
@@ -2942,15 +2996,15 @@ export default function DashboardMockup() {
             <div className="space-y-4">
               {/* Breadcrumb */}
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <span className="hover:text-slate-700 cursor-pointer">Transaksi Sesi / PT</span>
+                <span className="hover:text-slate-700 cursor-pointer">{lang === 'en' ? 'Session / PT Transactions' : 'Transaksi Sesi / PT'}</span>
                 <span className="text-slate-400">&gt;</span>
-                <span className="text-slate-700 font-medium">Daftar</span>
+                <span className="text-slate-700 font-medium">{lang === 'en' ? 'List' : 'Daftar'}</span>
               </div>
 
               {/* Title */}
               <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Transaksi Sesi / PT
+                  {lang === 'en' ? 'Session / PT Transactions' : 'Transaksi Sesi / PT'}
                 </h1>
               </div>
 
@@ -2968,7 +3022,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={addonTxSearch}
                       onChange={(e) => setAddonTxSearch(e.target.value)}
-                      placeholder="Cari"
+                      placeholder={lang === 'en' ? 'Search' : 'Cari'}
                       className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -2977,8 +3031,8 @@ export default function DashboardMockup() {
                   <button
                     type="button"
                     className="relative p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-slate-700 transition cursor-pointer"
-                    title="Filter Transaksi"
-                    aria-label="Filter Transaksi"
+                    title={lang === 'en' ? 'Filter Transactions' : 'Filter Transaksi'}
+                    aria-label={lang === 'en' ? 'Filter Transactions' : 'Filter Transaksi'}
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
@@ -3004,14 +3058,14 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Tanggal</span>
+                            <span>{lang === 'en' ? 'Date' : 'Tanggal'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
                           </div>
                         </th>
                         <th className="py-3 px-4 font-semibold text-slate-700">Member</th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Paket Sesi</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Session Plan' : 'Paket Sesi'}</th>
                         <th className="py-3 px-4 font-semibold text-slate-700">Coach / PT</th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
@@ -3021,7 +3075,7 @@ export default function DashboardMockup() {
                             </svg>
                           </div>
                         </th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Metode</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Method' : 'Metode'}</th>
                         <th className="py-3 px-4 font-semibold text-slate-700">Status</th>
                         <th className="py-3 px-4 text-right"></th>
                       </tr>
@@ -3049,7 +3103,7 @@ export default function DashboardMockup() {
                           </td>
                           <td className="py-3.5 px-4">
                             <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">
-                              {tx.method}
+                              {lang === 'en' && tx.method === 'Tunai' ? 'Cash' : tx.method}
                             </span>
                           </td>
                           <td className="py-3.5 px-4">
@@ -3057,15 +3111,15 @@ export default function DashboardMockup() {
                               <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                               </svg>
-                              <span>{tx.status}</span>
+                              <span>{lang === 'en' && tx.status === 'Lunas' ? 'Paid' : tx.status}</span>
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-right">
                             <button
                               type="button"
                               className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition cursor-pointer"
-                              title="Menu Opsi"
-                              aria-label="Menu Opsi"
+                              title={lang === 'en' ? 'Options' : 'Menu Opsi'}
+                              aria-label={lang === 'en' ? 'Options' : 'Menu Opsi'}
                             >
                               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z" />
@@ -3085,7 +3139,7 @@ export default function DashboardMockup() {
           {activeTab === 'pos' && (
             <div className="space-y-4">
               <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                Kasir POS
+                {lang === 'en' ? 'POS Cashier' : 'Kasir POS'}
               </h1>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -3102,7 +3156,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={posSearch}
                       onChange={(e) => setPosSearch(e.target.value)}
-                      placeholder="Cari produk (F2)"
+                      placeholder={lang === 'en' ? 'Search products (F2)' : 'Cari produk (F2)'}
                       className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition shadow-2xs"
                     />
                   </div>
@@ -3110,11 +3164,11 @@ export default function DashboardMockup() {
                   {/* Category Pills */}
                   <div className="flex flex-wrap gap-2">
                     {[
-                      { id: 'all', label: 'Semua produk' },
-                      { id: 'accessories', label: 'Aksesoris' },
-                      { id: 'drinks', label: 'Minuman' },
-                      { id: 'snacks', label: 'Snack Sehat' },
-                      { id: 'supplements', label: 'Suplemen' },
+                      { id: 'all', label: lang === 'en' ? 'All products' : 'Semua produk' },
+                      { id: 'accessories', label: lang === 'en' ? 'Accessories' : 'Aksesoris' },
+                      { id: 'drinks', label: lang === 'en' ? 'Beverages' : 'Minuman' },
+                      { id: 'snacks', label: lang === 'en' ? 'Healthy Snacks' : 'Snack Sehat' },
+                      { id: 'supplements', label: lang === 'en' ? 'Supplements' : 'Suplemen' },
                     ].map((cat) => (
                       <button
                         key={cat.id}
@@ -3191,7 +3245,7 @@ export default function DashboardMockup() {
                 <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 flex flex-col justify-between min-h-[380px]">
                   <div>
                     <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
-                      <h3 className="text-sm font-bold text-slate-900">Ringkasan Pembayaran</h3>
+                      <h3 className="text-sm font-bold text-slate-900">{lang === 'en' ? 'Payment Summary' : 'Ringkasan Pembayaran'}</h3>
                       {cart.length > 0 && (
                         <button
                           type="button"
@@ -3201,7 +3255,7 @@ export default function DashboardMockup() {
                           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
                           </svg>
-                          <span>Kosongkan</span>
+                          <span>{lang === 'en' ? 'Clear' : 'Kosongkan'}</span>
                         </button>
                       )}
                     </div>
@@ -3209,7 +3263,7 @@ export default function DashboardMockup() {
                     <div className="divide-y divide-slate-100 max-h-60 overflow-y-auto my-3 pr-1">
                       {cart.length === 0 ? (
                         <div className="py-12 text-center text-xs text-slate-400">
-                          Keranjang kosong. Pilih produk di samping untuk menambah item.
+                          {lang === 'en' ? 'Cart is empty. Select products on the left to add items.' : 'Keranjang kosong. Pilih produk di samping untuk menambah item.'}
                         </div>
                       ) : (
                         cart.map((item) => (
@@ -3221,7 +3275,7 @@ export default function DashboardMockup() {
                               </span>
                             </div>
                             <div className="text-[11px] text-slate-400">
-                              Botol - {item.product.formattedPrice}
+                              {lang === 'en' ? 'Bottle' : 'Botol'} - {item.product.formattedPrice}
                             </div>
                             <div className="flex items-center justify-between pt-1">
                               <div className="inline-flex items-center gap-2">
@@ -3247,8 +3301,8 @@ export default function DashboardMockup() {
                                 type="button"
                                 onClick={() => updateCartQty(item.product.id, -item.qty)}
                                 className="text-red-500 hover:text-red-700 p-1 cursor-pointer"
-                                title="Hapus Item"
-                                aria-label="Hapus Item"
+                                title={lang === 'en' ? 'Remove Item' : 'Hapus Item'}
+                                aria-label={lang === 'en' ? 'Remove Item' : 'Hapus Item'}
                               >
                                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                                   <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
@@ -3265,7 +3319,7 @@ export default function DashboardMockup() {
                   <div className="pt-4 border-t border-slate-100 space-y-4">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                        TOTAL PEMBAYARAN
+                        {lang === 'en' ? 'TOTAL PAYMENT' : 'TOTAL PEMBAYARAN'}
                       </span>
                       <span className="text-xl font-bold text-slate-900 font-mono">
                         Rp {cartTotal.toLocaleString('id-ID')}
@@ -3288,7 +3342,7 @@ export default function DashboardMockup() {
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6H2.25m0 0v10.5m0-10.5h16.5m-16.5 0V3.75A.75.75 0 0 1 3 3h.75m0 0h16.5m0 0v.75A.75.75 0 0 1 21 4.5m0 0v10.5m0-10.5H4.5m16.5 10.5V18.75a60.07 60.07 0 0 1-15.797 2.101c-.727.198-1.453-.342-1.453-1.096V15m17.25 0H3.75" />
                       </svg>
-                      <span>Bayar</span>
+                      <span>{lang === 'en' ? 'Pay' : 'Bayar'}</span>
                     </button>
                   </div>
                 </div>
@@ -3301,15 +3355,15 @@ export default function DashboardMockup() {
             <div className="space-y-4">
               {/* Breadcrumb */}
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <span className="hover:text-slate-700 cursor-pointer">Transaksi POS</span>
+                <span className="hover:text-slate-700 cursor-pointer">{lang === 'en' ? 'POS Transactions' : 'Transaksi POS'}</span>
                 <span className="text-slate-400">&gt;</span>
-                <span className="text-slate-700 font-medium">Daftar</span>
+                <span className="text-slate-700 font-medium">{lang === 'en' ? 'List' : 'Daftar'}</span>
               </div>
 
               {/* Title */}
               <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Transaksi POS
+                  {lang === 'en' ? 'POS Transactions' : 'Transaksi POS'}
                 </h1>
               </div>
 
@@ -3327,7 +3381,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={posTxSearch}
                       onChange={(e) => setPosTxSearch(e.target.value)}
-                      placeholder="Cari nomor invoice..."
+                      placeholder={lang === 'en' ? 'Search invoice number...' : 'Cari nomor invoice...'}
                       className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -3348,7 +3402,7 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Tanggal</span>
+                            <span>{lang === 'en' ? 'Date' : 'Tanggal'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -3362,7 +3416,7 @@ export default function DashboardMockup() {
                             </svg>
                           </div>
                         </th>
-                        <th className="py-3 px-4 font-semibold text-slate-700">Metode</th>
+                        <th className="py-3 px-4 font-semibold text-slate-700">{lang === 'en' ? 'Method' : 'Metode'}</th>
                         <th className="py-3 px-4 font-semibold text-slate-700">Status</th>
                         <th className="py-3 px-4 text-right"></th>
                       </tr>
@@ -3381,7 +3435,7 @@ export default function DashboardMockup() {
                           </td>
                           <td className="py-3.5 px-4">
                             <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">
-                              {tx.method}
+                              {lang === 'en' && tx.method === 'Tunai' ? 'Cash' : tx.method}
                             </span>
                           </td>
                           <td className="py-3.5 px-4">
@@ -3389,15 +3443,15 @@ export default function DashboardMockup() {
                               <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                               </svg>
-                              <span>{tx.status}</span>
+                              <span>{lang === 'en' && tx.status === 'Lunas' ? 'Paid' : tx.status}</span>
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-right">
                             <button
                               type="button"
                               className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition cursor-pointer"
-                              title="Menu Opsi"
-                              aria-label="Menu Opsi"
+                              title={lang === 'en' ? 'Options' : 'Menu Opsi'}
+                              aria-label={lang === 'en' ? 'Options' : 'Menu Opsi'}
                             >
                               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z" />
@@ -3418,22 +3472,22 @@ export default function DashboardMockup() {
             <div className="space-y-4">
               {/* Breadcrumb */}
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <span className="hover:text-slate-700 cursor-pointer">Produk</span>
+                <span className="hover:text-slate-700 cursor-pointer">{lang === 'en' ? 'Products' : 'Produk'}</span>
                 <span className="text-slate-400">&gt;</span>
-                <span className="text-slate-700 font-medium">Daftar</span>
+                <span className="text-slate-700 font-medium">{lang === 'en' ? 'List' : 'Daftar'}</span>
               </div>
 
               {/* Title & Tambah Produk Button */}
               <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Produk
+                  {lang === 'en' ? 'Products' : 'Produk'}
                 </h1>
                 <button
                   type="button"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0f172a] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition cursor-pointer"
                 >
                   <span className="text-base leading-none font-bold">+</span>
-                  <span>Tambah Produk</span>
+                  <span>{lang === 'en' ? 'Add Product' : 'Tambah Produk'}</span>
                 </button>
               </div>
 
@@ -3448,7 +3502,7 @@ export default function DashboardMockup() {
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  <span>Semua</span>
+                  <span>{lang === 'en' ? 'All' : 'Semua'}</span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                       productFilterTab === 'all'
@@ -3469,7 +3523,7 @@ export default function DashboardMockup() {
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  <span>Stok Menipis / Habis</span>
+                  <span>{lang === 'en' ? 'Low / Out of Stock' : 'Stok Menipis / Habis'}</span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                       productFilterTab === 'low-stock'
@@ -3490,7 +3544,7 @@ export default function DashboardMockup() {
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  <span>Nonaktif</span>
+                  <span>{lang === 'en' ? 'Inactive' : 'Nonaktif'}</span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                       productFilterTab === 'inactive'
@@ -3517,7 +3571,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={productListSearch}
                       onChange={(e) => setProductListSearch(e.target.value)}
-                      placeholder="Cari nama produk atau SKU..."
+                      placeholder={lang === 'en' ? 'Search product name or SKU...' : 'Cari nama produk atau SKU...'}
                       className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -3526,8 +3580,8 @@ export default function DashboardMockup() {
                   <button
                     type="button"
                     className="relative p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-slate-700 transition cursor-pointer"
-                    title="Filter Produk"
-                    aria-label="Filter Produk"
+                    title={lang === 'en' ? 'Filter Products' : 'Filter Produk'}
+                    aria-label={lang === 'en' ? 'Filter Products' : 'Filter Produk'}
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
@@ -3545,7 +3599,7 @@ export default function DashboardMockup() {
                       <tr>
                         <th className="py-3 px-4 sm:px-6">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Produk</span>
+                            <span>{lang === 'en' ? 'Product' : 'Produk'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -3553,7 +3607,7 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Harga Jual</span>
+                            <span>{lang === 'en' ? 'Selling Price' : 'Harga Jual'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -3561,7 +3615,7 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Stok</span>
+                            <span>{lang === 'en' ? 'Stock' : 'Stok'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -3586,21 +3640,21 @@ export default function DashboardMockup() {
                                 <svg className="w-4 h-4 text-red-500 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                                 </svg>
-                                <span>{p.stockText}</span>
+                                <span>{lang === 'en' ? 'Out of stock' : p.stockText}</span>
                               </span>
                             ) : p.stockType === 'low' ? (
                               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-600">
                                 <svg className="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
                                 </svg>
-                                <span>{p.stockText}</span>
+                                <span>{lang === 'en' ? 'Low stock (3)' : p.stockText}</span>
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600">
                                 <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                                 </svg>
-                                <span>{p.stockText}</span>
+                                <span>{lang === 'en' ? p.stockText.replace('Tersedia', 'In stock') : p.stockText}</span>
                               </span>
                             )}
                           </td>
@@ -3609,15 +3663,15 @@ export default function DashboardMockup() {
                               <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                               </svg>
-                              <span>{p.status}</span>
+                              <span>{lang === 'en' && p.status === 'Aktif' ? 'Active' : p.status}</span>
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-right">
                             <button
                               type="button"
                               className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition cursor-pointer"
-                              title="Menu Opsi"
-                              aria-label="Menu Opsi"
+                              title={lang === 'en' ? 'Options' : 'Menu Opsi'}
+                              aria-label={lang === 'en' ? 'Options' : 'Menu Opsi'}
                             >
                               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z" />
@@ -3638,22 +3692,22 @@ export default function DashboardMockup() {
             <div className="space-y-4">
               {/* Breadcrumb */}
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <span className="hover:text-slate-700 cursor-pointer">Kategori Produk</span>
+                <span className="hover:text-slate-700 cursor-pointer">{lang === 'en' ? 'Product Categories' : 'Kategori Produk'}</span>
                 <span className="text-slate-400">&gt;</span>
-                <span className="text-slate-700 font-medium">Daftar</span>
+                <span className="text-slate-700 font-medium">{lang === 'en' ? 'List' : 'Daftar'}</span>
               </div>
 
               {/* Title & Tambah Kategori Button */}
               <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Kategori Produk
+                  {lang === 'en' ? 'Product Categories' : 'Kategori Produk'}
                 </h1>
                 <button
                   type="button"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0f172a] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition cursor-pointer"
                 >
                   <span className="text-base leading-none font-bold">+</span>
-                  <span>Tambah Kategori</span>
+                  <span>{lang === 'en' ? 'Add Category' : 'Tambah Kategori'}</span>
                 </button>
               </div>
 
@@ -3671,7 +3725,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={categorySearch}
                       onChange={(e) => setCategorySearch(e.target.value)}
-                      placeholder="Cari kategori..."
+                      placeholder={lang === 'en' ? 'Search category...' : 'Cari kategori...'}
                       className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -3684,7 +3738,7 @@ export default function DashboardMockup() {
                       <tr>
                         <th className="py-3 px-4 sm:px-6">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Nama Kategori</span>
+                            <span>{lang === 'en' ? 'Category Name' : 'Nama Kategori'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -3692,7 +3746,7 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4 text-right">
                           <div className="inline-flex items-center justify-end gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Jumlah Produk</span>
+                            <span>{lang === 'en' ? 'Total Products' : 'Jumlah Produk'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -3704,7 +3758,13 @@ export default function DashboardMockup() {
                       {filteredCategories.map((c) => (
                         <tr key={c.id} className="hover:bg-slate-50/75 transition">
                           <td className="py-3.5 px-4 sm:px-6 font-semibold text-slate-900 text-xs">
-                            {c.name}
+                            {lang === 'en'
+                              ? c.name === 'Aksesoris' ? 'Accessories'
+                                : c.name === 'Minuman' ? 'Beverages'
+                                : c.name === 'Snack Sehat' ? 'Healthy Snacks'
+                                : c.name === 'Suplemen' ? 'Supplements'
+                                : c.name
+                              : c.name}
                           </td>
                           <td className="py-3.5 px-4 text-right">
                             <span className="inline-block px-2.5 py-0.5 rounded border border-slate-200 text-slate-600 font-medium text-xs">
@@ -3719,9 +3779,9 @@ export default function DashboardMockup() {
 
                 {/* Table Footer Pagination */}
                 <div className="p-3.5 sm:p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                  <span>Menampilkan 1 sampai 4 dari 4 hasil</span>
+                  <span>{lang === 'en' ? 'Showing 1 to 4 of 4 results' : 'Menampilkan 1 sampai 4 dari 4 hasil'}</span>
                   <div className="flex items-center gap-2">
-                    <span>per halaman</span>
+                    <span>{lang === 'en' ? 'per page' : 'per halaman'}</span>
                     <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-slate-200 bg-white text-slate-700 font-medium">
                       <span>10</span>
                       <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
@@ -3739,22 +3799,22 @@ export default function DashboardMockup() {
             <div className="space-y-4">
               {/* Breadcrumb */}
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <span className="hover:text-slate-700 cursor-pointer">Satuan</span>
+                <span className="hover:text-slate-700 cursor-pointer">{lang === 'en' ? 'Units' : 'Satuan'}</span>
                 <span className="text-slate-400">&gt;</span>
-                <span className="text-slate-700 font-medium">Daftar</span>
+                <span className="text-slate-700 font-medium">{lang === 'en' ? 'List' : 'Daftar'}</span>
               </div>
 
               {/* Title & Tambah Satuan Button */}
               <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Satuan
+                  {lang === 'en' ? 'Product Units' : 'Satuan'}
                 </h1>
                 <button
                   type="button"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0f172a] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition cursor-pointer"
                 >
                   <span className="text-base leading-none font-bold">+</span>
-                  <span>Tambah Satuan</span>
+                  <span>{lang === 'en' ? 'Add Unit' : 'Tambah Satuan'}</span>
                 </button>
               </div>
 
@@ -3772,7 +3832,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={unitSearch}
                       onChange={(e) => setUnitSearch(e.target.value)}
-                      placeholder="Cari satuan..."
+                      placeholder={lang === 'en' ? 'Search unit...' : 'Cari satuan...'}
                       className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -3785,7 +3845,7 @@ export default function DashboardMockup() {
                       <tr>
                         <th className="py-3 px-4 sm:px-6">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Nama</span>
+                            <span>{lang === 'en' ? 'Name' : 'Nama'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -3793,7 +3853,7 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4 text-center">
                           <div className="inline-flex items-center justify-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Simbol</span>
+                            <span>{lang === 'en' ? 'Symbol' : 'Simbol'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -3805,7 +3865,13 @@ export default function DashboardMockup() {
                       {filteredUnits.map((u) => (
                         <tr key={u.id} className="hover:bg-slate-50/75 transition">
                           <td className="py-3.5 px-4 sm:px-6 font-semibold text-slate-900 text-xs">
-                            {u.name}
+                            {lang === 'en'
+                              ? u.name === 'Botol' ? 'Bottle'
+                                : u.name === 'Sachet' ? 'Sachet'
+                                : u.name === 'Pcs' ? 'Pcs'
+                                : u.name === 'Box' ? 'Box'
+                                : u.name
+                              : u.name}
                           </td>
                           <td className="py-3.5 px-4 text-center">
                             <span className="inline-block px-2.5 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-600 font-mono text-xs">
@@ -3820,9 +3886,9 @@ export default function DashboardMockup() {
 
                 {/* Table Footer Pagination */}
                 <div className="p-3.5 sm:p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                  <span>Menampilkan 1 sampai 4 dari 4 hasil</span>
+                  <span>{lang === 'en' ? 'Showing 1 to 4 of 4 results' : 'Menampilkan 1 sampai 4 dari 4 hasil'}</span>
                   <div className="flex items-center gap-2">
-                    <span>per halaman</span>
+                    <span>{lang === 'en' ? 'per page' : 'per halaman'}</span>
                     <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-slate-200 bg-white text-slate-700 font-medium">
                       <span>10</span>
                       <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
@@ -3840,22 +3906,22 @@ export default function DashboardMockup() {
             <div className="space-y-4">
               {/* Breadcrumb */}
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <span className="hover:text-slate-700 cursor-pointer">Stok Opname</span>
+                <span className="hover:text-slate-700 cursor-pointer">{lang === 'en' ? 'Stock Opname' : 'Stok Opname'}</span>
                 <span className="text-slate-400">&gt;</span>
-                <span className="text-slate-700 font-medium">Daftar</span>
+                <span className="text-slate-700 font-medium">{lang === 'en' ? 'List' : 'Daftar'}</span>
               </div>
 
               {/* Title & Tambah Stok Opname Button */}
               <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Stok Opname
+                  {lang === 'en' ? 'Stock Opname' : 'Stok Opname'}
                 </h1>
                 <button
                   type="button"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0f172a] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition cursor-pointer"
                 >
                   <span className="text-base leading-none font-bold">+</span>
-                  <span>Tambah Stok Opname</span>
+                  <span>{lang === 'en' ? 'Add Stock Opname' : 'Tambah Stok Opname'}</span>
                 </button>
               </div>
 
@@ -3873,7 +3939,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={opnameSearch}
                       onChange={(e) => setOpnameSearch(e.target.value)}
-                      placeholder="Cari nomor opname..."
+                      placeholder={lang === 'en' ? 'Search opname number...' : 'Cari nomor opname...'}
                       className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -3886,7 +3952,7 @@ export default function DashboardMockup() {
                       <tr>
                         <th className="py-3 px-4 sm:px-6">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>No. Opname</span>
+                            <span>{lang === 'en' ? 'Opname No.' : 'No. Opname'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -3894,7 +3960,7 @@ export default function DashboardMockup() {
                         </th>
                         <th className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-900">
-                            <span>Tanggal</span>
+                            <span>{lang === 'en' ? 'Date' : 'Tanggal'}</span>
                             <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                             </svg>
@@ -3932,7 +3998,7 @@ export default function DashboardMockup() {
                                 <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                                 </svg>
-                                <span>Selesai</span>
+                                <span>{lang === 'en' ? 'Completed' : 'Selesai'}</span>
                               </span>
                             )}
                           </td>
@@ -3946,7 +4012,7 @@ export default function DashboardMockup() {
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                 </svg>
-                                <span>Lihat</span>
+                                <span>{lang === 'en' ? 'View' : 'Lihat'}</span>
                               </button>
                               <button
                                 type="button"
@@ -3967,9 +4033,9 @@ export default function DashboardMockup() {
 
                 {/* Table Footer Pagination */}
                 <div className="p-3.5 sm:p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                  <span>Menampilkan 1 sampai 2 dari 2 hasil</span>
+                  <span>{lang === 'en' ? 'Showing 1 to 2 of 2 results' : 'Menampilkan 1 sampai 2 dari 2 hasil'}</span>
                   <div className="flex items-center gap-2">
-                    <span>per halaman</span>
+                    <span>{lang === 'en' ? 'per page' : 'per halaman'}</span>
                     <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-slate-200 bg-white text-slate-700 font-medium">
                       <span>10</span>
                       <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
@@ -3986,7 +4052,7 @@ export default function DashboardMockup() {
           {activeTab === 'transaction-reports' && (
             <div className="space-y-4">
               <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                Laporan Transaksi
+                {lang === 'en' ? 'Transaction Report' : 'Laporan Transaksi'}
               </h1>
 
               {/* Filter Panel */}
@@ -3995,15 +4061,15 @@ export default function DashboardMockup() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase mr-1">
-                      PERIODE:
+                      {lang === 'en' ? 'PERIOD:' : 'PERIODE:'}
                     </span>
                     <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs">
                       {[
-                        { id: 'all', label: 'Semua' },
-                        { id: 'today', label: 'Hari Ini' },
-                        { id: '7days', label: '7 Hari' },
-                        { id: 'month', label: 'Bulan Ini' },
-                        { id: 'custom', label: 'Kustom' },
+                        { id: 'all', label: lang === 'en' ? 'All' : 'Semua' },
+                        { id: 'today', label: lang === 'en' ? 'Today' : 'Hari Ini' },
+                        { id: '7days', label: lang === 'en' ? '7 Days' : '7 Hari' },
+                        { id: 'month', label: lang === 'en' ? 'This Month' : 'Bulan Ini' },
+                        { id: 'custom', label: lang === 'en' ? 'Custom' : 'Kustom' },
                       ].map((p) => (
                         <button
                           key={p.id}
@@ -4035,7 +4101,7 @@ export default function DashboardMockup() {
                 {/* Cari row */}
                 <div className="flex items-center gap-2 pt-1 border-t border-slate-100">
                   <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase mr-5">
-                    CARI:
+                    {lang === 'en' ? 'SEARCH:' : 'CARI:'}
                   </span>
                   <div className="relative w-full max-w-sm">
                     <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -4047,7 +4113,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={reportSearch}
                       onChange={(e) => setReportSearch(e.target.value)}
-                      placeholder="No. TRX / invoice / member..."
+                      placeholder={lang === 'en' ? 'TRX No. / invoice / member...' : 'No. TRX / invoice / member...'}
                       className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -4057,23 +4123,23 @@ export default function DashboardMockup() {
               {/* 4 Stat Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                  <p className="text-xs font-medium text-slate-500">Total Pendapatan</p>
+                  <p className="text-xs font-medium text-slate-500">{lang === 'en' ? 'Total Revenue' : 'Total Pendapatan'}</p>
                   <p className="text-2xl font-bold text-slate-900 mt-1 font-mono">Rp 0</p>
-                  <p className="text-xs text-slate-400 mt-2">0 transaksi selesai</p>
+                  <p className="text-xs text-slate-400 mt-2">{lang === 'en' ? '0 completed transactions' : '0 transaksi selesai'}</p>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                  <p className="text-xs font-medium text-slate-500">Pembayaran Tunai (Cash)</p>
-                  <p className="text-2xl font-bold text-slate-900 mt-1 font-mono">Rp 0</p>
-                </div>
-
-                <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                  <p className="text-xs font-medium text-slate-500">Pembayaran QRIS</p>
+                  <p className="text-xs font-medium text-slate-500">{lang === 'en' ? 'Cash Payment' : 'Pembayaran Tunai (Cash)'}</p>
                   <p className="text-2xl font-bold text-slate-900 mt-1 font-mono">Rp 0</p>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                  <p className="text-xs font-medium text-slate-500">Pembayaran Transfer</p>
+                  <p className="text-xs font-medium text-slate-500">{lang === 'en' ? 'QRIS Payment' : 'Pembayaran QRIS'}</p>
+                  <p className="text-2xl font-bold text-slate-900 mt-1 font-mono">Rp 0</p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+                  <p className="text-xs font-medium text-slate-500">{lang === 'en' ? 'Bank Transfer' : 'Pembayaran Transfer'}</p>
                   <p className="text-2xl font-bold text-slate-900 mt-1 font-mono">Rp 0</p>
                 </div>
               </div>
@@ -4081,10 +4147,10 @@ export default function DashboardMockup() {
               {/* Segmented Sub-tabs */}
               <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200/80 shadow-2xs w-fit">
                 {[
-                  { id: 'summary', label: 'Ringkasan' },
+                  { id: 'summary', label: lang === 'en' ? 'Summary' : 'Ringkasan' },
                   { id: 'membership', label: 'Membership (0)' },
                   { id: 'addon', label: 'Add-on (0)' },
-                  { id: 'pos', label: 'Kasir POS (0)' },
+                  { id: 'pos', label: lang === 'en' ? 'POS Cashier (0)' : 'Kasir POS (0)' },
                 ].map((st) => (
                   <button
                     key={st.id}
@@ -4106,13 +4172,13 @@ export default function DashboardMockup() {
                 {/* Sumber Pendapatan */}
                 <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
                   <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase mb-4">
-                    SUMBER PENDAPATAN
+                    {lang === 'en' ? 'REVENUE SOURCE' : 'SUMBER PENDAPATAN'}
                   </p>
                   <div className="space-y-4">
                     <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                       <div>
                         <p className="text-xs font-bold text-slate-900">Membership</p>
-                        <p className="text-[11px] text-slate-400">0 transaksi paket</p>
+                        <p className="text-[11px] text-slate-400">{lang === 'en' ? '0 package transactions' : '0 transaksi paket'}</p>
                       </div>
                       <span className="text-xs font-bold text-slate-900 font-mono">Rp 0</span>
                     </div>
@@ -4120,15 +4186,15 @@ export default function DashboardMockup() {
                     <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                       <div>
                         <p className="text-xs font-bold text-slate-900">Add-on</p>
-                        <p className="text-[11px] text-slate-400">0 transaksi</p>
+                        <p className="text-[11px] text-slate-400">{lang === 'en' ? '0 transactions' : '0 transaksi'}</p>
                       </div>
                       <span className="text-xs font-bold text-slate-900 font-mono">Rp 0</span>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-xs font-bold text-slate-900">Kasir POS</p>
-                        <p className="text-[11px] text-slate-400">0 transaksi penjualan</p>
+                        <p className="text-xs font-bold text-slate-900">{lang === 'en' ? 'POS Cashier' : 'Kasir POS'}</p>
+                        <p className="text-[11px] text-slate-400">{lang === 'en' ? '0 sales transactions' : '0 transaksi penjualan'}</p>
                       </div>
                       <span className="text-xs font-bold text-slate-900 font-mono">Rp 0</span>
                     </div>
@@ -4138,11 +4204,11 @@ export default function DashboardMockup() {
                 {/* Metode Pembayaran */}
                 <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
                   <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase mb-4">
-                    METODE PEMBAYARAN
+                    {lang === 'en' ? 'PAYMENT METHODS' : 'METODE PEMBAYARAN'}
                   </p>
                   <div className="space-y-4">
                     <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                      <span className="text-xs font-bold text-slate-900">Tunai</span>
+                      <span className="text-xs font-bold text-slate-900">{lang === 'en' ? 'Cash' : 'Tunai'}</span>
                       <span className="text-xs font-bold text-slate-900 font-mono">Rp 0</span>
                     </div>
 
@@ -4152,7 +4218,7 @@ export default function DashboardMockup() {
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-900">Transfer Bank</span>
+                      <span className="text-xs font-bold text-slate-900">{lang === 'en' ? 'Bank Transfer' : 'Transfer Bank'}</span>
                       <span className="text-xs font-bold text-slate-900 font-mono">Rp 0</span>
                     </div>
                   </div>
@@ -4165,7 +4231,7 @@ export default function DashboardMockup() {
           {activeTab === 'attendance-reports' && (
             <div className="space-y-4">
               <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                Laporan Presensi
+                {lang === 'en' ? 'Attendance Report' : 'Laporan Presensi'}
               </h1>
 
               {/* Filter Panel */}
@@ -4174,15 +4240,15 @@ export default function DashboardMockup() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase mr-1">
-                      PERIODE:
+                      {lang === 'en' ? 'PERIOD:' : 'PERIODE:'}
                     </span>
                     <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs">
                       {[
-                        { id: 'all', label: 'Semua' },
-                        { id: 'today', label: 'Hari Ini' },
-                        { id: '7days', label: '7 Hari' },
-                        { id: 'month', label: 'Bulan Ini' },
-                        { id: 'custom', label: 'Kustom' },
+                        { id: 'all', label: lang === 'en' ? 'All' : 'Semua' },
+                        { id: 'today', label: lang === 'en' ? 'Today' : 'Hari Ini' },
+                        { id: '7days', label: lang === 'en' ? '7 Days' : '7 Hari' },
+                        { id: 'month', label: lang === 'en' ? 'This Month' : 'Bulan Ini' },
+                        { id: 'custom', label: lang === 'en' ? 'Custom' : 'Kustom' },
                       ].map((p) => (
                         <button
                           key={p.id}
@@ -4214,7 +4280,7 @@ export default function DashboardMockup() {
                 {/* Cari row */}
                 <div className="flex items-center gap-2 pt-1 border-t border-slate-100">
                   <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase mr-5">
-                    CARI:
+                    {lang === 'en' ? 'SEARCH:' : 'CARI:'}
                   </span>
                   <div className="relative w-full max-w-sm">
                     <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -4226,7 +4292,7 @@ export default function DashboardMockup() {
                       type="text"
                       value={presensiReportSearch}
                       onChange={(e) => setPresensiReportSearch(e.target.value)}
-                      placeholder="Nama / kode member..."
+                      placeholder={lang === 'en' ? 'Member name / code...' : 'Nama / kode member...'}
                       className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-300 transition"
                     />
                   </div>
@@ -4237,26 +4303,26 @@ export default function DashboardMockup() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
                   <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                    TOTAL KUNJUNGAN
+                    {lang === 'en' ? 'TOTAL VISITS' : 'TOTAL KUNJUNGAN'}
                   </p>
                   <p className="text-3xl font-extrabold text-slate-900 mt-1 font-mono">2</p>
-                  <p className="text-xs text-slate-400 mt-1.5">Presensi berhasil diverifikasi</p>
+                  <p className="text-xs text-slate-400 mt-1.5">{lang === 'en' ? 'Check-ins verified successfully' : 'Presensi berhasil diverifikasi'}</p>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
                   <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                    MEMBER AKTIF DATANG
+                    {lang === 'en' ? 'ACTIVE ATTENDING MEMBERS' : 'MEMBER AKTIF DATANG'}
                   </p>
                   <p className="text-3xl font-extrabold text-slate-900 mt-1 font-mono">2</p>
-                  <p className="text-xs text-slate-400 mt-1.5">Individu unik hadir latihan</p>
+                  <p className="text-xs text-slate-400 mt-1.5">{lang === 'en' ? 'Unique members attended workouts' : 'Individu unik hadir latihan'}</p>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
                   <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                    RATA-RATA KUNJUNGAN / HARI
+                    {lang === 'en' ? 'AVERAGE VISITS / DAY' : 'RATA-RATA KUNJUNGAN / HARI'}
                   </p>
                   <p className="text-3xl font-extrabold text-slate-900 mt-1 font-mono">1</p>
-                  <p className="text-xs text-slate-400 mt-1.5">Aktivitas rata-rata harian gym</p>
+                  <p className="text-xs text-slate-400 mt-1.5">{lang === 'en' ? 'Average daily gym activity' : 'Aktivitas rata-rata harian gym'}</p>
                 </div>
               </div>
 
@@ -4266,10 +4332,10 @@ export default function DashboardMockup() {
                   <div className="flex items-center gap-2">
                     <span className="text-amber-500">🏆</span>
                     <span className="text-xs font-bold text-slate-900 tracking-wide">
-                      TOP 5 MEMBER PALING RAJIN HADIR
+                      {lang === 'en' ? 'TOP 5 MOST ACTIVE MEMBERS' : 'TOP 5 MEMBER PALING RAJIN HADIR'}
                     </span>
                   </div>
-                  <span className="text-[11px] text-slate-400">Klik member untuk memfilter</span>
+                  <span className="text-[11px] text-slate-400">{lang === 'en' ? 'Click member to filter' : 'Klik member untuk memfilter'}</span>
                 </div>
 
                 {/* Rank 1: Maya Putri */}
@@ -4285,23 +4351,23 @@ export default function DashboardMockup() {
                   </div>
                   <div className="text-xs">
                     <span className="font-extrabold text-emerald-700 text-sm font-mono mr-1">1</span>
-                    <span className="text-slate-600 font-medium">Kunjungan</span>
+                    <span className="text-slate-600 font-medium">{lang === 'en' ? 'Visits' : 'Kunjungan'}</span>
                   </div>
                 </div>
 
-                {/* Rank 2: Member Stress 100 */}
+                {/* Rank 2: Dimas Setiawan */}
                 <div className="flex items-center justify-between p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80 transition hover:bg-sky-100/70 cursor-pointer">
                   <div className="flex items-center gap-3">
                     <div className="w-6 h-6 rounded-full bg-sky-400 text-white font-bold text-xs flex items-center justify-center shadow-xs">
                       2
                     </div>
                     <span className="text-xs font-bold text-slate-900">
-                      Member Stress 100
+                      Dimas Setiawan
                     </span>
                   </div>
                   <div className="text-xs">
                     <span className="font-extrabold text-emerald-700 text-sm font-mono mr-1">1</span>
-                    <span className="text-slate-600 font-medium">Kunjungan</span>
+                    <span className="text-slate-600 font-medium">{lang === 'en' ? 'Visits' : 'Kunjungan'}</span>
                   </div>
                 </div>
               </div>
@@ -4310,19 +4376,19 @@ export default function DashboardMockup() {
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden mt-4">
                 <div className="p-4 sm:p-5 flex items-center justify-between border-b border-slate-100">
                   <span className="text-xs font-bold text-slate-900 uppercase tracking-wide">
-                    LOG RIWAYAT PRESENSI KEHADIRAN
+                    {lang === 'en' ? 'ATTENDANCE CHECK-IN LOG' : 'LOG RIWAYAT PRESENSI KEHADIRAN'}
                   </span>
-                  <span className="text-xs text-slate-400">Total 2 data</span>
+                  <span className="text-xs text-slate-400">{lang === 'en' ? 'Total 2 records' : 'Total 2 data'}</span>
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs sm:text-sm">
                     <thead className="bg-slate-50/75 text-slate-700 border-b border-slate-200/80 text-xs font-semibold">
                       <tr>
-                        <th className="py-3 px-4 sm:px-6">Tanggal</th>
-                        <th className="py-3 px-4">Waktu</th>
+                        <th className="py-3 px-4 sm:px-6">{lang === 'en' ? 'Date' : 'Tanggal'}</th>
+                        <th className="py-3 px-4">{lang === 'en' ? 'Time' : 'Waktu'}</th>
                         <th className="py-3 px-4">Member</th>
-                        <th className="py-3 px-4">Metode</th>
+                        <th className="py-3 px-4">{lang === 'en' ? 'Method' : 'Metode'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -4351,7 +4417,7 @@ export default function DashboardMockup() {
                           08:31 WIB
                         </td>
                         <td className="py-3.5 px-4">
-                          <p className="font-semibold text-slate-900 text-xs leading-tight">Member Stress 100</p>
+                          <p className="font-semibold text-slate-900 text-xs leading-tight">Dimas Setiawan</p>
                           <p className="text-[11px] text-slate-400 font-mono mt-0.5">M-0100</p>
                         </td>
                         <td className="py-3.5 px-4">
@@ -4366,9 +4432,9 @@ export default function DashboardMockup() {
 
                 {/* Table Footer Pagination */}
                 <div className="p-3.5 sm:p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                  <span>Menampilkan 1 sampai 2 dari 2 hasil</span>
+                  <span>{lang === 'en' ? 'Showing 1 to 2 of 2 results' : 'Menampilkan 1 sampai 2 dari 2 hasil'}</span>
                   <div className="flex items-center gap-2">
-                    <span>per halaman</span>
+                    <span>{lang === 'en' ? 'per page' : 'per halaman'}</span>
                     <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-slate-200 bg-white text-slate-700 font-medium">
                       <span>5</span>
                       <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
@@ -4406,15 +4472,15 @@ export default function DashboardMockup() {
 
             <div className="space-y-2.5 text-xs py-3 border-y border-slate-100 text-slate-700">
               <div className="flex justify-between">
-                <span className="text-slate-400">Paket Terakhir:</span>
+                <span className="text-slate-400">{lang === 'en' ? 'Latest Package:' : 'Paket Terakhir:'}</span>
                 <span className="font-semibold text-slate-900">{selectedMember.package}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Status Keanggotaan:</span>
-                <span className="font-semibold text-emerald-600">{selectedMember.status}</span>
+                <span className="text-slate-400">{lang === 'en' ? 'Membership Status:' : 'Status Keanggotaan:'}</span>
+                <span className="font-semibold text-emerald-600">{lang === 'en' && selectedMember.status === 'Aktif' ? 'Active' : selectedMember.status}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Nomor WhatsApp:</span>
+                <span className="text-slate-400">{lang === 'en' ? 'WhatsApp Number:' : 'Nomor WhatsApp:'}</span>
                 <span className="font-mono text-slate-800">{selectedMember.phone}</span>
               </div>
             </div>
@@ -4434,13 +4500,13 @@ export default function DashboardMockup() {
                 }}
                 className="flex-1 py-2 rounded-lg bg-slate-900 hover:bg-black text-white text-xs font-semibold cursor-pointer"
               >
-                Simulasi Check-in Gate
+                {lang === 'en' ? 'Simulate Gate Check-in' : 'Simulasi Check-in Gate'}
               </button>
               <button
                 onClick={() => setSelectedMember(null)}
                 className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer"
               >
-                Tutup
+                {lang === 'en' ? 'Close' : 'Tutup'}
               </button>
             </div>
           </div>
@@ -4460,7 +4526,7 @@ export default function DashboardMockup() {
 
             <div className="text-center pb-3 border-b border-dashed border-slate-300">
               <p className="font-bold text-sm tracking-wider">MCL FIT CLUB</p>
-              <p className="text-[10px] text-slate-500 font-sans">Struk Pembayaran POS Kasir</p>
+              <p className="text-[10px] text-slate-500 font-sans">{lang === 'en' ? 'POS Cashier Receipt' : 'Struk Pembayaran POS Kasir'}</p>
               <p className="text-[10px] text-slate-400 mt-1">No: {trxId}</p>
             </div>
 
@@ -4484,7 +4550,7 @@ export default function DashboardMockup() {
                 <span className="text-blue-600">Rp {cartTotal.toLocaleString('id-ID')}</span>
               </div>
               <p className="text-[10px] text-emerald-600 font-bold text-center font-sans mt-2">
-                ✓ LUNAS • Tersinkronisasi ke Laporan
+                {lang === 'en' ? '✓ PAID • Synchronized to Reports' : '✓ LUNAS • Tersinkronisasi ke Laporan'}
               </p>
             </div>
 
@@ -4495,7 +4561,7 @@ export default function DashboardMockup() {
               }}
               className="mt-4 w-full py-2 rounded-lg bg-slate-900 hover:bg-black text-white text-xs font-semibold cursor-pointer font-sans"
             >
-              Selesai / Tutup Struk
+              {lang === 'en' ? 'Done / Close Receipt' : 'Selesai / Tutup Struk'}
             </button>
           </div>
         </div>
@@ -4510,7 +4576,7 @@ export default function DashboardMockup() {
               type="button"
               onClick={() => setFollowUpMember(null)}
               className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 p-1 text-lg leading-none cursor-pointer transition"
-              title="Tutup dialog"
+              title={lang === 'en' ? 'Close dialog' : 'Tutup dialog'}
             >
               ✕
             </button>
@@ -4521,7 +4587,7 @@ export default function DashboardMockup() {
                 Follow-up {followUpMember.name}
               </h3>
               <p className="text-xs text-slate-500 mt-1">
-                Membership berakhir pada {followUpMember.expiredDate}
+                {lang === 'en' ? `Membership expired on ${followUpMember.expiredDate}` : `Membership berakhir pada ${followUpMember.expiredDate}`}
               </p>
             </div>
 
@@ -4529,7 +4595,7 @@ export default function DashboardMockup() {
             <div className="mt-5 space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 mb-1.5 block">
-                  Pesan WhatsApp<span className="text-red-500">*</span>
+                  {lang === 'en' ? 'WhatsApp Message' : 'Pesan WhatsApp'}<span className="text-red-500">*</span>
                 </label>
                 <textarea
                   value={followUpMessage}
@@ -4541,12 +4607,12 @@ export default function DashboardMockup() {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 mb-1.5 block">
-                  Catatan Follow-up (Opsional)
+                  {lang === 'en' ? 'Follow-up Notes (Optional)' : 'Catatan Follow-up (Opsional)'}
                 </label>
                 <textarea
                   value={followUpNotes}
                   onChange={(e) => setFollowUpNotes(e.target.value)}
-                  placeholder="Contoh: Sudah dihubungi, rencana perpanjang minggu depan."
+                  placeholder={lang === 'en' ? 'Example: Contacted, plans to renew next week.' : 'Contoh: Sudah dihubungi, rencana perpanjang minggu depan.'}
                   rows={3}
                   className="w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent resize-y transition font-sans"
                 />
@@ -4560,7 +4626,7 @@ export default function DashboardMockup() {
                 onClick={handleMarkFollowUpDone}
                 className="px-4 py-2.5 rounded-lg bg-[#0f172a] hover:bg-black text-white text-xs sm:text-sm font-semibold transition cursor-pointer shadow-xs"
               >
-                Tandai Sudah Follow-up
+                {lang === 'en' ? 'Mark as Followed Up' : 'Tandai Sudah Follow-up'}
               </button>
               <button
                 type="button"
@@ -4570,14 +4636,14 @@ export default function DashboardMockup() {
                 <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
                 </svg>
-                <span>Buka WhatsApp</span>
+                <span>{lang === 'en' ? 'Open WhatsApp' : 'Buka WhatsApp'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setFollowUpMember(null)}
                 className="px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-medium transition cursor-pointer"
               >
-                Batal
+                {lang === 'en' ? 'Cancel' : 'Batal'}
               </button>
             </div>
           </div>

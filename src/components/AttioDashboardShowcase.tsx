@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import DashboardMockup from './DashboardMockup';
+import { useLanding } from './LandingContext';
 
 interface Position {
   x: number;
   y: number;
 }
 
-const leftExchanges = [
+const leftExchangesId = [
   {
     id: 'member-risk',
     channel: '# member-risk',
@@ -24,7 +25,7 @@ const leftExchanges = [
       name: 'COAD',
       badge: 'APP',
       time: '10:31',
-      highlight: 'Member Stress 283 & 282',
+      highlight: 'Budi Santoso & Rian Pratama',
       reply: ': paket habis setelah cuti. Mau saya siapkan draf WhatsApp perpanjangan?',
     },
   },
@@ -68,7 +69,67 @@ const leftExchanges = [
   },
 ];
 
-const demoChapters = [
+const leftExchangesEn = [
+  {
+    id: 'member-risk',
+    channel: '# member-risk',
+    user: {
+      name: 'Alex',
+      avatarBg: 'bg-blue-600',
+      initial: 'A',
+      time: '10:31',
+      mention: '@COAD',
+      question: 'are there members needing renewal follow-up this week?',
+    },
+    bot: {
+      name: 'COAD',
+      badge: 'APP',
+      time: '10:31',
+      highlight: 'Members #283 & #282',
+      reply: ': plans expired post-leave. Shall I prepare automated WhatsApp renewal drafts?',
+    },
+  },
+  {
+    id: 'revenue',
+    channel: '# revenue',
+    user: {
+      name: 'Sarah',
+      avatarBg: 'bg-emerald-600',
+      initial: 'S',
+      time: '10:26',
+      mention: '@COAD',
+      question: 'how is this month revenue target progressing?',
+    },
+    bot: {
+      name: 'COAD',
+      badge: 'APP',
+      time: '10:26',
+      highlight: 'Revenue Rp 42.5M',
+      reply: ' reached of Rp 50M target (85%). 14 memberships likely to close this week.',
+    },
+  },
+  {
+    id: 'live-presensi',
+    channel: '# presensi-gate',
+    user: {
+      name: 'Marcus',
+      avatarBg: 'bg-violet-600',
+      initial: 'M',
+      time: '10:24',
+      mention: '@COAD',
+      question: 'peak hours and coach sessions to prepare today?',
+    },
+    bot: {
+      name: 'COAD',
+      badge: 'APP',
+      time: '10:24',
+      highlight: 'Peak attendance at 17:00',
+      reply: ' (forecasted 48 check-ins). 3 PT sessions with Coach Anton are confirmed.',
+    },
+  },
+];
+
+const demoChaptersId = [
   {
     id: 'dashboard',
     label: 'Dashboard',
@@ -115,9 +176,69 @@ const demoChapters = [
   },
 ];
 
-export default function AttioDashboardShowcase() {
+const demoChaptersEn = [
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    startTime: 0,
+    endTime: 9,
+    initials: 'DB',
+    avatarClass: 'bg-sky-100 text-sky-700',
+    title: 'Gym Dashboard',
+    subtitle: 'Today revenue Rp 1,973,000',
+    badge: 'Active',
+  },
+  {
+    id: 'checkin',
+    label: 'Check-in',
+    startTime: 9,
+    endTime: 23,
+    initials: 'BS',
+    avatarClass: 'bg-purple-100 text-purple-700',
+    title: 'Budi Santoso (M-0001)',
+    subtitle: 'QR Scan & Member Check-in · 8 sessions',
+    badge: 'Checked-in',
+  },
+  {
+    id: 'pos',
+    label: 'POS Cashier',
+    startTime: 23,
+    endTime: 32,
+    initials: 'KP',
+    avatarClass: 'bg-amber-100 text-amber-700',
+    title: 'POS Cashier & Receipt',
+    subtitle: 'Cash Payment Rp 31,000 · PDF Receipt',
+    badge: 'Paid',
+  },
+  {
+    id: 'laporan',
+    label: 'Reports',
+    startTime: 32,
+    endTime: 99,
+    initials: 'LP',
+    avatarClass: 'bg-indigo-100 text-indigo-700',
+    title: 'Financial Reports',
+    subtitle: 'Revenue Summary & Excel Export',
+    badge: 'Ready',
+  },
+];
+
+export default function AttioDashboardShowcase({
+  embeddedInHero = false,
+}: {
+  embeddedInHero?: boolean;
+}) {
+  const { lang } = useLanding();
+  const leftExchanges = lang === 'en' ? leftExchangesEn : leftExchangesId;
+  const demoChapters = lang === 'en' ? demoChaptersEn : demoChaptersId;
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isDesktopWide, setIsDesktopWide] = useState(true);
+  const [isMdViewport, setIsMdViewport] = useState(true);
+  const [frameScale, setFrameScale] = useState(978 / 1140);
+  const [innerHeight, setInnerHeight] = useState(880);
+  const dashboardFrameRef = useRef<HTMLDivElement>(null);
+  const dashboardInnerRef = useRef<HTMLDivElement>(null);
   const [isLeftPopupOpen, setIsLeftPopupOpen] = useState(true);
   const [isRightPopupOpen, setIsRightPopupOpen] = useState(true);
 
@@ -265,9 +386,9 @@ export default function AttioDashboardShowcase() {
   const [rightPos, setRightPos] = useState<Position>({ x: 0, y: 0 });
   const [dashboardPos, setDashboardPos] = useState<Position>({ x: 0, y: 0 });
 
-  // Window z-index stacking order (active window on top)
-  type LayerId = 'dashboard' | 'left' | 'right';
-  const [activeLayer, setActiveLayer] = useState<LayerId>('left');
+  // Window z-index stacking order (active window on top once emerged)
+  type LayerId = 'dashboard' | 'leftTop' | 'right';
+  const [activeLayer, setActiveLayer] = useState<LayerId | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
   const bringToFront = (id: LayerId) => {
@@ -276,12 +397,14 @@ export default function AttioDashboardShowcase() {
 
   const getZIndex = (id: LayerId) => {
     if (activeLayer === id) return 40;
-    if (id === 'dashboard') return 20;
-    return 25;
+    if (id === 'dashboard') return 10;
+    // Before scrolling out, keep satellites hidden behind central dashboard (z-5);
+    // once emerging on sides, elevate above dashboard edge (z-20).
+    return scrollProgress > 0.12 || !isDesktopWide ? 20 : 5;
   };
 
   const handlePointerDown = (
-    id: 'dashboard' | 'left' | 'right',
+    id: LayerId,
     pos: Position,
     setPos: React.Dispatch<React.SetStateAction<Position>>,
     e: React.PointerEvent<HTMLElement>
@@ -303,11 +426,10 @@ export default function AttioDashboardShowcase() {
       return;
     }
 
-    // For dashboard, avoid dragging when interacting with inner tabs and tables
+    // For dashboard, initiate drag only from the window drag bar or top navbar so inner scrolling/content never hijacks clicks
     if (id === 'dashboard') {
       const isHeader = target.closest('header') || target.closest('[data-drag-handle="true"]');
-      const isInteractiveTab = target.closest('.cursor-pointer');
-      if (!isHeader && isInteractiveTab) {
+      if (!isHeader) {
         bringToFront(id);
         return;
       }
@@ -363,6 +485,46 @@ export default function AttioDashboardShowcase() {
   };
 
   useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1100px)');
+    const syncBreakpoint = () => setIsDesktopWide(mq.matches);
+    syncBreakpoint();
+    mq.addEventListener('change', syncBreakpoint);
+    return () => mq.removeEventListener('change', syncBreakpoint);
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const syncMd = () => setIsMdViewport(mq.matches);
+    syncMd();
+    mq.addEventListener('change', syncMd);
+    return () => mq.removeEventListener('change', syncMd);
+  }, []);
+
+  useEffect(() => {
+    if (!isMdViewport) return;
+    const frameEl = dashboardFrameRef.current;
+    const innerEl = dashboardInnerRef.current;
+    if (!frameEl || !innerEl) return;
+
+    const updateMetrics = () => {
+      const w = frameEl.clientWidth;
+      if (w > 0) {
+        setFrameScale(Math.min(1, w / 1140));
+      }
+      const h = innerEl.offsetHeight;
+      if (h > 0) {
+        setInnerHeight(h);
+      }
+    };
+
+    updateMetrics();
+    const ro = new ResizeObserver(updateMetrics);
+    ro.observe(frameEl);
+    ro.observe(innerEl);
+    return () => ro.disconnect();
+  }, [isMdViewport]);
+
+  useEffect(() => {
     // Respect user's motion preferences
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
@@ -380,19 +542,25 @@ export default function AttioDashboardShowcase() {
             return;
           }
 
-          const rect = containerRef.current.getBoundingClientRect();
-          const windowHeight = window.innerHeight;
+          if (embeddedInHero) {
+            // Keep satellites tucked cleanly behind dashboard at scrollY = 0;
+            // scrub outward linearly as dashboard glides into center screen.
+            const startY = 30;
+            const endY = 340;
+            const progress = Math.min(1, Math.max(0, (window.scrollY - startY) / (endY - startY)));
+            setScrollProgress(progress);
+          } else {
+            const rect = containerRef.current.getBoundingClientRect();
+            const windowHeight = window.innerHeight;
+            const enterPoint = windowHeight * 0.95;
+            const completePoint = windowHeight * 0.42;
+            const progress = Math.min(
+              1,
+              Math.max(0, (enterPoint - rect.top) / (enterPoint - completePoint))
+            );
+            setScrollProgress(progress);
+          }
 
-          // Animation completes once section reaches upper half so scale locks cleanly to 1.0 (sharp text/video)
-          const enterPoint = windowHeight * 0.95;
-          const completePoint = windowHeight * 0.42;
-
-          const progress = Math.min(
-            1,
-            Math.max(0, (enterPoint - rect.top) / (enterPoint - completePoint))
-          );
-
-          setScrollProgress(progress);
           ticking = false;
         });
         ticking = true;
@@ -403,12 +571,12 @@ export default function AttioDashboardShowcase() {
     handleScroll();
 
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [embeddedInHero]);
 
   // Rotating chat exchange effect (Attio style)
   useEffect(() => {
     const timer = setInterval(() => {
-      if (isHoveredRef.current || draggingId === 'left') return;
+      if (isHoveredRef.current || draggingId === 'leftTop') return;
       setIsFading(true);
       setTimeout(() => {
         setExchangeIndex((prev) => (prev + 1) % leftExchanges.length);
@@ -417,15 +585,18 @@ export default function AttioDashboardShowcase() {
     }, 4500);
 
     return () => clearInterval(timer);
-  }, [draggingId]);
+  }, [draggingId, leftExchanges.length]);
 
   // Smooth scroll-driven interpolation (Attio style)
-  // Scale: 0.94 -> 1.00
-  // TranslateY: 36px -> 0px
-  // Opacity: 0.85 -> 1.00
-  const mainScale = 0.94 + scrollProgress * 0.06;
-  const mainTranslateY = (1 - scrollProgress) * 36;
-  const mainOpacity = 0.85 + scrollProgress * 0.15;
+  const mainScale = embeddedInHero ? 0.985 + scrollProgress * 0.015 : 0.94 + scrollProgress * 0.06;
+  const mainTranslateY = embeddedInHero ? (1 - scrollProgress) * 10 : (1 - scrollProgress) * 36;
+  const mainOpacity = embeddedInHero ? 1 : 0.85 + scrollProgress * 0.15;
+
+  // Satellite scrubbed transforms (hidden at center behind dashboard at p=0, emerged on sides at p=1)
+  const satScale = 0.9 + scrollProgress * 0.1;
+  const satOpacity = scrollProgress;
+  const leftTopOffsetX = (1 - scrollProgress) * 90;
+  const rightOffsetX = (1 - scrollProgress) * -90;
 
   const currentExchange = leftExchanges[exchangeIndex] || leftExchanges[0];
 
@@ -448,53 +619,62 @@ export default function AttioDashboardShowcase() {
     dashboardPos.x !== 0 ||
     dashboardPos.y !== 0;
 
+  const OuterTag = embeddedInHero ? 'div' : 'section';
+
   return (
-    <section
+    <OuterTag
       id="produk"
       ref={containerRef}
-      className="relative w-full overflow-hidden bg-white pt-16 sm:pt-24 pb-28 md:pb-40"
+      data-nav-theme="light"
+      className={
+        embeddedInHero
+          ? 'relative w-full scroll-mt-24'
+          : 'relative w-full overflow-hidden bg-white pt-16 sm:pt-24 pb-28 md:pb-40 scroll-mt-20'
+      }
     >
-      {/* ═══ 1. EXACT ATTIO SIGNATURE BACKGROUND (MASKED RADIAL BLOOM & 8PX PINSTRIPES) ═══ */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden select-none bg-white"
-      >
-        {/* Exact Attio Masked Container: smooth radial fade-out at top, rich bloom at sides/bottom */}
-        <div
-          className="absolute inset-0 overflow-hidden transition-opacity duration-300"
-          style={{
-            opacity: 0.75,
-            maskImage:
-              'radial-gradient(280% 160% at 50% 0%, transparent 28%, #000 64%)',
-            WebkitMaskImage:
-              'radial-gradient(280% 160% at 50% 0%, transparent 28%, #000 64%)',
-          }}
-        >
-          {/* Layer 1: Attio signature periwinkle radial bloom */}
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage:
-                'radial-gradient(90% 80% at 50% 100%, #e6ecff 0%, #bccbff 45%, #86a0ee 100%)',
-            }}
-          />
-
-          {/* Layer 2: Attio signature delicate 8px pinstripes texture */}
-          <div
-            className="absolute inset-0 opacity-40"
-            style={{
-              backgroundImage:
-                'repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.78) 0 1px, transparent 1px 8px)',
-            }}
-          />
-        </div>
-
-        {/* Seamless bottom fade out to pure white: dissolves bloom and pinstripes smoothly */}
+      {/* ═══ 1. ATTIO SIGNATURE BACKGROUND (Only rendered standalone when not embedded inside HeroSection) ═══ */}
+      {!embeddedInHero && (
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-48 sm:h-64 bg-gradient-to-b from-transparent via-white/80 to-white pointer-events-none"
-        />
-      </div>
+          className="pointer-events-none absolute inset-0 overflow-hidden select-none bg-white"
+        >
+          {/* Exact Attio Masked Container: smooth radial fade-out at top, rich bloom at sides/bottom */}
+          <div
+            className="absolute inset-0 overflow-hidden transition-opacity duration-300"
+            style={{
+              opacity: 0.75,
+              maskImage:
+                'radial-gradient(280% 160% at 50% 0%, transparent 28%, #000 64%)',
+              WebkitMaskImage:
+                'radial-gradient(280% 160% at 50% 0%, transparent 28%, #000 64%)',
+            }}
+          >
+            {/* Layer 1: Attio signature periwinkle radial bloom */}
+            <div
+              className="absolute inset-0"
+              style={{
+                backgroundImage:
+                  'radial-gradient(90% 80% at 50% 100%, #e6ecff 0%, #bccbff 45%, #86a0ee 100%)',
+              }}
+            />
+
+            {/* Layer 2: Attio signature delicate 8px pinstripes texture */}
+            <div
+              className="absolute inset-0 opacity-40"
+              style={{
+                backgroundImage:
+                  'repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.78) 0 1px, transparent 1px 8px)',
+              }}
+            />
+          </div>
+
+          {/* Seamless bottom fade out to pure white: dissolves bloom and pinstripes smoothly */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-48 sm:h-64 bg-gradient-to-b from-transparent via-white/80 to-white pointer-events-none"
+          />
+        </div>
+      )}
 
       {/* ═══ 2. MAIN DASHBOARD SHOWCASE CONTAINER (DRAGGABLE & FULLY INTERACTIVE) ═══ */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -513,89 +693,145 @@ export default function AttioDashboardShowcase() {
               <svg className="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              <span>Atur ulang posisi jendela</span>
+              <span>{lang === 'en' ? 'Reset window positions' : 'Atur ulang posisi jendela'}</span>
             </button>
           </div>
         )}
 
-        <div className="relative w-full max-w-[1060px] mx-auto">
-          {/* ═══ FLOATING COMPANION CARD 1: LEFT (ROTATING & DRAGGABLE) ═══ */}
-          {isLeftPopupOpen && (
+        <div className="relative w-full max-w-[980px] mx-auto">
+          {/* ═══ CENTRAL DASHBOARD WINDOW (max-w-[980px], proportional 1140px desktop scale, z-10) ═══ */}
+          <div
+            onPointerDownCapture={() => bringToFront('dashboard')}
+            onClickCapture={() => bringToFront('dashboard')}
+            onPointerDown={(e) => handlePointerDown('dashboard', dashboardPos, setDashboardPos, e)}
+            onDoubleClick={() => setDashboardPos({ x: 0, y: 0 })}
+            className="relative w-full max-w-[980px] mx-auto overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_25px_60px_rgba(0,0,0,0.08)] transition-shadow duration-200"
+            style={{
+              position: 'relative',
+              transform: `scale(${mainScale}) translateY(${mainTranslateY}px) translate3d(${dashboardPos.x}px, ${dashboardPos.y}px, 0)`,
+              opacity: mainOpacity,
+              zIndex: getZIndex('dashboard'),
+            }}
+          >
+            {/* Top Desktop Window Drag Handle Bar */}
             <div
-              onPointerDownCapture={() => bringToFront('left')}
-              onClickCapture={() => bringToFront('left')}
-              onPointerDown={(e) => handlePointerDown('left', leftPos, setLeftPos, e)}
-              onDoubleClick={() => setLeftPos({ x: 0, y: 0 })}
-              onMouseEnter={() => {
-                isHoveredRef.current = true;
-              }}
-              onMouseLeave={() => {
-                isHoveredRef.current = false;
-              }}
-              title="Tahan & geser untuk memindahkan. Klik ganda untuk atur ulang posisi."
-              className={`hidden lg:block absolute -top-8 lg:-top-10 -left-8 sm:-left-12 lg:-left-20 xl:-left-28 w-[290px] xl:w-[310px] pointer-events-auto touch-none select-none transition-shadow duration-200 ${
-                draggingId === 'left' ? 'cursor-grabbing shadow-2xl scale-[1.02]' : 'cursor-grab'
+              data-drag-handle="true"
+              title={lang === 'en' ? 'Drag to move dashboard. Double-click to reset position.' : 'Tahan & geser untuk memindahkan dashboard. Klik ganda untuk atur ulang posisi.'}
+              className={`shrink-0 touch-none flex items-center justify-between px-4 py-2 bg-slate-50/90 border-b border-[#E5E7EB] text-[11px] font-mono text-slate-600 select-none transition-colors ${
+                draggingId === 'dashboard' ? 'cursor-grabbing bg-slate-100' : 'cursor-grab hover:bg-slate-100/80'
               }`}
-              style={{
-                position: 'absolute',
-                transform: `scale(${mainScale}) translateY(${mainTranslateY}px) translate3d(${leftPos.x}px, ${leftPos.y}px, 0)`,
-                opacity: mainOpacity,
-                zIndex: getZIndex('left'),
-              }}
             >
-              <div className="rounded-[18px] lg:rounded-[22px] border border-black/[0.08] bg-[#F4F5F7]/95 p-2 pt-0 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.04)] backdrop-blur-md transition-all duration-300 hover:shadow-[0_25px_60px_-12px_rgba(0,0,0,0.18)]">
-                {/* Window Header with 3 Traffic Light Dots (Clean, No extra text) */}
-                <div className="flex h-7 lg:h-8 items-center pl-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      data-no-drag="true"
-                      onClick={() => setIsLeftPopupOpen(false)}
-                      title="Tutup dialog"
-                      aria-label="Tutup dialog"
-                      className="w-2.5 h-2.5 rounded-full bg-[#FF5F56] border border-[#E0443E]/40 hover:opacity-80 transition cursor-pointer"
-                    />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] border border-[#DEA123]/40" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F] border border-[#1AAB29]/40" />
-                  </div>
-                </div>
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56] border border-[#E0443E]/40" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] border border-[#DEA123]/40" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F] border border-[#1AAB29]/40" />
+                <span className="ml-1.5 font-medium text-slate-700">COAD Gym Management System</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8h16M4 16h16" />
+                </svg>
+                <span className="hidden sm:inline">{lang === 'en' ? 'Hold & drag window' : 'Tahan & geser jendela'}</span>
+              </div>
+            </div>
 
-                {/* Inner Pure White Card Container (Rotating Content with Fade/Slide) */}
+            {isMdViewport ? (
+              <div
+                ref={dashboardFrameRef}
+                className="relative w-full overflow-hidden"
+                style={{ height: Math.ceil(innerHeight * frameScale) }}
+              >
                 <div
-                  className={`overflow-hidden rounded-[14px] bg-white p-3.5 sm:p-4 shadow-xs border border-black/[0.03] transition-all duration-300 ease-out ${
-                    isFading
-                      ? 'opacity-0 translate-y-1 scale-[0.98] blur-[0.5px]'
-                      : 'opacity-100 translate-y-0 scale-100 blur-0'
-                  }`}
+                  ref={dashboardInnerRef}
+                  style={{
+                    width: 1140,
+                    transform: `scale(${frameScale})`,
+                    transformOrigin: 'top left',
+                  }}
                 >
-                  {/* Channel Header (No bottom line divider) */}
-                  <div className="text-[12px] font-semibold text-slate-900 tracking-tight flex items-center justify-between mb-3">
+                  <DashboardMockup embeddedInFrame />
+                </div>
+              </div>
+            ) : (
+              <DashboardMockup embeddedInFrame />
+            )}
+          </div>
+
+          {/* ═══ SATELLITE CARDS STAGE (Stacks neatly under dashboard below 1100px; floats on sides >= 1100px) ═══ */}
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 min-[1100px]:mt-0 min-[1100px]:contents">
+            {/* ═══ SATELLITE 1: LEFT TOP (TEAM CHAT / PRESENCE - CLEAN WHITE ATTIO CARD) ═══ */}
+            {isLeftPopupOpen && (
+              <div
+                onPointerDownCapture={() => bringToFront('leftTop')}
+                onClickCapture={() => bringToFront('leftTop')}
+                onPointerDown={(e) => handlePointerDown('leftTop', leftPos, setLeftPos, e)}
+                onDoubleClick={() => setLeftPos({ x: 0, y: 0 })}
+                onMouseEnter={() => {
+                  isHoveredRef.current = true;
+                }}
+                onMouseLeave={() => {
+                  isHoveredRef.current = false;
+                }}
+                title={lang === 'en' ? 'Drag to move. Double-click to reset position.' : 'Tahan & geser untuk memindahkan. Klik ganda untuk atur ulang posisi.'}
+                className={`min-[1100px]:absolute min-[1100px]:-left-14 min-[1100px]:top-10 min-[1100px]:w-[258px] touch-none select-none transition-shadow duration-200 ${
+                  draggingId === 'leftTop' ? 'cursor-grabbing shadow-2xl' : 'min-[1100px]:cursor-grab'
+                }`}
+                style={{
+                  transform: isDesktopWide
+                    ? `translate3d(${leftTopOffsetX + leftPos.x}px, ${leftPos.y}px, 0) scale(${satScale})`
+                    : 'none',
+                  opacity: isDesktopWide ? satOpacity : 1,
+                  zIndex: getZIndex('leftTop'),
+                  pointerEvents: isDesktopWide && scrollProgress <= 0.08 ? 'none' : 'auto',
+                }}
+              >
+                <div className="h-full rounded-2xl border border-[#E5E7EB] bg-white p-3.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.10)] transition-shadow duration-300 hover:shadow-[0_24px_55px_-12px_rgba(0,0,0,0.15)]">
+                  {/* Minimal Channel Header */}
+                  <div className="flex items-center justify-between mb-3 text-[12px] font-semibold text-slate-900 tracking-tight">
                     <div className="flex items-center gap-1">
                       <span className="text-slate-400 font-normal">#</span>
                       <span>{currentExchange.channel.replace('# ', '')}</span>
                     </div>
+                    <button
+                      type="button"
+                      data-no-drag="true"
+                      onClick={() => setIsLeftPopupOpen(false)}
+                      title={lang === 'en' ? 'Close card' : 'Tutup kartu'}
+                      aria-label={lang === 'en' ? 'Close card' : 'Tutup kartu'}
+                      className="inline-flex items-center justify-center w-5 h-5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                    >
+                      <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth={1.6}>
+                        <path strokeLinecap="round" d="M3 3l6 6M9 3l-6 6" />
+                      </svg>
+                    </button>
                   </div>
 
-                  {/* Message Exchange Container */}
-                  <div className="flex flex-col gap-3 text-left">
+                  {/* Rotating Message Exchange */}
+                  <div
+                    className={`flex flex-col gap-3 text-left transition-all duration-300 ease-out ${
+                      isFading
+                        ? 'opacity-0 translate-y-1 scale-[0.98]'
+                        : 'opacity-100 translate-y-0 scale-100'
+                    }`}
+                  >
                     {/* Message 1: Staff / User */}
                     <div className="flex items-start gap-2.5">
                       <div
-                        className={`w-[26px] h-[26px] rounded-[6px] ${currentExchange.user.avatarBg} text-white font-bold text-[11px] flex items-center justify-center shrink-0 shadow-xs`}
+                        className={`w-[24px] h-[24px] rounded-[6px] ${currentExchange.user.avatarBg} text-white font-bold text-[10px] flex items-center justify-center shrink-0`}
                       >
                         {currentExchange.user.initial}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-[12px] font-semibold text-slate-900">
+                          <span className="text-[11.5px] font-semibold text-slate-900">
                             {currentExchange.user.name}
                           </span>
-                          <span className="text-[11px] text-slate-400 font-normal">
+                          <span className="text-[10.5px] text-slate-400 font-normal">
                             {currentExchange.user.time}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[12px] leading-snug text-slate-700">
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] bg-[#EBF3FE] text-[#1B66D9] font-medium text-[11px] mr-1">
+                        <p className="mt-0.5 text-[11.5px] leading-snug text-slate-700">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] bg-[#EBF3FE] text-[#1B66D9] font-medium text-[10.5px] mr-1">
                             {currentExchange.user.mention}
                           </span>
                           {currentExchange.user.question}
@@ -603,24 +839,24 @@ export default function AttioDashboardShowcase() {
                       </div>
                     </div>
 
-                    {/* Message 2: COAD AI / App */}
+                    {/* Message 2: COAD Bot */}
                     <div className="flex items-start gap-2.5">
-                      <div className="w-[26px] h-[26px] rounded-[7px] bg-[#141517] text-white flex items-center justify-center shrink-0 shadow-xs">
-                        <span className="font-black text-[12px] tracking-tighter text-white font-sans">C</span>
+                      <div className="w-[24px] h-[24px] rounded-[6px] bg-[#111111] text-white flex items-center justify-center shrink-0">
+                        <span className="font-black text-[11px] tracking-tighter text-white font-sans">C</span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-[12px] font-semibold text-slate-900">
+                          <span className="text-[11.5px] font-semibold text-slate-900">
                             {currentExchange.bot.name}
                           </span>
-                          <span className="text-[9px] font-bold px-1 py-0.5 rounded-[3px] bg-[#ECEEF1] text-slate-500 uppercase tracking-wider">
+                          <span className="text-[9px] font-bold px-1 py-0.5 rounded-[3px] bg-slate-100 text-slate-500 uppercase tracking-wider">
                             {currentExchange.bot.badge}
                           </span>
-                          <span className="text-[11px] text-slate-400 font-normal">
+                          <span className="text-[10.5px] text-slate-400 font-normal">
                             {currentExchange.bot.time}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[12px] leading-snug text-slate-700">
+                        <p className="mt-0.5 text-[11.5px] leading-snug text-slate-700">
                           <strong className="font-semibold text-slate-900">
                             {currentExchange.bot.highlight}
                           </strong>
@@ -631,48 +867,52 @@ export default function AttioDashboardShowcase() {
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* ═══ FLOATING COMPANION CARD 2: RIGHT (VIDEO DEMO - DRAGGABLE) ═══ */}
-          {isRightPopupOpen && (
-            <div
-              onPointerDownCapture={() => bringToFront('right')}
-              onClickCapture={() => bringToFront('right')}
-              onPointerDown={(e) => handlePointerDown('right', rightPos, setRightPos, e)}
-              onDoubleClick={() => setRightPos({ x: 0, y: 0 })}
-              title="Tahan & geser untuk memindahkan. Klik ganda untuk atur ulang posisi."
-              className={`hidden lg:block absolute top-14 lg:top-16 -right-8 sm:-right-12 lg:-right-20 xl:-right-28 w-[335px] xl:w-[376px] pointer-events-auto touch-none select-none transition-shadow duration-200 ${
-                draggingId === 'right' ? 'cursor-grabbing shadow-2xl scale-[1.02]' : 'cursor-grab'
-              }`}
-              style={{
-                position: 'absolute',
-                transform: `scale(${mainScale}) translateY(${mainTranslateY}px) translate3d(${rightPos.x}px, ${rightPos.y}px, 0)`,
-                opacity: mainOpacity,
-                zIndex: getZIndex('right'),
-              }}
-            >
-              <div className="rounded-[18px] lg:rounded-[22px] border border-black/[0.08] bg-[#F4F5F7] p-2 pt-0 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.04)] transition-shadow duration-300 hover:shadow-[0_25px_60px_-12px_rgba(0,0,0,0.18)]">
-                {/* Window Header with 3 Traffic Light Dots */}
-                <div className="flex h-7 lg:h-8 items-center pl-1.5">
-                  <div className="flex items-center gap-1.5">
+
+            {/* ═══ SATELLITE 3: RIGHT MIDDLE (LIVE MONITORING / VIDEO PREVIEW - CLEAN WHITE CARD) ═══ */}
+            {isRightPopupOpen && (
+              <div
+                onPointerDownCapture={() => bringToFront('right')}
+                onClickCapture={() => bringToFront('right')}
+                onPointerDown={(e) => handlePointerDown('right', rightPos, setRightPos, e)}
+                onDoubleClick={() => setRightPos({ x: 0, y: 0 })}
+                title={lang === 'en' ? 'Drag to move. Double-click to reset position.' : 'Tahan & geser untuk memindahkan. Klik ganda untuk atur ulang posisi.'}
+                className={`min-[1100px]:absolute min-[1100px]:-right-14 min-[1100px]:top-24 min-[1100px]:w-[310px] touch-none select-none transition-shadow duration-200 ${
+                  draggingId === 'right' ? 'cursor-grabbing shadow-2xl' : 'min-[1100px]:cursor-grab'
+                }`}
+                style={{
+                  transform: isDesktopWide
+                    ? `translate3d(${rightOffsetX + rightPos.x}px, ${rightPos.y}px, 0) scale(${satScale})`
+                    : 'none',
+                  opacity: isDesktopWide ? satOpacity : 1,
+                  zIndex: getZIndex('right'),
+                  pointerEvents: isDesktopWide && scrollProgress <= 0.08 ? 'none' : 'auto',
+                }}
+              >
+                <div className="h-full rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.10)] transition-shadow duration-300 hover:shadow-[0_24px_55px_-12px_rgba(0,0,0,0.16)]">
+                  {/* Minimal Monitoring Header */}
+                  <div className="flex items-center justify-between px-1 pb-2 text-[11.5px] font-semibold text-slate-900">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-blue-500" />
+                      <span>{lang === 'en' ? 'Live Monitoring' : 'Monitoring Langsung'}</span>
+                    </div>
                     <button
                       type="button"
                       data-no-drag="true"
                       onClick={() => setIsRightPopupOpen(false)}
-                      title="Tutup dialog"
-                      aria-label="Tutup dialog"
-                      className="w-2.5 h-2.5 rounded-full bg-[#FF5F56] border border-[#E0443E]/40 hover:opacity-80 transition cursor-pointer"
-                    />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] border border-[#DEA123]/40" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F] border border-[#1AAB29]/40" />
+                      title={lang === 'en' ? 'Close card' : 'Tutup kartu'}
+                      aria-label={lang === 'en' ? 'Close card' : 'Tutup kartu'}
+                      className="inline-flex items-center justify-center w-5 h-5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                    >
+                      <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth={1.6}>
+                        <path strokeLinecap="round" d="M3 3l6 6M9 3l-6 6" />
+                      </svg>
+                    </button>
                   </div>
-                </div>
 
-                {/* Inner Pure White Container */}
-                <div className="overflow-hidden rounded-[14px] bg-white p-2 shadow-xs border border-black/[0.04]">
                   {/* Video Player Container (Crisp HiDPI 2-step canvas overlay + clean light border) */}
-                  <div className="relative rounded-xl overflow-hidden bg-white border border-black/[0.08]">
+                  <div className="relative rounded-xl overflow-hidden bg-white border border-[#E5E7EB]">
                     <video
                       ref={videoRef}
                       src="/brand/Demo%20COAD.mp4"
@@ -705,17 +945,14 @@ export default function AttioDashboardShowcase() {
                       className="absolute inset-0 w-full h-full pointer-events-none block"
                     />
 
-                    {/* Compact Bottom Progress & Time Scrim (Clean minimal height so UI stays clear) */}
+                    {/* Compact Bottom Progress & Time Scrim */}
                     <div className="absolute inset-x-0 bottom-0 px-2.5 pb-2 pt-5 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none select-none">
-                      {/* Timestamps Row: Left current time, Right duration */}
-                      <div className="flex items-center justify-between text-white font-medium text-[11px] sm:text-[12px] tracking-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] mb-1 px-0.5">
+                      <div className="flex items-center justify-between text-white font-medium text-[11px] tracking-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] mb-1 px-0.5">
                         <span className="font-mono">{formatVideoTime(videoProgress.current)}</span>
                         <span className="font-mono text-white/90">{formatVideoTime(videoProgress.duration)}</span>
                       </div>
 
-                      {/* Progress Bar with Thumb Knob & Segmented Track */}
                       <div className="relative w-full h-[3px] flex items-center">
-                        {/* Remaining Track: Subtle segmented dashes (exact match Image 2) */}
                         <div
                           className="absolute inset-0 rounded-full overflow-hidden opacity-40"
                           style={{
@@ -724,7 +961,6 @@ export default function AttioDashboardShowcase() {
                           }}
                         />
 
-                        {/* Played Progress Bar (Solid White) */}
                         <div
                           className="absolute left-0 top-0 bottom-0 rounded-l-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.4)]"
                           style={{
@@ -736,7 +972,6 @@ export default function AttioDashboardShowcase() {
                           }}
                         />
 
-                        {/* Playhead Scrubber Thumb Knob */}
                         <div
                           className="absolute -translate-x-1/2 w-2 h-2 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.6)] ring-1.5 ring-white/50"
                           style={{
@@ -752,7 +987,7 @@ export default function AttioDashboardShowcase() {
                   </div>
 
                   {/* Sub-tabs / Interactive Chapter Pills synced with Demo COAD.mp4 */}
-                  <div className="flex items-center gap-1 mt-2.5 pb-2 border-b border-slate-100 text-[11px]">
+                  <div className="flex items-center gap-1 mt-2 pb-2 border-b border-slate-100 text-[10.5px] overflow-x-auto scrollbar-none">
                     {demoChapters.map((chapter) => {
                       const isActive = chapter.id === activeChapter.id;
                       return (
@@ -773,16 +1008,16 @@ export default function AttioDashboardShowcase() {
                     })}
                   </div>
 
-                  {/* Bottom Live Demo Context Row (Synced to active chapter in Demo COAD.mp4) */}
-                  <div className="mt-2.5 flex items-center justify-between gap-2">
+                  {/* Bottom Live Demo Context Row */}
+                  <div className="mt-2 flex items-center justify-between gap-2 text-left">
                     <div className="flex items-center gap-2 min-w-0">
                       <div
-                        className={`w-7 h-7 rounded-full font-bold text-[11px] flex items-center justify-center shrink-0 transition-colors ${activeChapter.avatarClass}`}
+                        className={`w-6 h-6 rounded-full font-bold text-[10px] flex items-center justify-center shrink-0 transition-colors ${activeChapter.avatarClass}`}
                       >
                         {activeChapter.initials}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-slate-900 truncate">
+                        <div className="text-[11.5px] font-semibold text-slate-900 truncate">
                           {activeChapter.title}
                         </div>
                         <div className="text-[10px] text-slate-500 truncate">
@@ -791,55 +1026,16 @@ export default function AttioDashboardShowcase() {
                       </div>
                     </div>
 
-                    <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                    <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                       {activeChapter.badge}
                     </span>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
-
-          {/* ═══ CENTRAL DASHBOARD WINDOW (DRAGGABLE & FULLY INTERACTIVE) ═══ */}
-          <div
-            onPointerDownCapture={() => bringToFront('dashboard')}
-            onClickCapture={() => bringToFront('dashboard')}
-            onPointerDown={(e) => handlePointerDown('dashboard', dashboardPos, setDashboardPos, e)}
-            onDoubleClick={() => setDashboardPos({ x: 0, y: 0 })}
-            className="relative w-full touch-none transition-shadow duration-200"
-            style={{
-              position: 'relative',
-              transform: `scale(${mainScale}) translateY(${mainTranslateY}px) translate3d(${dashboardPos.x}px, ${dashboardPos.y}px, 0)`,
-              opacity: mainOpacity,
-              zIndex: getZIndex('dashboard'),
-            }}
-          >
-            {/* Top Desktop Window Drag Handle Bar */}
-            <div
-              data-drag-handle="true"
-              title="Tahan & geser untuk memindahkan dashboard. Klik ganda untuk atur ulang posisi."
-              className={`flex items-center justify-between px-4 py-2 bg-slate-100/90 border-t border-x border-slate-200/90 rounded-t-xl text-[11px] font-mono text-slate-600 select-none transition-colors ${
-                draggingId === 'dashboard' ? 'cursor-grabbing bg-slate-200/90' : 'cursor-grab hover:bg-slate-200/60'
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56] border border-[#E0443E]/40" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] border border-[#DEA123]/40" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F] border border-[#1AAB29]/40" />
-                <span className="ml-1.5 font-medium text-slate-700">COAD Gym Management System</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8h16M4 16h16" />
-                </svg>
-                <span className="hidden sm:inline">Tahan & geser jendela</span>
-              </div>
-            </div>
-
-            <DashboardMockup />
+            )}
           </div>
         </div>
       </div>
-    </section>
+    </OuterTag>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useLanding } from './LandingContext';
 
 function PlusIcon({ className }: { className?: string }) {
   return (
@@ -28,7 +29,7 @@ interface FaqItem {
   answer: string;
 }
 
-const faqList: FaqItem[] = [
+const faqListId: FaqItem[] = [
   {
     question: 'Apa itu COAD?',
     answer:
@@ -66,7 +67,47 @@ const faqList: FaqItem[] = [
   },
 ];
 
+const faqListEn: FaqItem[] = [
+  {
+    question: 'What is COAD?',
+    answer:
+      'COAD is a modern gym management system by ETM (Easy to Manage) engineered to simplify fitness operations. Manage member directories, recurring memberships, Personal Trainer (PT) sessions, QR or turnstile access control, retail POS sales, and automated WhatsApp notifications in one unified dashboard.',
+  },
+  {
+    question: 'Is there a live demo or free trial available?',
+    answer:
+      'Yes, absolutely. You can experience a live walkthrough of COAD to test member check-ins, POS cashier transactions, and real-time financial reporting before subscribing. The ETM team will guide you through all features.',
+  },
+  {
+    question: 'How do gym members check in?',
+    answer:
+      'Members have multiple flexible check-in options: digital QR code pass on their phone, RFID card tap, Face ID recognition, or fingerprint scanner integrated directly with turnstile tripod gates. Front-desk staff can also record manual check-ins via the dashboard.',
+  },
+  {
+    question: 'Does COAD integrate automatically with WhatsApp?',
+    answer:
+      'Yes, full native integration. COAD sends automated messages directly to member WhatsApp numbers: digital membership cards upon sign-up, expiration reminders, transaction receipts, and Personal Trainer session reminders.',
+  },
+  {
+    question: 'Can COAD support gyms with multiple branches?',
+    answer:
+      'Absolutely. COAD by ETM features a centralized multi-branch architecture. Monitor club performance across all locations, configure granular staff access per facility, and issue cross-branch membership privileges (All Club access).',
+  },
+  {
+    question: 'Can I customize membership packages and PT training sessions?',
+    answer:
+      'Yes, with complete flexibility. Create daily passes, weekly, monthly, or annual memberships, quota-based classes (Yoga, Pilates, CrossFit), and private Personal Trainer bundles with automated coach commission splitting.',
+  },
+  {
+    question: 'Can I request custom hardware integrations or new features?',
+    answer:
+      'Yes. The ETM technical team has deep experience integrating hardware including turnstile gates, biometric face recognition terminals, barcode scanners, thermal receipt printers, and cash drawers. Contact us to discuss tailored workflows.',
+  },
+];
+
 export default function CoadFaqSection() {
+  const { lang } = useLanding();
+  const faqList = lang === 'en' ? faqListEn : faqListId;
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const toggleFaq = (index: number) => {
@@ -76,6 +117,7 @@ export default function CoadFaqSection() {
   return (
     <section
       id="faq"
+      data-nav-theme="dark"
       className="relative overflow-hidden font-sans"
       style={{
         backgroundColor: '#0F0D15',
@@ -102,11 +144,13 @@ export default function CoadFaqSection() {
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header Row */}
         <div className="mb-10 md:mb-14 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <h2 className="text-2xl sm:text-4xl lg:text-[40px] font-serif font-normal text-white leading-[1.2] tracking-[-0.02em]">
-            Masih Ada Pertanyaan?
+          <h2 className="text-[24px] sm:text-[30px] lg:text-[34px] font-display font-semibold text-white leading-[1.2] tracking-[-0.025em]">
+            {lang === 'en' ? 'Frequently Asked Questions' : 'Masih Ada Pertanyaan?'}
           </h2>
           <p className="max-w-sm text-sm sm:text-[15px] leading-relaxed text-white/60 md:text-right font-sans">
-            Beberapa hal yang paling sering ditanyakan sebelum mulai pakai ETM.
+            {lang === 'en'
+              ? 'Common questions answered before getting started with ETM.'
+              : 'Beberapa hal yang paling sering ditanyakan sebelum mulai pakai ETM.'}
           </p>
         </div>
 
@@ -127,7 +171,7 @@ export default function CoadFaqSection() {
                       onClick={() => toggleFaq(index)}
                       className="w-full flex items-center justify-between gap-6 px-6 sm:px-8 py-5 sm:py-6 text-left transition-colors duration-200 hover:bg-white/[0.03] focus:outline-none"
                     >
-                      <span className="text-base sm:text-lg font-medium text-white leading-snug">
+                      <span className="text-[15px] sm:text-[16.5px] font-medium text-white leading-snug">
                         {item.question}
                       </span>
                       <PlusIcon

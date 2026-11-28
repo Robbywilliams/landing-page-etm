@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useLanding } from './LandingContext';
 
 interface SilhouetteMeta {
   cols: number;
@@ -61,16 +62,18 @@ function registerAnimationListener(
   };
 }
 
-function DanceSilhouette({
+function WeightliftSilhouette({
   className,
   style,
   fit = 'contain',
   focusY = 0.5,
+  isPaused = false,
 }: {
   className?: string;
   style?: React.CSSProperties;
   fit?: 'contain' | 'cover';
   focusY?: number;
+  isPaused?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -80,9 +83,9 @@ function DanceSilhouette({
     let isCancelled = false;
     if (!cachedSilhouettePromise) {
       cachedSilhouettePromise = Promise.all([
-        fetch('/silhouette/dance-meta.json').then((res) => res.json()),
-        fetch('/silhouette/dance-lattice.json').then((res) => res.json()),
-        fetch('/silhouette/dance.bin').then((res) => res.arrayBuffer()),
+        fetch('/silhouette/weightlift-meta.json').then((res) => res.json()),
+        fetch('/silhouette/weightlift-lattice.json').then((res) => res.json()),
+        fetch('/silhouette/weightlift.bin').then((res) => res.arrayBuffer()),
       ]).then(([meta, latticeJson, bin]) => ({
         meta,
         lattice: latticeJson.cells,
@@ -128,11 +131,7 @@ function DanceSilhouette({
       canvas.height = Math.max(1, Math.round(height * dpr));
     };
 
-    handleResize();
-    const resizeObserver = new ResizeObserver(handleResize);
-    resizeObserver.observe(container);
-
-    const unregister = registerAnimationListener(meta.frameCount, (frame) => {
+    const drawFrame = (frame: number) => {
       if (!width || !height) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
@@ -201,19 +200,41 @@ function DanceSilhouette({
           }
         }
       }
-    });
+    };
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const staticFrame = Math.min(25, meta.frameCount - 1);
+
+    const handleResizeAndDraw = () => {
+      handleResize();
+      if (isPaused || prefersReduced) {
+        drawFrame(staticFrame);
+      }
+    };
+
+    handleResizeAndDraw();
+    const resizeObserver = new ResizeObserver(handleResizeAndDraw);
+    resizeObserver.observe(container);
+
+    if (isPaused || prefersReduced) {
+      return () => {
+        resizeObserver.disconnect();
+      };
+    }
+
+    const unregister = registerAnimationListener(meta.frameCount, drawFrame);
 
     return () => {
       unregister();
       resizeObserver.disconnect();
     };
-  }, [data, fit, focusY]);
+  }, [data, fit, focusY, isPaused]);
 
   if (!data) {
     return (
       <div
         className={`mx-auto w-full select-none overflow-hidden ${className || 'relative max-w-[420px]'}`}
-        style={{ aspectRatio: '48 / 68', ...style }}
+        style={{ aspectRatio: '48 / 40', ...style }}
         aria-hidden="true"
       />
     );
@@ -233,6 +254,8 @@ function DanceSilhouette({
 }
 
 export default function RealStorySection() {
+  const { lang, isAnimationsPaused } = useLanding();
+
   useEffect(() => {
     if (window.location.hash === '#cerita-nyata') {
       document.getElementById('cerita-nyata')?.scrollIntoView();
@@ -242,6 +265,7 @@ export default function RealStorySection() {
   return (
     <section
       id="cerita-nyata"
+      data-nav-theme="dark"
       className="relative overflow-hidden font-sans"
       style={{
         backgroundColor: '#5900BA',
@@ -259,30 +283,54 @@ export default function RealStorySection() {
           <div className="grid grid-cols-1 lg:grid-cols-2">
             {/* Left Story Column */}
             <div className="px-6 sm:px-10 lg:px-12 py-10 lg:py-14 flex flex-col justify-center">
-              <p className="font-serif text-sm text-white/50">Cerita Nyata</p>
-              <h3 className="mt-2 text-2xl sm:text-3xl lg:text-[32px] font-serif font-normal leading-[1.25] text-white">
-                Ratusan Pemilik Gym dengan Keluhan yang Sama
+              <p className="font-display font-medium text-xs uppercase tracking-wider text-white/60">
+                {lang === 'en' ? 'Real Story' : 'Cerita Nyata'}
+              </p>
+              <h3 className="mt-2.5 text-[22px] sm:text-[26px] lg:text-[28px] font-display font-semibold leading-[1.25] tracking-[-0.02em] text-white">
+                {lang === 'en'
+                  ? 'Hundreds of Gym Owners with the Exact Same Challenges'
+                  : 'Ratusan Pemilik Gym dengan Keluhan yang Sama'}
               </h3>
 
               <div className="mt-6 space-y-3 text-sm leading-relaxed text-white/70">
-                <p>
-                  Banyak pemilik gym dan studio kebugaran yang menghubungi kami dengan{' '}
-                  <span className="font-semibold text-white">keluhan yang hampir persis sama.</span>
-                </p>
-                <p>
-                  Kebanyakan masih pakai cara manual, dicatat di Excel atau buku absensi kertas, atau sudah coba pakai software lain yang kurang fleksibel, banyak juga buatan luar negeri sehingga tidak nyambung dengan alur operasional gym di Indonesia.
-                </p>
-                <p>
-                  Reminder iuran tidak nyambung ke WhatsApp, tidak terintegrasi gate access, dan harga langganan dalam dolar.{' '}
-                  <span className="font-semibold text-white">Karena itu mereka beralih ke COAD buatan ETM</span>, karena sistem ini dirancang khusus sesuai kebutuhan bisnis kebugaran lokal.
-                </p>
+                {lang === 'en' ? (
+                  <>
+                    <p>
+                      Many gym and fitness studio owners reach out to us with{' '}
+                      <span className="font-semibold text-white">nearly the exact same challenges.</span>
+                    </p>
+                    <p>
+                      Most still rely on manual methods: paper logbooks or messy spreadsheets. Others tried foreign software that feels rigid, overpriced in foreign currencies, and detached from local gym operations in Indonesia.
+                    </p>
+                    <p>
+                      No automated WhatsApp billing, no gate access integration, and expensive subscription models.{' '}
+                      <span className="font-semibold text-white">That is why they switch to COAD by ETM</span>, designed specifically to match real-world Indonesian fitness business workflows.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      Banyak pemilik gym dan studio kebugaran yang menghubungi kami dengan{' '}
+                      <span className="font-semibold text-white">keluhan yang hampir persis sama.</span>
+                    </p>
+                    <p>
+                      Kebanyakan masih pakai cara manual, dicatat di Excel atau buku absensi kertas, atau sudah coba pakai software lain yang kurang fleksibel, banyak juga buatan luar negeri sehingga tidak nyambung dengan alur operasional gym di Indonesia.
+                    </p>
+                    <p>
+                      Reminder iuran tidak nyambung ke WhatsApp, tidak terintegrasi gate access, dan harga langganan dalam dolar.{' '}
+                      <span className="font-semibold text-white">Karena itu mereka beralih ke COAD buatan ETM</span>, karena sistem ini dirancang khusus sesuai kebutuhan bisnis kebugaran lokal.
+                    </p>
+                  </>
+                )}
               </div>
 
               <blockquote
-                className="mt-8 pl-5 font-serif text-lg sm:text-xl leading-snug text-white"
+                className="mt-8 pl-5 font-display font-medium text-[16px] sm:text-[18px] leading-snug text-white"
                 style={{ borderLeft: '2px solid #8E43FF' }}
               >
-                “Akhirnya ada sistem yang benar-benar paham alur operasional gym kami.”
+                {lang === 'en'
+                  ? '“Finally, a management system that truly understands how our gym operates.”'
+                  : '“Akhirnya ada sistem yang benar-benar paham alur operasional gym kami.”'}
               </blockquote>
             </div>
 
@@ -295,11 +343,12 @@ export default function RealStorySection() {
                 className="absolute inset-0 lg:border-l"
                 style={{ borderColor: 'rgba(255, 255, 255, 0.15)' }}
               >
-                <DanceSilhouette
+                <WeightliftSilhouette
                   className="absolute inset-0 max-w-none"
                   style={{ aspectRatio: 'auto' }}
                   fit="cover"
                   focusY={0}
+                  isPaused={isAnimationsPaused}
                 />
               </div>
             </div>
@@ -311,7 +360,9 @@ export default function RealStorySection() {
             style={{ borderTop: '1px solid rgba(255, 255, 255, 0.15)' }}
           >
             <p className="text-sm sm:text-base leading-relaxed text-white">
-              Inilah mengapa COAD ada, dibangun langsung dari keluhan asli pemilik bisnis gym &amp; kebugaran di Indonesia.
+              {lang === 'en'
+                ? 'This is why COAD exists: built directly from real challenges faced by Indonesian gym & fitness owners.'
+                : 'Inilah mengapa COAD ada, dibangun langsung dari keluhan asli pemilik bisnis gym & kebugaran di Indonesia.'}
             </p>
           </div>
         </div>

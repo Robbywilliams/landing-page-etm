@@ -4,38 +4,15 @@ import './globals.css';
 import { siteConfig } from '@/config/site';
 import SmoothScroll from '@/components/SmoothScroll';
 
-const figtree = localFont({
-  src: './fonts/figtree-latin-var.woff2',
-  variable: '--font-figtree',
+const jakarta = localFont({
+  src: './fonts/plus-jakarta-sans-latin-var.woff2',
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
 const inter = localFont({
   src: './fonts/inter-latin-var.woff2',
   variable: '--font-inter',
-  display: 'swap',
-});
-
-const interTight = localFont({
-  src: './fonts/inter-tight-latin-var.woff2',
-  variable: '--font-inter-tight',
-  display: 'swap',
-});
-
-const arvo = localFont({
-  src: [
-    {
-      path: './fonts/arvo-latin-400.woff2',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: './fonts/arvo-latin-700.woff2',
-      weight: '700',
-      style: 'normal',
-    },
-  ],
-  variable: '--font-arvo',
   display: 'swap',
 });
 
@@ -88,7 +65,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${figtree.variable} ${inter.variable} ${interTight.variable} ${arvo.variable} ${plexMono.variable}`}
+      className={`${jakarta.variable} ${inter.variable} ${plexMono.variable}`}
     >
       <body className="font-inter antialiased text-[#111111] bg-white selection:bg-[#66E279]/35 selection:text-[#111111]">
         <SmoothScroll />

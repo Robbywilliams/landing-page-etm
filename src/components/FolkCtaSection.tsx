@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { siteConfig } from '@/config/site';
+import { useLanding } from './LandingContext';
 
 // ETM brand-matched violet/indigo tint palette adapted from folk.app grid.js for dark surface
 const TINTS = ['#6c3ff5', '#9a7cff', '#5b21b6', '#818cf8', '#a78bfa', '#4f46e5', '#c4b5fd'];
@@ -45,9 +46,15 @@ export default function FolkCtaSection() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const actionRef = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
+  const { lang } = useLanding();
+
+  const whatsappMessage =
+    lang === 'en'
+      ? 'Hello ETM Indonesia, I would like to schedule a free consultation regarding the COAD Gym Management System.'
+      : 'Halo ETM Indonesia, saya ingin berkonsultasi mengenai COAD Website Manajemen Gym.';
 
   const whatsappUrl = `https://wa.me/${siteConfig.contact.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-    'Halo ETM Indonesia, saya ingin berkonsultasi mengenai COAD Website Manajemen Gym.'
+    whatsappMessage
   )}`;
 
   useEffect(() => {
@@ -376,6 +383,7 @@ export default function FolkCtaSection() {
   return (
     <section
       id="cta"
+      data-nav-theme="dark"
       className="relative w-full py-12 sm:py-16 md:py-20"
       style={{
         background: 'linear-gradient(180deg, #0F0D15 0%, #15131E 55%, #1f1f1f 100%)',
@@ -401,10 +409,10 @@ export default function FolkCtaSection() {
             {/* Left Boxed Headline Snapped to Grid Cells */}
             <div className="folk-cta-text">
               <h2
-                className="font-serif font-normal tracking-[-0.02em] text-[#F5F5F8] m-0 select-none"
+                className="font-display font-semibold tracking-[-0.02em] text-[#F5F5F8] m-0 select-none"
                 style={{
-                  fontSize: 'clamp(1.25rem, 2.6cqw, 2.35rem)',
-                  lineHeight: 1.15,
+                  fontSize: 'clamp(1.2rem, 2.2cqw, 1.95rem)',
+                  lineHeight: 1.18,
                   textWrap: 'balance',
                 }}
               >
@@ -415,7 +423,7 @@ export default function FolkCtaSection() {
                     transform: revealed ? 'translateY(0)' : 'translateY(0.35em)',
                   }}
                 >
-                  Seluruh operasional gym.
+                  {lang === 'en' ? 'All gym operations.' : 'Seluruh operasional gym.'}
                 </span>
                 <span
                   className="block md:whitespace-nowrap transition-all duration-[1100ms] delay-100 ease-[cubic-bezier(0.16,1,0.3,1)]"
@@ -424,7 +432,7 @@ export default function FolkCtaSection() {
                     transform: revealed ? 'translateY(0)' : 'translateY(0.35em)',
                   }}
                 >
-                  Satu platform.
+                  {lang === 'en' ? 'One unified platform.' : 'Satu platform.'}
                 </span>
               </h2>
             </div>
@@ -444,7 +452,7 @@ export default function FolkCtaSection() {
                 rel="noopener noreferrer"
                 className="w-full h-full flex items-center justify-center bg-[#6C3FF5] hover:bg-[#7E57FF] text-white font-sans font-semibold text-sm sm:text-base tracking-[-0.01em] transition-colors duration-150 shadow-[0_0_24px_rgba(108,63,245,0.35)] hover:shadow-[0_0_32px_rgba(108,63,245,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#9A7CFF]"
               >
-                Konsultasi Sekarang
+                {lang === 'en' ? 'Free Consultation' : 'Konsultasi Sekarang'}
               </a>
             </div>
           </div>

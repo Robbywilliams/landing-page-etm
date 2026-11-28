@@ -1,13 +1,14 @@
 'use client';
 
 import React from 'react';
+import { useLanding } from './LandingContext';
 
 interface AudienceCategory {
   title: string;
   description: string;
 }
 
-const categories: AudienceCategory[] = [
+const categoriesId: AudienceCategory[] = [
   {
     title: 'Commercial Gym & Fitness Center',
     description:
@@ -40,10 +41,47 @@ const categories: AudienceCategory[] = [
   },
 ];
 
+const categoriesEn: AudienceCategory[] = [
+  {
+    title: 'Commercial Gyms & Fitness Centers',
+    description:
+      'Manage hundreds or thousands of members with QR code/Face ID check-ins, attendance tracking, and automated renewals.',
+  },
+  {
+    title: 'Yoga & Pilates Studios',
+    description:
+      'Class capacity controls, instructor schedules, automated attendance tracking, and class reminders via WhatsApp.',
+  },
+  {
+    title: 'Boutique Fitness & PT Studios',
+    description:
+      'Private personal training packages, automated coach commissions, and member visit history evaluations.',
+  },
+  {
+    title: 'CrossFit & Martial Arts Camps',
+    description:
+      'Intensive training programs (Muay Thai, Boxing, MMA), session attendance, and flexible passes without manual paperwork.',
+  },
+  {
+    title: 'Sports Clubs & Recreational Centers',
+    description:
+      'Swimming pools, courts, and single-day visitor passes tracked cleanly through the integrated POS counter.',
+  },
+  {
+    title: 'Multi-Branch Fitness Chains',
+    description:
+      'Real-time cross-branch membership synchronization in one centralized, Easy to Manage dashboard by ETM.',
+  },
+];
+
 export default function WhoIsItFor() {
+  const { lang } = useLanding();
+  const categories = lang === 'en' ? categoriesEn : categoriesId;
+
   return (
     <section
       id="solusi"
+      data-nav-theme="dark"
       className="relative overflow-hidden font-sans"
       style={{
         backgroundColor: '#5900BA',
@@ -51,7 +89,6 @@ export default function WhoIsItFor() {
         paddingBottom: '6rem',
       }}
     >
-      {/* Full-bleed line CSS helper matching Memverr */}
       <style>{`
         .coad-wit-full-line {
           width: 100vw;
@@ -61,7 +98,7 @@ export default function WhoIsItFor() {
         }
       `}</style>
 
-      {/* Stepped Background Transition (Dark #111111 to Violet #5900BA in 3 distinct horizontal bands) */}
+      {/* Stepped Background Transition */}
       <div
         aria-hidden="true"
         className="absolute top-0 inset-x-0 pointer-events-none"
@@ -80,32 +117,32 @@ export default function WhoIsItFor() {
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header Section */}
         <div className="mb-12 md:mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-serif font-normal text-white leading-[1.18] tracking-[-0.02em]">
-            Siapa yang Cocok Pakai COAD?
+          <h2 className="text-[24px] sm:text-[30px] lg:text-[34px] font-display font-semibold text-white leading-[1.2] tracking-[-0.025em]">
+            {lang === 'en' ? 'Who is COAD Built For?' : 'Siapa yang Cocok Pakai COAD?'}
           </h2>
           <p className="max-w-sm text-xs sm:text-sm lg:text-[15px] leading-relaxed text-white/70 md:text-right font-sans">
-            Dari gym independen, studio privat, hingga fitness center multi-cabang, COAD dari ETM dirancang agar operasional kebugaran Anda Easy to Manage.
+            {lang === 'en'
+              ? 'From independent gyms and private studios to multi-location fitness chains, COAD by ETM keeps your operations Easy to Manage.'
+              : 'Dari gym independen, studio privat, hingga fitness center multi-cabang, COAD dari ETM dirancang agar operasional kebugaran Anda Easy to Manage.'}
           </p>
         </div>
 
         {/* 2-Column Grid Container */}
         <div className="relative">
-          {/* Center Vertical Divider (Desktop) */}
           <div
             aria-hidden="true"
             className="hidden sm:block absolute inset-y-0 left-1/2 -translate-x-1/2 pointer-events-none"
             style={{ width: '1px', backgroundColor: 'rgba(255, 255, 255, 0.16)' }}
           />
 
-          {/* Top Full-Bleed Line */}
           <div className="coad-wit-full-line" aria-hidden="true" />
 
-          {/* Row 1: Commercial Gym vs Studio Yoga */}
+          {/* Row 1 */}
           <div>
             <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-14">
               <div>
                 <div className="flex flex-col lg:flex-row gap-2 lg:gap-6 py-7 sm:py-10">
-                  <h3 className="lg:w-[45%] shrink-0 text-[20px] sm:text-[24px] font-medium leading-snug text-white">
+                  <h3 className="lg:w-[45%] shrink-0 text-[17px] sm:text-[19px] font-medium leading-snug text-white">
                     {categories[0].title}
                   </h3>
                   <p className="flex-1 text-sm sm:text-[15px] leading-relaxed text-white/75">
@@ -117,7 +154,7 @@ export default function WhoIsItFor() {
               <div>
                 <div className="sm:hidden coad-wit-full-line" aria-hidden="true" />
                 <div className="flex flex-col lg:flex-row gap-2 lg:gap-6 py-7 sm:py-10">
-                  <h3 className="lg:w-[45%] shrink-0 text-[20px] sm:text-[24px] font-medium leading-snug text-white">
+                  <h3 className="lg:w-[45%] shrink-0 text-[17px] sm:text-[19px] font-medium leading-snug text-white">
                     {categories[1].title}
                   </h3>
                   <p className="flex-1 text-sm sm:text-[15px] leading-relaxed text-white/75">
@@ -129,12 +166,12 @@ export default function WhoIsItFor() {
             <div className="coad-wit-full-line" aria-hidden="true" />
           </div>
 
-          {/* Row 2: Boutique Fitness & PT Studio vs CrossFit & Martial Arts Camp */}
+          {/* Row 2 */}
           <div>
             <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-14">
               <div>
                 <div className="flex flex-col lg:flex-row gap-2 lg:gap-6 py-7 sm:py-10">
-                  <h3 className="lg:w-[45%] shrink-0 text-[20px] sm:text-[24px] font-medium leading-snug text-white">
+                  <h3 className="lg:w-[45%] shrink-0 text-[17px] sm:text-[19px] font-medium leading-snug text-white">
                     {categories[2].title}
                   </h3>
                   <p className="flex-1 text-sm sm:text-[15px] leading-relaxed text-white/75">
@@ -146,7 +183,7 @@ export default function WhoIsItFor() {
               <div>
                 <div className="sm:hidden coad-wit-full-line" aria-hidden="true" />
                 <div className="flex flex-col lg:flex-row gap-2 lg:gap-6 py-7 sm:py-10">
-                  <h3 className="lg:w-[45%] shrink-0 text-[20px] sm:text-[24px] font-medium leading-snug text-white">
+                  <h3 className="lg:w-[45%] shrink-0 text-[17px] sm:text-[19px] font-medium leading-snug text-white">
                     {categories[3].title}
                   </h3>
                   <p className="flex-1 text-sm sm:text-[15px] leading-relaxed text-white/75">
@@ -158,12 +195,12 @@ export default function WhoIsItFor() {
             <div className="coad-wit-full-line" aria-hidden="true" />
           </div>
 
-          {/* Row 3: Sports Club & Gelanggang Olahraga vs Pusat Kebugaran Multi-Cabang */}
+          {/* Row 3 */}
           <div>
             <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-14">
               <div>
                 <div className="flex flex-col lg:flex-row gap-2 lg:gap-6 py-7 sm:py-10">
-                  <h3 className="lg:w-[45%] shrink-0 text-[20px] sm:text-[24px] font-medium leading-snug text-white">
+                  <h3 className="lg:w-[45%] shrink-0 text-[17px] sm:text-[19px] font-medium leading-snug text-white">
                     {categories[4].title}
                   </h3>
                   <p className="flex-1 text-sm sm:text-[15px] leading-relaxed text-white/75">
@@ -175,7 +212,7 @@ export default function WhoIsItFor() {
               <div>
                 <div className="sm:hidden coad-wit-full-line" aria-hidden="true" />
                 <div className="flex flex-col lg:flex-row gap-2 lg:gap-6 py-7 sm:py-10">
-                  <h3 className="lg:w-[45%] shrink-0 text-[20px] sm:text-[24px] font-medium leading-snug text-white">
+                  <h3 className="lg:w-[45%] shrink-0 text-[17px] sm:text-[19px] font-medium leading-snug text-white">
                     {categories[5].title}
                   </h3>
                   <p className="flex-1 text-sm sm:text-[15px] leading-relaxed text-white/75">

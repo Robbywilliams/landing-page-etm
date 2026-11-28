@@ -1,8 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { siteConfig } from '@/config/site';
+import { useLanding } from './LandingContext';
 
 export default function Footer() {
+  const { lang } = useLanding();
   const whatsappUrl = `https://wa.me/${siteConfig.contact.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
     siteConfig.contact.whatsappMessage
   )}`;
@@ -10,6 +12,7 @@ export default function Footer() {
   return (
     <footer
       id="kontak"
+      data-nav-theme="dark"
       className="relative font-sans text-white"
       style={{ backgroundColor: '#1f1f1f', borderTop: '2px solid #474747' }}
     >
@@ -19,7 +22,7 @@ export default function Footer() {
           {/* Col 1: Untuk Bisnis */}
           <div>
             <h2 className="text-xs uppercase tracking-wider font-semibold mb-4 sm:mb-5" style={{ color: '#6e6e69' }}>
-              Untuk Bisnis
+              {lang === 'en' ? 'For Business' : 'Untuk Bisnis'}
             </h2>
             <ul className="space-y-3 text-sm">
               <li>
@@ -29,22 +32,22 @@ export default function Footer() {
               </li>
               <li>
                 <a href="#solusi" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  Studio Yoga &amp; Pilates
+                  {lang === 'en' ? 'Yoga & Pilates Studios' : 'Studio Yoga & Pilates'}
                 </a>
               </li>
               <li>
                 <a href="#solusi" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  Boutique PT Studio
+                  {lang === 'en' ? 'Boutique PT Studios' : 'Boutique PT Studio'}
                 </a>
               </li>
               <li>
                 <a href="#solusi" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  CrossFit &amp; Camp
+                  {lang === 'en' ? 'CrossFit & Camps' : 'CrossFit & Camp'}
                 </a>
               </li>
               <li>
                 <a href="#solusi" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  Sports Club &amp; GOR
+                  {lang === 'en' ? 'Sports Clubs & Arenas' : 'Sports Club & GOR'}
                 </a>
               </li>
             </ul>
@@ -53,22 +56,22 @@ export default function Footer() {
           {/* Col 2: Fitur Utama */}
           <div>
             <h2 className="text-xs uppercase tracking-wider font-semibold mb-4 sm:mb-5" style={{ color: '#6e6e69' }}>
-              Fitur Utama
+              {lang === 'en' ? 'Key Features' : 'Fitur Utama'}
             </h2>
             <ul className="space-y-3 text-sm">
               <li>
                 <a href="#fitur" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  Manajemen Member
+                  {lang === 'en' ? 'Member Management' : 'Manajemen Member'}
                 </a>
               </li>
               <li>
                 <a href="#fitur" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  Check-in QR &amp; Face ID
+                  {lang === 'en' ? 'QR & Face ID Check-in' : 'Check-in QR & Face ID'}
                 </a>
               </li>
               <li>
                 <a href="#fitur" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  Kasir POS &amp; Inventori
+                  {lang === 'en' ? 'POS Cashier & Inventory' : 'Kasir POS & Inventori'}
                 </a>
               </li>
               <li>
@@ -78,7 +81,7 @@ export default function Footer() {
               </li>
               <li>
                 <a href="#fitur" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  Laporan Real-Time
+                  {lang === 'en' ? 'Real-Time Reports' : 'Laporan Real-Time'}
                 </a>
               </li>
             </ul>
@@ -100,10 +103,10 @@ export default function Footer() {
                 <span>RFID Card &amp; Reader</span>
               </li>
               <li>
-                <span>Printer Kasir Thermal</span>
+                <span>{lang === 'en' ? 'Thermal Receipt Printer' : 'Printer Kasir Thermal'}</span>
               </li>
               <li>
-                <span>Cash Drawer Kasir</span>
+                <span>{lang === 'en' ? 'Cash Drawer' : 'Cash Drawer Kasir'}</span>
               </li>
             </ul>
           </div>
@@ -111,22 +114,22 @@ export default function Footer() {
           {/* Col 4: Solusi & Sistem */}
           <div>
             <h2 className="text-xs uppercase tracking-wider font-semibold mb-4 sm:mb-5" style={{ color: '#6e6e69' }}>
-              Produk
+              {lang === 'en' ? 'Product' : 'Produk'}
             </h2>
             <ul className="space-y-3 text-sm">
               <li>
                 <a href="#fitur" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  Beralih ke COAD
+                  {lang === 'en' ? 'Switch to COAD' : 'Beralih ke COAD'}
                 </a>
               </li>
               <li>
                 <a href="#cerita-nyata" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  Cerita Nyata
+                  {lang === 'en' ? 'Real Story' : 'Cerita Nyata'}
                 </a>
               </li>
               <li>
                 <a href="#solusi" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  Multi-Cabang (All Club)
+                  {lang === 'en' ? 'Multi-Branch (All Club)' : 'Multi-Cabang (All Club)'}
                 </a>
               </li>
             </ul>
@@ -135,22 +138,22 @@ export default function Footer() {
           {/* Col 5: Bantuan & FAQ */}
           <div>
             <h2 className="text-xs uppercase tracking-wider font-semibold mb-4 sm:mb-5" style={{ color: '#6e6e69' }}>
-              Bantuan
+              {lang === 'en' ? 'Support' : 'Bantuan'}
             </h2>
             <ul className="space-y-3 text-sm">
               <li>
                 <a href="#faq" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  FAQ &amp; Tanya Jawab
+                  {lang === 'en' ? 'FAQ & Questions' : 'FAQ & Tanya Jawab'}
                 </a>
               </li>
               <li>
                 <a href="#kontak" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  Konsultasi Demo
+                  {lang === 'en' ? 'Demo Consultation' : 'Konsultasi Demo'}
                 </a>
               </li>
               <li>
                 <a href="#kontak" className="transition-opacity hover:opacity-70" style={{ color: '#a5a5a0' }}>
-                  Dukungan Teknis
+                  {lang === 'en' ? 'Technical Support' : 'Dukungan Teknis'}
                 </a>
               </li>
               <li>
@@ -161,7 +164,7 @@ export default function Footer() {
                   className="transition-opacity hover:opacity-70"
                   style={{ color: '#a5a5a0' }}
                 >
-                  Chat WhatsApp
+                  {lang === 'en' ? 'WhatsApp Support' : 'Chat WhatsApp'}
                 </a>
               </li>
             </ul>
@@ -170,7 +173,7 @@ export default function Footer() {
           {/* Col 6: Kontak Kantor */}
           <div className="col-span-2 sm:col-span-1">
             <h2 className="text-xs uppercase tracking-wider font-semibold mb-4 sm:mb-5" style={{ color: '#6e6e69' }}>
-              Kontak
+              {lang === 'en' ? 'Contact' : 'Kontak'}
             </h2>
             <ul className="space-y-3 text-sm" style={{ color: '#a5a5a0' }}>
               <li className="flex items-start gap-2">

@@ -2,6 +2,7 @@
 
 import React, { useRef, useCallback } from 'react';
 import CoadMiniDashboard from './CoadMiniDashboard';
+import { useLanding } from './LandingContext';
 
 function useInteractiveZoom() {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -39,7 +40,7 @@ function useInteractiveZoom() {
   return { contentRef, handleMouseMove, handleMouseLeave };
 }
 
-const comparisonPoints = [
+const comparisonPointsId = [
   {
     before: 'Manual input data di Excel atau buku tulis',
     after: 'Semua data member tersimpan otomatis di cloud',
@@ -66,20 +67,51 @@ const comparisonPoints = [
   },
 ];
 
+const comparisonPointsEn = [
+  {
+    before: 'Manual data entry in spreadsheets or paper notebooks',
+    after: 'All member records stored securely in the cloud',
+  },
+  {
+    before: 'Losing track of overdue memberships and unpaid dues',
+    after: 'Automated renewal tracking with zero guesswork',
+  },
+  {
+    before: 'Typing renewal reminders one by one in WhatsApp',
+    after: 'Automated WhatsApp expiration alerts & payment receipts',
+  },
+  {
+    before: 'No QR code or turnstile check-in access control',
+    after: 'Fast QR & RFID check-in logged in real time',
+  },
+  {
+    before: 'Reconciling financial revenue and commissions by hand',
+    after: 'Real-time financial analytics & comprehensive dashboards',
+  },
+  {
+    before: 'Struggling to track trainer schedules & attendance',
+    after: 'Mobile-friendly management of gym operations from anywhere',
+  },
+];
+
 export default function SwitchToCoad() {
+  const { lang } = useLanding();
   const leftZoom = useInteractiveZoom();
   const rightZoom = useInteractiveZoom();
+  const comparisonPoints = lang === 'en' ? comparisonPointsEn : comparisonPointsId;
 
   return (
-    <section id="fitur" className="w-full bg-[#111111] text-[#f2f2ee] py-20 sm:py-28 lg:py-36 px-3 sm:px-6 lg:px-8 transition-colors overflow-hidden font-sans">
+    <section id="fitur" data-nav-theme="dark" className="w-full bg-[#111111] text-[#f2f2ee] py-20 sm:py-28 lg:py-36 px-3 sm:px-6 lg:px-8 transition-colors overflow-hidden font-sans">
       <div className="max-w-[1360px] mx-auto">
         {/* Header Section (Memverr Editorial Style) */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-12 px-2">
-          <h2 className="font-serif text-2xl sm:text-4xl lg:text-[42px] font-normal text-[#f2f2ee] leading-[1.18] tracking-[-0.02em]">
-            Beralih ke COAD
+          <h2 className="font-display text-[24px] sm:text-[30px] lg:text-[34px] font-semibold text-[#f2f2ee] leading-[1.2] tracking-[-0.025em]">
+            {lang === 'en' ? 'Switch to COAD' : 'Beralih ke COAD'}
           </h2>
           <p className="text-xs sm:text-sm lg:text-[15px] text-[#a5a5a0] max-w-sm md:text-right font-sans leading-relaxed">
-            Dari catatan manual yang melelahkan ke sistem yang berjalan sendiri.
+            {lang === 'en'
+              ? 'From exhausting manual spreadsheets to a system that runs on autopilot.'
+              : 'Dari catatan manual yang melelahkan ke sistem yang berjalan sendiri.'}
           </p>
         </div>
 
@@ -136,7 +168,7 @@ export default function SwitchToCoad() {
                   <div className="border-l-[2.5px] border-black bg-[#E2E2E2] p-3 sm:p-5 pb-0 flex flex-col h-[360px] sm:h-[420px] lg:h-[460px] shadow-2xl select-none overflow-hidden relative z-20">
                     {/* Window Header Title */}
                     <div className="pt-1 pb-3 pl-1">
-                      <h3 className="font-serif font-black text-3xl sm:text-4xl lg:text-[42px] tracking-tight text-black">
+                      <h3 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[34px] tracking-tight text-black">
                         ERROR...
                       </h3>
                     </div>
@@ -309,14 +341,14 @@ export default function SwitchToCoad() {
 
             {/* Column Header: Sebelum */}
             <div className="px-6 sm:px-10 lg:px-12 pt-8 sm:pt-10 pb-6 text-center">
-              <p className="font-serif text-sm sm:text-base text-[#a5a5a0] opacity-60">
-                Sebelum
+              <p className="font-display text-xs sm:text-sm uppercase tracking-wider text-[#a5a5a0] opacity-70">
+                {lang === 'en' ? 'Before' : 'Sebelum'}
               </p>
-              <h3 className="mt-2 text-2xl sm:text-[30px] lg:text-[34px] font-serif font-medium text-[#f2f2ee] leading-tight">
-                Manual di Excel / Buku
+              <h3 className="mt-2 text-[20px] sm:text-[24px] lg:text-[26px] font-display font-semibold tracking-[-0.02em] text-[#f2f2ee] leading-tight">
+                {lang === 'en' ? 'Manual in Spreadsheets & Paper' : 'Manual di Excel / Buku'}
               </h3>
               <p className="mt-1.5 text-xs sm:text-sm text-[#8c8c88]">
-                Sistem lama yang melelahkan
+                {lang === 'en' ? 'Exhausting legacy workflows' : 'Sistem lama yang melelahkan'}
               </p>
             </div>
 
@@ -406,14 +438,14 @@ export default function SwitchToCoad() {
 
             {/* Column Header: Sesudah */}
             <div className="px-6 sm:px-10 lg:px-12 pt-8 sm:pt-10 pb-6 text-center">
-              <p className="font-serif text-sm sm:text-base text-[#a5a5a0] opacity-60">
-                Sesudah
+              <p className="font-display text-xs sm:text-sm uppercase tracking-wider text-[#a5a5a0] opacity-70">
+                {lang === 'en' ? 'After' : 'Sesudah'}
               </p>
-              <h3 className="mt-2 text-2xl sm:text-[30px] lg:text-[34px] font-serif font-medium text-[#f2f2ee] leading-tight">
-                Otomatis dengan COAD
+              <h3 className="mt-2 text-[20px] sm:text-[24px] lg:text-[26px] font-display font-semibold tracking-[-0.02em] text-[#f2f2ee] leading-tight">
+                {lang === 'en' ? 'Automated with COAD' : 'Otomatis dengan COAD'}
               </h3>
               <p className="mt-1.5 text-xs sm:text-sm text-[#8c8c88]">
-                Sistem modern Easy to Manage dari ETM
+                {lang === 'en' ? 'Modern Easy to Manage system by ETM' : 'Sistem modern Easy to Manage dari ETM'}
               </p>
             </div>
 

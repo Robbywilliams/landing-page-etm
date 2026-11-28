@@ -2,8 +2,10 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
+import { useLanding } from './LandingContext';
 
 export default function CoadMiniDashboard() {
+  const { lang } = useLanding();
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number>(0.6);
 
@@ -62,7 +64,7 @@ export default function CoadMiniDashboard() {
               <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
-              <span className="text-xs text-slate-400">Cari</span>
+              <span className="text-xs text-slate-400">{lang === 'en' ? 'Search' : 'Cari'}</span>
             </div>
 
             {/* Notification Bell with Badge 83 */}
@@ -101,7 +103,7 @@ export default function CoadMiniDashboard() {
                 <svg className="w-4 h-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
                 </svg>
-                <span>Check-in Presensi</span>
+                <span>{lang === 'en' ? 'Check-in Attendance' : 'Check-in Presensi'}</span>
               </div>
 
               {/* Group: MEMBERSHIP */}
@@ -116,21 +118,21 @@ export default function CoadMiniDashboard() {
                 <svg className="w-4 h-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Z" />
                 </svg>
-                <span>Data Member</span>
+                <span>{lang === 'en' ? 'Member Data' : 'Data Member'}</span>
               </div>
 
               <div className="flex items-center gap-2.5 px-3 py-1 rounded-lg text-slate-600 text-xs font-medium">
                 <svg className="w-4 h-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
                 </svg>
-                <span>Paket Membership</span>
+                <span>{lang === 'en' ? 'Membership Plans' : 'Paket Membership'}</span>
               </div>
 
               <div className="flex items-center gap-2.5 px-3 py-1 rounded-lg text-slate-600 text-xs font-medium">
                 <svg className="w-4 h-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
                 </svg>
-                <span>Riwayat Membership</span>
+                <span>{lang === 'en' ? 'Membership History' : 'Riwayat Membership'}</span>
               </div>
 
               {/* Group: PERSONAL TRAINER */}
@@ -145,7 +147,7 @@ export default function CoadMiniDashboard() {
                 <svg className="w-4 h-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
                 </svg>
-                <span>Data Coach</span>
+                <span>{lang === 'en' ? 'Coach Data' : 'Data Coach'}</span>
               </div>
 
               <div className="flex items-center gap-2.5 px-3 py-1 rounded-lg text-slate-600 text-xs font-medium">
@@ -159,12 +161,12 @@ export default function CoadMiniDashboard() {
                 <svg className="w-4 h-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
                 </svg>
-                <span>Riwayat Add-on</span>
+                <span>{lang === 'en' ? 'Add-on History' : 'Riwayat Add-on'}</span>
               </div>
 
               {/* Group: KASIR */}
               <div className="pt-2 pb-1 px-3 flex items-center justify-between text-[9px] font-bold text-slate-400 tracking-wider">
-                <span>KASIR</span>
+                <span>{lang === 'en' ? 'CASHIER' : 'KASIR'}</span>
                 <svg className="w-2.5 h-2.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
                 </svg>
@@ -174,14 +176,14 @@ export default function CoadMiniDashboard() {
                 <svg className="w-4 h-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
                 </svg>
-                <span>Kasir POS</span>
+                <span>{lang === 'en' ? 'POS Cashier' : 'Kasir POS'}</span>
               </div>
 
               <div className="flex items-center gap-2.5 px-3 py-1 rounded-lg text-slate-600 text-xs font-medium">
                 <svg className="w-4 h-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="m9 14.25 6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185ZM9.75 9h.008v.008H9.75V9Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm4.125 4.5h.008v.008h-.008V13.5Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
                 </svg>
-                <span>Riwayat Kasir</span>
+                <span>{lang === 'en' ? 'Cashier History' : 'Riwayat Kasir'}</span>
               </div>
             </div>
           </div>
@@ -195,7 +197,7 @@ export default function CoadMiniDashboard() {
                 Dashboard
               </h1>
               <div className="px-3 py-1 rounded-lg border border-slate-200 bg-white text-xs text-slate-600 font-medium shadow-2xs">
-                Selasa, 24 November 2026
+                {lang === 'en' ? 'Tuesday, 24 November 2026' : 'Selasa, 24 November 2026'}
               </div>
             </div>
 
@@ -208,10 +210,10 @@ export default function CoadMiniDashboard() {
                   <path d="M0 75 C140 55, 260 80, 380 65 L380 90 L0 90 Z" fill="#ffffff" fillOpacity="0.10" />
                 </svg>
                 <div className="relative z-10">
-                  <p className="text-xs font-medium text-white/90">Pemasukan</p>
+                  <p className="text-xs font-medium text-white/90">{lang === 'en' ? 'Revenue' : 'Pemasukan'}</p>
                   <p className="text-2xl font-black text-white mt-1 tracking-tight">Rp 0</p>
                 </div>
-                <p className="relative z-10 text-[10px] text-white/80">Belum ada transaksi</p>
+                <p className="relative z-10 text-[10px] text-white/80">{lang === 'en' ? 'No transactions yet' : 'Belum ada transaksi'}</p>
               </div>
 
               {/* Card 2: Check in hari ini (Green Gradient Wave) */}
@@ -221,10 +223,10 @@ export default function CoadMiniDashboard() {
                   <path d="M0 75 C140 55, 260 80, 380 65 L380 90 L0 90 Z" fill="#ffffff" fillOpacity="0.10" />
                 </svg>
                 <div className="relative z-10">
-                  <p className="text-xs font-medium text-white/90">Check in hari ini</p>
+                  <p className="text-xs font-medium text-white/90">{lang === 'en' ? 'Check-in Today' : 'Check in hari ini'}</p>
                   <p className="text-2xl font-black text-white mt-1 tracking-tight">0</p>
                 </div>
-                <p className="relative z-10 text-[10px] text-white/80">orang sudah check-in</p>
+                <p className="relative z-10 text-[10px] text-white/80">{lang === 'en' ? 'members checked-in' : 'orang sudah check-in'}</p>
               </div>
             </div>
 
@@ -233,19 +235,19 @@ export default function CoadMiniDashboard() {
               {/* Member Aktif */}
               <div className="col-span-3 p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between min-h-[105px]">
                 <div>
-                  <p className="text-[11px] font-semibold text-slate-500">Member Aktif</p>
+                  <p className="text-[11px] font-semibold text-slate-500">{lang === 'en' ? 'Active Members' : 'Member Aktif'}</p>
                   <p className="text-2xl font-extrabold text-slate-900 mt-1">225</p>
                 </div>
-                <p className="text-[10px] text-slate-400">dari 315 total member</p>
+                <p className="text-[10px] text-slate-400">{lang === 'en' ? 'of 315 total members' : 'dari 315 total member'}</p>
               </div>
 
               {/* Member Baru Bulan Ini */}
               <div className="col-span-3 p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between min-h-[105px]">
                 <div>
-                  <p className="text-[11px] font-semibold text-slate-500">Member Baru Bulan Ini</p>
+                  <p className="text-[11px] font-semibold text-slate-500">{lang === 'en' ? 'New Members This Month' : 'Member Baru Bulan Ini'}</p>
                   <p className="text-2xl font-extrabold text-slate-900 mt-1">315</p>
                 </div>
-                <p className="text-[10px] text-slate-400">terdaftar November 2026</p>
+                <p className="text-[10px] text-slate-400">{lang === 'en' ? 'registered November 2026' : 'terdaftar November 2026'}</p>
               </div>
 
               {/* Follow Up Member Expired (Red Card) */}
@@ -256,21 +258,21 @@ export default function CoadMiniDashboard() {
                 </svg>
 
                 <div className="relative z-10 flex items-center justify-between">
-                  <h3 className="text-xs font-bold tracking-tight">Follow Up Member Expired</h3>
+                  <h3 className="text-xs font-bold tracking-tight">{lang === 'en' ? 'Follow Up Expired Members' : 'Follow Up Member Expired'}</h3>
                   <span className="text-[10px] font-medium text-white/80 flex items-center gap-1">
-                    Lihat semua &rarr;
+                    {lang === 'en' ? 'View all' : 'Lihat semua'} &rarr;
                   </span>
                 </div>
 
                 <div className="relative z-10 flex flex-col gap-1.5 mt-1.5">
                   <div className="w-full flex items-center justify-between px-3 py-1 rounded-full border border-white/30 bg-transparent text-white text-[11px] font-medium">
-                    <span>Member Stress 283</span>
+                    <span>Budi Santoso</span>
                     <svg className="w-3 h-3 fill-current opacity-80" viewBox="0 0 20 20">
                       <path d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 0 1-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
                     </svg>
                   </div>
                   <div className="w-full flex items-center justify-between px-3 py-1 rounded-full border border-white/30 bg-transparent text-white text-[11px] font-medium">
-                    <span>Member Stress 282</span>
+                    <span>Rian Pratama</span>
                     <svg className="w-3 h-3 fill-current opacity-80" viewBox="0 0 20 20">
                       <path d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 0 1-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
                     </svg>
@@ -283,34 +285,34 @@ export default function CoadMiniDashboard() {
             <div className="grid grid-cols-3 gap-3.5">
               <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
                 <div>
-                  <p className="text-[11px] font-medium text-slate-500">Penjualan Membership</p>
+                  <p className="text-[11px] font-medium text-slate-500">{lang === 'en' ? 'Membership Sales' : 'Penjualan Membership'}</p>
                   <p className="text-lg font-bold text-slate-900 mt-1">Rp 0</p>
                 </div>
                 <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1">
-                  <span>0 paket terjual</span>
-                  <span className="font-semibold text-slate-900 underline cursor-pointer">Lihat detail</span>
+                  <span>{lang === 'en' ? '0 packages sold' : '0 paket terjual'}</span>
+                  <span className="font-semibold text-slate-900 underline cursor-pointer">{lang === 'en' ? 'View details' : 'Lihat detail'}</span>
                 </div>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
                 <div>
-                  <p className="text-[11px] font-medium text-slate-500">Penjualan Add-on</p>
+                  <p className="text-[11px] font-medium text-slate-500">{lang === 'en' ? 'Add-on Sales' : 'Penjualan Add-on'}</p>
                   <p className="text-lg font-bold text-slate-900 mt-1">Rp 0</p>
                 </div>
                 <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1">
-                  <span>0 transaksi</span>
-                  <span className="font-semibold text-slate-900 underline cursor-pointer">Lihat detail</span>
+                  <span>{lang === 'en' ? '0 transactions' : '0 transaksi'}</span>
+                  <span className="font-semibold text-slate-900 underline cursor-pointer">{lang === 'en' ? 'View details' : 'Lihat detail'}</span>
                 </div>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
                 <div>
-                  <p className="text-[11px] font-medium text-slate-500">Penjualan Kasir</p>
+                  <p className="text-[11px] font-medium text-slate-500">{lang === 'en' ? 'Cashier Sales' : 'Penjualan Kasir'}</p>
                   <p className="text-lg font-bold text-slate-900 mt-1">Rp 0</p>
                 </div>
                 <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1">
-                  <span>0 transaksi</span>
-                  <span className="font-semibold text-slate-900 underline cursor-pointer">Lihat detail</span>
+                  <span>{lang === 'en' ? '0 transactions' : '0 transaksi'}</span>
+                  <span className="font-semibold text-slate-900 underline cursor-pointer">{lang === 'en' ? 'View details' : 'Lihat detail'}</span>
                 </div>
               </div>
             </div>
@@ -321,9 +323,9 @@ export default function CoadMiniDashboard() {
               {/* Chart 1: Tren Pemasukan */}
               <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-1.5">
-                  <h3 className="text-xs font-bold text-slate-900 tracking-tight">Tren Pemasukan</h3>
+                  <h3 className="text-xs font-bold text-slate-900 tracking-tight">{lang === 'en' ? 'Revenue Trend' : 'Tren Pemasukan'}</h3>
                   <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 bg-white text-[10px] text-slate-600 font-medium">
-                    <span>7 Hari Terakhir</span>
+                    <span>{lang === 'en' ? 'Last 7 Days' : '7 Hari Terakhir'}</span>
                     <svg className="w-2.5 h-2.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                     </svg>
@@ -342,7 +344,7 @@ export default function CoadMiniDashboard() {
                   </div>
                   <div className="flex items-center gap-1">
                     <span className="w-2.5 h-2.5 rounded-[2px] border-2 border-[#64748b] bg-transparent" />
-                    <span>POS (Kasir)</span>
+                    <span>{lang === 'en' ? 'POS (Cashier)' : 'POS (Kasir)'}</span>
                   </div>
                 </div>
 
@@ -419,9 +421,9 @@ export default function CoadMiniDashboard() {
               {/* Chart 2: Presensi Member */}
               <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-1.5">
-                  <h3 className="text-xs font-bold text-slate-900 tracking-tight">Presensi Member</h3>
+                  <h3 className="text-xs font-bold text-slate-900 tracking-tight">{lang === 'en' ? 'Member Attendance' : 'Presensi Member'}</h3>
                   <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 bg-white text-[10px] text-slate-600 font-medium">
-                    <span>7 Hari Terakhir</span>
+                    <span>{lang === 'en' ? 'Last 7 Days' : '7 Hari Terakhir'}</span>
                     <svg className="w-2.5 h-2.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                     </svg>
@@ -436,7 +438,7 @@ export default function CoadMiniDashboard() {
                   </div>
                   <div className="flex items-center gap-1">
                     <span className="w-2.5 h-2.5 rounded-[2px] bg-[#4099ff]" />
-                    <span>Uncheck-in</span>
+                    <span>{lang === 'en' ? 'Not Checked-in' : 'Uncheck-in'}</span>
                   </div>
                 </div>
 

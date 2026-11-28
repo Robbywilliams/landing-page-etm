@@ -137,7 +137,7 @@ export default function SwitchToCoad() {
                 <div className="absolute -top-14 sm:-top-16 left-20 sm:left-28 right-0 z-0">
                   <div className="flex items-end">
                     <div className="px-4 py-1.5 rounded-t-xl bg-[#DCDCDC] border-t-[2.5px] border-x-[2.5px] border-black text-black text-xs font-bold -mb-[2.5px] z-10 shrink-0">
-                      Bulan 1
+                      {lang === 'en' ? 'Month 1' : 'Bulan 1'}
                     </div>
                     <div className="flex-1 h-[2.5px] bg-black" />
                   </div>
@@ -148,7 +148,7 @@ export default function SwitchToCoad() {
                 <div className="absolute -top-7 sm:-top-8 left-10 sm:left-14 right-0 z-10">
                   <div className="flex items-end">
                     <div className="px-4 py-1.5 rounded-t-xl bg-[#E8E8E8] border-t-[2.5px] border-x-[2.5px] border-black text-black text-xs font-bold -mb-[2.5px] z-10 shrink-0">
-                      Bulan 2
+                      {lang === 'en' ? 'Month 2' : 'Bulan 2'}
                     </div>
                     <div className="flex-1 h-[2.5px] bg-black" />
                   </div>
@@ -159,7 +159,7 @@ export default function SwitchToCoad() {
                 <div className="relative z-20 flex flex-col">
                   <div className="flex items-end">
                     <div className="px-5 py-2 rounded-t-xl bg-[#E2E2E2] border-t-[2.5px] border-x-[2.5px] border-black text-black text-xs sm:text-[13px] font-bold -mb-[2.5px] z-10 shadow-xs shrink-0">
-                      Bulan 3
+                      {lang === 'en' ? 'Month 3' : 'Bulan 3'}
                     </div>
                     <div className="flex-1 h-[2.5px] bg-black" />
                   </div>
@@ -387,48 +387,41 @@ export default function SwitchToCoad() {
               onMouseLeave={rightZoom.handleMouseLeave}
             >
               
-              {/* Gapless Cascading Stack Tabs (Bulan 5.278.899 s/d 5.278.902) */}
+              {/* Gapless Cascading Stack Tabs (Bulan 1, Bulan 2, Bulan 3 - Symmetrical to Left) */}
               <div ref={rightZoom.contentRef} className="relative w-full origin-center">
-                {/* Layer 1 (Backmost): Bulan 5.278.899 */}
-                <div className="absolute -top-18 sm:-top-21 left-0 right-36 sm:right-48 z-0">
-                  <div className="flex justify-end">
-                    <div className="px-4 py-1.5 rounded-t-xl bg-[#DCDCDC] border-t-[2.5px] border-x-[2.5px] border-black text-black text-xs font-bold">
-                      Bulan 5.278.899
+                {/* Layer 1 (Backmost): Bulan 1 */}
+                <div className="absolute -top-14 sm:-top-16 left-0 right-20 sm:right-28 z-0">
+                  <div className="flex items-end">
+                    <div className="flex-1 h-[2.5px] bg-black" />
+                    <div className="px-4 py-1.5 rounded-t-xl bg-[#DCDCDC] border-t-[2.5px] border-x-[2.5px] border-black text-black text-xs font-bold -mb-[2.5px] z-10 shrink-0">
+                      {lang === 'en' ? 'Month 1' : 'Bulan 1'}
                     </div>
                   </div>
-                  <div className="w-full h-8 bg-[#DCDCDC] border-t-[2.5px] border-r-[2.5px] border-black rounded-tr-2xl mt-[-2.5px]" />
+                  <div className="w-full h-10 bg-[#DCDCDC] border-r-[2.5px] border-black" />
                 </div>
 
-                {/* Layer 2: Bulan 5.278.900 */}
-                <div className="absolute -top-12 sm:-top-14 left-0 right-24 sm:right-32 z-5">
-                  <div className="flex justify-end">
-                    <div className="px-4 py-1.5 rounded-t-xl bg-[#E6E6E6] border-t-[2.5px] border-x-[2.5px] border-black text-black text-xs font-bold">
-                      Bulan 5.278.900
+                {/* Layer 2 (Middle): Bulan 2 */}
+                <div className="absolute -top-7 sm:-top-8 left-0 right-10 sm:right-14 z-10">
+                  <div className="flex items-end">
+                    <div className="flex-1 h-[2.5px] bg-black" />
+                    <div className="px-4 py-1.5 rounded-t-xl bg-[#E8E8E8] border-t-[2.5px] border-x-[2.5px] border-black text-black text-xs font-bold -mb-[2.5px] z-10 shrink-0">
+                      {lang === 'en' ? 'Month 2' : 'Bulan 2'}
                     </div>
                   </div>
-                  <div className="w-full h-8 bg-[#E6E6E6] border-t-[2.5px] border-r-[2.5px] border-black rounded-tr-2xl mt-[-2.5px]" />
+                  <div className="w-full h-8 bg-[#E8E8E8] border-r-[2.5px] border-black" />
                 </div>
 
-                {/* Layer 3: Bulan 5.278.901 */}
-                <div className="absolute -top-6 sm:-top-7 left-0 right-12 sm:right-16 z-10">
-                  <div className="flex justify-end">
-                    <div className="px-4 py-1.5 rounded-t-xl bg-[#F0F0F0] border-t-[2.5px] border-x-[2.5px] border-black text-black text-xs font-bold">
-                      Bulan 5.278.901
-                    </div>
-                  </div>
-                  <div className="w-full h-8 bg-[#F0F0F0] border-t-[2.5px] border-r-[2.5px] border-black rounded-tr-2xl mt-[-2.5px]" />
-                </div>
-
-                {/* Layer 4 (Frontmost): Bulan 5.278.902 directly connected to Window */}
+                {/* Layer 3 (Frontmost): Bulan 3 directly connected to Window */}
                 <div className="relative z-20 flex flex-col">
-                  <div className="flex justify-end pr-2 sm:pr-4">
-                    <div className="px-5 py-2 rounded-t-xl bg-white border-t-[2.5px] border-x-[2.5px] border-black text-black text-xs sm:text-[13px] font-bold mb-[-2.5px] relative z-30 shadow-xs">
-                      Bulan 5.278.902
+                  <div className="flex items-end">
+                    <div className="flex-1 h-[2.5px] bg-black" />
+                    <div className="px-5 py-2 rounded-t-xl bg-[#F8FAFC] border-t-[2.5px] border-x-[2.5px] border-black text-black text-xs sm:text-[13px] font-bold -mb-[2.5px] z-30 shadow-xs shrink-0">
+                      {lang === 'en' ? 'Month 3' : 'Bulan 3'}
                     </div>
                   </div>
 
                   {/* Main Front App Window (100% Vector Ultra-HD COAD Dashboard) */}
-                  <div className="rounded-tr-[24px] sm:rounded-tr-[28px] border-t-[2.5px] border-r-[2.5px] border-black bg-[#F8FAFC] flex flex-col h-[360px] sm:h-[420px] lg:h-[460px] shadow-2xl select-none overflow-hidden relative z-20">
+                  <div className="border-r-[2.5px] border-black bg-[#F8FAFC] flex flex-col h-[360px] sm:h-[420px] lg:h-[460px] shadow-2xl select-none overflow-hidden relative z-20">
                     <CoadMiniDashboard />
                   </div>
                 </div>

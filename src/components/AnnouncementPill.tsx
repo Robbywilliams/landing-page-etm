@@ -12,12 +12,12 @@ interface AnnouncementPillProps {
 
 const PILL_COPY = {
   id: {
-    text: 'ETM Indonesia · Sistem operasional terpadu ›',
-    label: 'ETM Indonesia: Sistem operasional terpadu',
+    text: 'ETM Indonesia · Easy to Manage ›',
+    label: 'ETM Indonesia: Easy to Manage',
   },
   en: {
-    text: 'ETM Indonesia · Unified business systems ›',
-    label: 'ETM Indonesia: Unified business systems',
+    text: 'ETM Indonesia · Easy to Manage ›',
+    label: 'ETM Indonesia: Easy to Manage',
   },
 } as const;
 

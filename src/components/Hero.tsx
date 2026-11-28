@@ -1,5 +1,6 @@
 import HeroSection from './HeroSection';
 import GymContextShowcase from './GymContextShowcase';
+import HorizonTransitionSection from './HorizonTransitionSection';
 import SwitchToCoad from './SwitchToCoad';
 import WhoIsItFor from './WhoIsItFor';
 import RealStorySection from './RealStorySection';
@@ -14,7 +15,10 @@ export default function Hero() {
       {/* 2. Notion-style Integration Hub for COAD Website & Management */}
       <GymContextShowcase />
 
-      {/* 3. Before vs After Comparison */}
+      {/* 3. Attio-style Dark Horizon Transition & 5-Column Feature Grid */}
+      <HorizonTransitionSection />
+
+      {/* 4. Before vs After Comparison */}
       <SwitchToCoad />
 
       {/* 4. Audience Showcase */}

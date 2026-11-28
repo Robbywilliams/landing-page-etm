@@ -9,12 +9,12 @@ import AnnouncementPill from './AnnouncementPill';
 
 const HERO_COPY = {
   id: {
-    pillText: 'Solusi ETM Indonesia · Bangun Sistem Bisnis yang Mudah Dikelola',
+    pillText: 'ETM Indonesia · Easy to Manage',
     headline: 'Kendali penuh operasional bisnis Anda.',
     subheadline:
-      'Satukan data, alur kerja, dan operasional harian bisnis Anda dalam satu sistem.',
+      'Satukan data, alur kerja, dan aktivitas harian tim dalam satu platform yang mudah dikelola.',
     consultCta: 'Konsultasi Gratis',
-    demoCta: 'Lihat Showcase Sistem',
+    demoCta: 'Lihat Demo COAD',
     closeFormLabel: 'Tutup formulir konsultasi',
     emailLabel: 'Email kerja Anda',
     emailPlaceholder: 'nama@perusahaan.com',
@@ -28,12 +28,12 @@ const HERO_COPY = {
     resetLabel: 'Ganti email',
   },
   en: {
-    pillText: 'ETM Indonesia · Building Systems That Are Easy to Manage',
+    pillText: 'ETM Indonesia · Easy to Manage',
     headline: 'Full control over your business operations.',
     subheadline:
-      'Unify your data, workflows, and daily operations in one easy-to-manage system.',
+      'Unify your data, workflows, and daily team activities on one easy-to-manage platform.',
     consultCta: 'Free Consultation',
-    demoCta: 'Explore System Showcase',
+    demoCta: 'View COAD Demo',
     closeFormLabel: 'Close consultation form',
     emailLabel: 'Your work email',
     emailPlaceholder: 'name@company.com',

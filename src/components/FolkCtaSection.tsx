@@ -51,7 +51,7 @@ export default function FolkCtaSection() {
   const whatsappMessage =
     lang === 'en'
       ? 'Hello ETM Indonesia, I would like to schedule a free consultation regarding the COAD Gym Management System.'
-      : 'Halo ETM Indonesia, saya ingin berkonsultasi mengenai COAD Website Manajemen Gym.';
+      : 'Halo ETM Indonesia, saya ingin berkonsultasi mengenai COAD Sistem Manajemen Gym.';
 
   const whatsappUrl = `https://wa.me/${siteConfig.contact.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
     whatsappMessage

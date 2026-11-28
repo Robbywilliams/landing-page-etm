@@ -47,7 +47,7 @@ const comparisonPointsId = [
   },
   {
     before: 'Sering lupa siapa sudah bayar, siapa belum',
-    after: 'Auto-renewal membership, tidak perlu manual',
+    after: 'Perpanjangan membership instan, akumulasi sisa hari otomatis',
   },
   {
     before: 'Reminder pembayaran manual via chat satu-satu',
@@ -74,7 +74,7 @@ const comparisonPointsEn = [
   },
   {
     before: 'Losing track of overdue memberships and unpaid dues',
-    after: 'Automated renewal tracking with zero guesswork',
+    after: 'Instant membership renewals with automatic remaining days rollover',
   },
   {
     before: 'Typing renewal reminders one by one in WhatsApp',

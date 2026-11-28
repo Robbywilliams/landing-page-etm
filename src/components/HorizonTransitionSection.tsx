@@ -33,7 +33,7 @@ const FEATURES_ID: FeatureColumn[] = [
     id: 'membership',
     title: 'Data Membership',
     description:
-      'Pantau masa aktif paket, status cuti, dan riwayat perpanjangan member tanpa spreadsheet.',
+      'Pantau masa aktif paket, sisa masa berlaku, dan riwayat perpanjangan member tanpa spreadsheet.',
     icon: (
       <svg className="w-4 h-4 shrink-0 text-[#D4D4D8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z" />
@@ -66,7 +66,7 @@ const FEATURES_ID: FeatureColumn[] = [
     id: 'reports',
     title: 'Jadwal & Rekap Omzet',
     description:
-      'Kelola jadwal Personal Trainer, kelas harian, dan rekap pendapatan cabang dalam satu layar.',
+      'Kelola jadwal Personal Trainer, kelas harian, dan rekap omzet harian & bulanan dalam satu layar.',
     icon: (
       <svg className="w-4 h-4 shrink-0 text-[#D4D4D8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
@@ -87,7 +87,7 @@ const FEATURES_EN: FeatureColumn[] = [
     id: 'membership',
     title: 'Membership Records',
     description:
-      'Track active plans, membership freezes, and renewal status without separate spreadsheets.',
+      'Track active plans, remaining validity, and renewal status without separate spreadsheets.',
     icon: FEATURES_ID[1].icon,
   },
   {
@@ -108,7 +108,7 @@ const FEATURES_EN: FeatureColumn[] = [
     id: 'reports',
     title: 'Schedules & Revenue',
     description:
-      'Manage Personal Trainer sessions, daily classes, and branch revenue summaries in one view.',
+      'Manage Personal Trainer sessions, daily classes, and daily & monthly revenue summaries in one view.',
     icon: FEATURES_ID[4].icon,
   },
 ];

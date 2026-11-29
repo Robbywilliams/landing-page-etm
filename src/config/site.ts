@@ -13,8 +13,8 @@ export const siteConfig = {
   // Contact details (TODO: Ganti dengan data resmi ETM Indonesia)
   contact: {
     email: 'hello@example.com', // TODO: Ganti dengan email resmi (misal: contact@etmindonesia.com)
-    whatsappNumber: '+6281234567890', // TODO: Ganti dengan nomor WhatsApp resmi (format: +62...)
-    whatsappDisplay: '+62 812-3456-7890', // TODO: Tampilan nomor WhatsApp untuk pengunjung
+    whatsappNumber: '+6281232124155',
+    whatsappDisplay: '+62 812-3212-4155',
     whatsappMessage: 'Halo ETM Indonesia, saya ingin berkonsultasi mengenai sistem manajemen bisnis.',
     address: {
       street: 'Gedung Perkantoran / Ruang Kerja ETM', // TODO: Masukkan alamat kantor fisik

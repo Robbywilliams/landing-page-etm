@@ -38,8 +38,22 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   metadataBase: new URL(siteConfig.url),
   icons: {
-    icon: '/brand/etm-symbol-white.png',
-    apple: '/brand/etm-symbol-white.png',
+    icon: [
+      {
+        url: '/brand/favicon.svg',
+        type: 'image/svg+xml',
+      },
+      {
+        url: '/brand/favicon-dark.png',
+        media: '(prefers-color-scheme: dark)',
+      },
+      {
+        url: '/brand/favicon-light.png',
+        media: '(prefers-color-scheme: light)',
+      },
+    ],
+    shortcut: '/brand/favicon.svg',
+    apple: '/brand/apple-touch-icon.png',
   },
   openGraph: {
     title: `${siteConfig.name} | ${siteConfig.tagline}`,

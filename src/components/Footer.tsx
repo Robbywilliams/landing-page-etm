@@ -62,7 +62,7 @@ export default function Footer() {
     >
       <div className="mx-auto max-w-[1240px] px-4 pb-10 pt-16 sm:px-6 sm:pt-20 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
-          <div className="max-w-[420px]">
+          <div data-v2-footer-col className="max-w-[420px]">
             <Link
               href="/"
               className="inline-block rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1f1f1f]"
@@ -92,7 +92,7 @@ export default function Footer() {
           </div>
 
           <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3">
-            <div>
+            <div data-v2-footer-col>
               <h2 className="text-[13px] font-semibold text-[#f2f2ee]">{copy.products}</h2>
               <ul className="mt-4 space-y-3 text-[14px]">
                 <li>
@@ -113,7 +113,7 @@ export default function Footer() {
               </ul>
             </div>
 
-            <div>
+            <div data-v2-footer-col>
               <h2 className="text-[13px] font-semibold text-[#f2f2ee]">{copy.company}</h2>
               <ul className="mt-4 space-y-3 text-[14px]">
                 {copy.links.map((link) => (
@@ -126,7 +126,7 @@ export default function Footer() {
               </ul>
             </div>
 
-            <div className="col-span-2 sm:col-span-1">
+            <div data-v2-footer-col className="col-span-2 sm:col-span-1">
               <h2 className="text-[13px] font-semibold text-[#f2f2ee]">{copy.contact}</h2>
               <ul className="mt-4 space-y-3 text-[14px]">
                 <li>
@@ -148,7 +148,10 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-2 border-t border-[#3a3a3a] pt-6 text-[12.5px] text-[#8A8A84] sm:flex-row sm:items-center sm:justify-between">
+        <div
+          data-v2-footer-bottom
+          className="mt-14 flex flex-col gap-2 border-t border-[#3a3a3a] pt-6 text-[12.5px] text-[#8A8A84] sm:flex-row sm:items-center sm:justify-between"
+        >
           <p>
             &copy; {new Date().getFullYear()} PT ETM Indonesia. {copy.rights}
           </p>
@@ -162,18 +165,20 @@ export default function Footer() {
         style={{ height: 'clamp(6rem, 14vw, 12rem)' }}
         aria-hidden="true"
       >
-        <p
-          className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[32%] select-none whitespace-nowrap font-serif italic"
-          style={{
-            fontFamily: "'Pinyon Script', cursive, serif",
-            fontSize: 'clamp(5rem, 15vw, 13.5rem)',
-            lineHeight: 1,
-            color: '#f2f2ee',
-            opacity: 0.7,
-          }}
-        >
-          Easy to Manage
-        </p>
+        <div data-v2-footer-wordmark className="relative h-full w-full">
+          <p
+            className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[32%] select-none whitespace-nowrap font-serif italic"
+            style={{
+              fontFamily: "'Pinyon Script', cursive, serif",
+              fontSize: 'clamp(5rem, 15vw, 13.5rem)',
+              lineHeight: 1,
+              color: '#f2f2ee',
+              opacity: 0.7,
+            }}
+          >
+            Easy to Manage
+          </p>
+        </div>
       </div>
     </footer>
   );

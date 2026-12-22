@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import SiteShell from '@/components/SiteShell';
+import { CoadV2Provider } from '@/components/coad-v2/CoadV2Context';
+import CoadV2Motion from '@/components/coad-v2/CoadV2Motion';
 import CoadV2Hero from '@/components/coad-v2/CoadV2Hero';
 import CoadV2AppPreview from '@/components/coad-v2/CoadV2AppPreview';
 import CoadV2Modules from '@/components/coad-v2/CoadV2Modules';
+import CoadV2Flow from '@/components/coad-v2/CoadV2Flow';
 import CoadV2Highlights from '@/components/coad-v2/CoadV2Highlights';
 import CoadV2FaceGate from '@/components/coad-v2/CoadV2FaceGate';
 import { CoadV2Advantages } from '@/components/coad/CoadAdvantages';
@@ -32,13 +35,18 @@ const V2_CTA: Record<Lang, CtaCopy> = {
 export default function CoadV2Page() {
   return (
     <SiteShell variant="v2">
-      <CoadV2Hero />
-      <CoadV2Advantages />
-      <CoadV2AppPreview />
-      <CoadV2Modules />
-      <CoadV2Highlights />
-      <CoadV2FaceGate />
-      <FolkCtaSection copy={V2_CTA} />
+      <CoadV2Provider>
+        <CoadV2Motion>
+          <CoadV2Hero />
+          <CoadV2Advantages />
+          <CoadV2AppPreview />
+          <CoadV2Modules />
+          <CoadV2Flow />
+          <CoadV2Highlights />
+          <CoadV2FaceGate />
+          <FolkCtaSection copy={V2_CTA} accent="orange" />
+        </CoadV2Motion>
+      </CoadV2Provider>
     </SiteShell>
   );
 }

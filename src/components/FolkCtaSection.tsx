@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { siteConfig } from '@/config/site';
 import { useLanding, type Lang } from './LandingContext';
 
-// ETM brand-matched violet/indigo tint palette adapted from folk.app grid.js for dark surface
-const TINTS = ['#6c3ff5', '#9a7cff', '#5b21b6', '#818cf8', '#a78bfa', '#4f46e5', '#c4b5fd'];
+// ETM brand-matched violet/indigo tint palette and COAD V2 terracotta tint palette
+const PALETTES = {
+  violet: ['#6c3ff5', '#9a7cff', '#5b21b6', '#818cf8', '#a78bfa', '#4f46e5', '#c4b5fd'],
+  orange: ['#c2410c', '#ea580c', '#fb923c', '#9a3412', '#f97316', '#fdba74', '#7c2d12'],
+} as const;
 const DECAY = 1.4; // 'stages' mode decay duration (seconds)
 
 interface Wave {
@@ -61,7 +64,13 @@ const DEFAULT_CTA_COPY: Record<Lang, CtaCopy> = {
   },
 };
 
-export default function FolkCtaSection({ copy: copyByLang = DEFAULT_CTA_COPY }: { copy?: Record<Lang, CtaCopy> }) {
+export default function FolkCtaSection({
+  copy: copyByLang = DEFAULT_CTA_COPY,
+  accent = 'violet',
+}: {
+  copy?: Record<Lang, CtaCopy>;
+  accent?: 'violet' | 'orange';
+}) {
   const gridRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const actionRef = useRef<HTMLDivElement>(null);
@@ -69,6 +78,7 @@ export default function FolkCtaSection({ copy: copyByLang = DEFAULT_CTA_COPY }: 
   const { lang } = useLanding();
   const copy = copyByLang[lang];
   const whatsappMessage = copy.whatsappMessage;
+  const isOrange = accent === 'orange';
 
   const whatsappUrl = `https://wa.me/${siteConfig.contact.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
     whatsappMessage
@@ -89,6 +99,7 @@ export default function FolkCtaSection({ copy: copyByLang = DEFAULT_CTA_COPY }: 
       setRevealed(true);
     }
 
+    const tints = PALETTES[accent];
     const grainCanvas = createGrainCanvas();
     const grainPattern = ctx.createPattern(grainCanvas, 'repeat');
 
@@ -155,7 +166,7 @@ export default function FolkCtaSection({ copy: copyByLang = DEFAULT_CTA_COPY }: 
         const x0 = Math.round(xs[x] * dpr);
         const y0 = Math.round(ys[y] * dpr);
         ctx.globalAlpha = (a > 1 ? 1 : a) * 0.42;
-        ctx.fillStyle = TINTS[col[i]];
+        ctx.fillStyle = tints[col[i]];
         ctx.fillRect(x0, y0, Math.round(xs[x + 1] * dpr) - x0, Math.round(ys[y + 1] * dpr) - y0);
         any = true;
       }
@@ -395,7 +406,7 @@ export default function FolkCtaSection({ copy: copyByLang = DEFAULT_CTA_COPY }: 
       el.removeEventListener('pointerdown', onPointerDown);
       el.removeEventListener('pointerover', onPointerOver);
     };
-  }, []);
+  }, [accent]);
 
   return (
     <section
@@ -403,14 +414,16 @@ export default function FolkCtaSection({ copy: copyByLang = DEFAULT_CTA_COPY }: 
       data-nav-theme="dark"
       className="relative w-full py-12 sm:py-16 md:py-20"
       style={{
-        background: 'linear-gradient(180deg, #0F0D15 0%, #15131E 55%, #1f1f1f 100%)',
+        background: isOrange
+          ? 'linear-gradient(180deg, #111111 0%, #171412 55%, #1f1f1f 100%)'
+          : 'linear-gradient(180deg, #0F0D15 0%, #15131E 55%, #1f1f1f 100%)',
       }}
     >
       <div className="max-w-[90rem] mx-auto px-4 sm:px-6">
         <div className="folk-cta-grid-wrap">
           <div
             ref={gridRef}
-            className="folk-cta-grid transition-opacity duration-700"
+            className={`folk-cta-grid ${isOrange ? 'folk-cta-grid--orange' : ''} transition-opacity duration-700`}
             style={{
               opacity: revealed ? 1 : 0.01,
             }}
@@ -467,7 +480,11 @@ export default function FolkCtaSection({ copy: copyByLang = DEFAULT_CTA_COPY }: 
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full h-full flex items-center justify-center bg-[#6C3FF5] hover:bg-[#7E57FF] text-white font-sans font-semibold text-sm sm:text-base tracking-[-0.01em] transition-colors duration-150 shadow-[0_0_24px_rgba(108,63,245,0.35)] hover:shadow-[0_0_32px_rgba(108,63,245,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#9A7CFF]"
+                className={`w-full h-full flex items-center justify-center text-white font-sans font-semibold text-sm sm:text-base tracking-[-0.01em] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                  isOrange
+                    ? 'bg-[#C2410C] hover:bg-[#EA580C] shadow-[0_0_24px_rgba(194,65,12,0.35)] hover:shadow-[0_0_32px_rgba(234,88,12,0.55)] focus-visible:ring-[#FB923C]'
+                    : 'bg-[#6C3FF5] hover:bg-[#7E57FF] shadow-[0_0_24px_rgba(108,63,245,0.35)] hover:shadow-[0_0_32px_rgba(108,63,245,0.55)] focus-visible:ring-[#9A7CFF]'
+                }`}
               >
                 {copy.button}
               </a>

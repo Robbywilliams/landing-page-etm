@@ -1,298 +1,117 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLanding } from '../LandingContext';
-
-/*
- * COAD V2 preview, rendered from the real app.
- *
- * public/coad-v2-preview/ holds:
- * - app.css: the compiled stylesheet of the COAD V2 frontend (demo-coadv2/frontend, `vite build`).
- * - screens/*.html: the rendered markup of each page, captured from COAD V2 running locally on
- *   its demo seed (`cmd/seed -demo`, gym "COAD Demo"). Names, numbers, and dates are demo data.
- *
- * Each screen is shown in an iframe at the app's own viewport size, so the original CSS, the
- * 17px root font size, and the responsive breakpoints all apply exactly as in the app. To
- * refresh the screens after the app changes, capture them again the same way.
- */
-
-type ScreenKey =
-  | 'beranda'
-  | 'checkin'
-  | 'membership'
-  | 'membership-packages'
-  | 'membership-transactions'
-  | 'pt'
-  | 'class-types'
-  | 'session-transactions'
-  | 'kasir'
-  | 'pos-transactions'
-  | 'produk'
-  | 'stock-opnames'
-  | 'laporan'
-  | 'check-in-report'
-  | 'sistem'
-  | 'audit-logs'
-  | 'knowledge';
-
-type Domain = 'beranda' | 'checkin' | 'membership' | 'pt' | 'kasir' | 'produk' | 'laporan' | 'sistem';
-
-const DOMAINS: Domain[] = ['beranda', 'checkin', 'membership', 'pt', 'kasir', 'produk', 'laporan', 'sistem'];
-
-// App routes (as linked in the app's own sidebar and buttons) to captured screens.
-const ROUTES: Record<string, ScreenKey> = {
-  '/': 'beranda',
-  '/check-in': 'checkin',
-  '/members': 'membership',
-  '/membership-packages': 'membership-packages',
-  '/membership-transactions': 'membership-transactions',
-  '/coaches': 'pt',
-  '/class-types': 'class-types',
-  '/session-transactions': 'session-transactions',
-  '/pos': 'kasir',
-  '/pos-transactions': 'pos-transactions',
-  '/products': 'produk',
-  '/stock-opnames': 'stock-opnames',
-  '/reports/transactions': 'laporan',
-  '/reports/check-ins': 'check-in-report',
-  '/settings': 'sistem',
-  '/audit-logs': 'audit-logs',
-  '/knowledge': 'knowledge',
-};
-
-// Sidebar group buttons open their first page, as in the app.
-const GROUPS: Record<string, ScreenKey> = {
-  Beranda: 'beranda',
-  'Check-in': 'checkin',
-  Membership: 'membership',
-  'Personal Trainer': 'pt',
-  Kasir: 'kasir',
-  'Produk & Stok': 'produk',
-  Laporan: 'laporan',
-  Sistem: 'sistem',
-};
-
-const DOMAIN_OF: Record<ScreenKey, Domain> = {
-  beranda: 'beranda',
-  checkin: 'checkin',
-  membership: 'membership',
-  'membership-packages': 'membership',
-  'membership-transactions': 'membership',
-  pt: 'pt',
-  'class-types': 'pt',
-  'session-transactions': 'pt',
-  kasir: 'kasir',
-  'pos-transactions': 'kasir',
-  produk: 'produk',
-  'stock-opnames': 'produk',
-  laporan: 'laporan',
-  'check-in-report': 'laporan',
-  sistem: 'sistem',
-  'audit-logs': 'sistem',
-  knowledge: 'sistem',
-};
-
-const screenCache = new Map<ScreenKey, Promise<string>>();
-function loadScreen(key: ScreenKey) {
-  let p = screenCache.get(key);
-  if (!p) {
-    p = fetch(`/coad-v2-preview/screens/${key}.html`).then((r) => {
-      if (!r.ok) throw new Error(`screen ${key}: ${r.status}`);
-      return r.text();
-    });
-    p.catch(() => screenCache.delete(key));
-    screenCache.set(key, p);
-  }
-  return p;
-}
-
-// A real file rather than srcdoc: SVG url(#id) references (chart gradient) only resolve
-// reliably in every browser when the frame has its own document URL.
-const FRAME_SRC = '/coad-v2-preview/frame.html';
-
-type FrameProps = {
-  screen: ScreenKey;
-  onNavigate?: (key: ScreenKey) => void;
-  /** CSS viewport of the app inside the frame. */
-  width: number;
-  height: number;
-  /** Height of the visible crop, in app pixels. Defaults to the full height. */
-  cropHeight?: number;
-  interactive?: boolean;
-  title: string;
-};
-
-function AppFrame({ screen, onNavigate, width, height, cropHeight = height, interactive = true, title }: FrameProps) {
-  const outerRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<HTMLIFrameElement>(null);
-  const [scale, setScale] = useState(1);
-  const [doc, setDoc] = useState<Document | null>(null);
-  const [ready, setReady] = useState(false);
-  const navRef = useRef(onNavigate);
-  navRef.current = onNavigate;
-
-  useEffect(() => {
-    const el = outerRef.current;
-    if (!el) return;
-    const update = () => setScale(Math.min(1, el.clientWidth / width));
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [width]);
-
-  const handleLoad = useCallback(() => {
-    const d = frameRef.current?.contentDocument;
-    // Skip the initial about:blank document the iframe has before frame.html arrives.
-    if (!d || !d.URL.endsWith(FRAME_SRC)) return;
-    if (!interactive) d.documentElement.classList.add('static');
-    setDoc(d);
-  }, [interactive]);
-
-  // The iframe can finish loading before React attaches onLoad.
-  useEffect(() => {
-    const d = frameRef.current?.contentDocument;
-    if (d && d.readyState === 'complete' && d.body && !doc) handleLoad();
-  }, [doc, handleLoad]);
-
-  useEffect(() => {
-    if (!doc) return;
-    let cancelled = false;
-    setReady(false);
-    loadScreen(screen)
-      .then((html) => {
-        if (cancelled) return;
-        doc.body.innerHTML = html;
-        doc.documentElement.scrollTop = 0;
-        doc.body.scrollTop = 0;
-        setReady(true);
-      })
-      .catch(() => {
-        if (!cancelled) setReady(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [doc, screen]);
-
-  // Links and sidebar groups move between captured pages; every other control stays put.
-  useEffect(() => {
-    if (!doc) return;
-    const onClick = (e: MouseEvent) => {
-      const target = e.target as Element | null;
-      if (!target) return;
-      const link = target.closest('a[href]');
-      const button = target.closest('button');
-      if (link || button) e.preventDefault();
-      let next: ScreenKey | undefined;
-      if (link) {
-        const href = link.getAttribute('href') || '';
-        next = ROUTES[href.split(/[?#]/)[0]];
-      } else if (button) {
-        next = GROUPS[(button.textContent || '').trim()];
-      }
-      if (next) navRef.current?.(next);
-    };
-    const onSubmit = (e: Event) => e.preventDefault();
-    doc.addEventListener('click', onClick);
-    doc.addEventListener('submit', onSubmit);
-    return () => {
-      doc.removeEventListener('click', onClick);
-      doc.removeEventListener('submit', onSubmit);
-    };
-  }, [doc]);
-
-  return (
-    <div
-      ref={outerRef}
-      className="relative w-full overflow-hidden bg-white"
-      style={{ aspectRatio: `${width} / ${cropHeight}`, maxWidth: width }}
-    >
-      <iframe
-        ref={frameRef}
-        title={title}
-        src={FRAME_SRC}
-        onLoad={handleLoad}
-        loading="lazy"
-        tabIndex={interactive ? 0 : -1}
-        aria-hidden={interactive ? undefined : true}
-        className={`absolute left-0 top-0 border-0 bg-white transition-opacity duration-150 ${ready ? 'opacity-100' : 'opacity-0'} ${
-          interactive ? '' : 'pointer-events-none'
-        }`}
-        style={{ width, height, transform: `scale(${scale})`, transformOrigin: 'top left' }}
-      />
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ section */
+import { AppFrame, DOMAINS, SCREEN_PATH, loadScreen } from './CoadV2Frame';
+import { scrollBelowNav, useCoadV2 } from './CoadV2Context';
+import type { SimAction, SimEvent } from './coadV2Sim';
 
 const COPY = {
   id: {
     title: 'Lihat tampilan COAD V2',
     intro:
-      'Ini tampilan asli aplikasi COAD V2 dengan data demo. Pilih menu, atau klik sidebar di dalam aplikasi untuk membuka sub-halamannya.',
-    tabs: {
-      beranda: 'Beranda',
-      checkin: 'Check-in',
-      membership: 'Membership',
-      pt: 'Personal Trainer',
-      kasir: 'Kasir',
-      produk: 'Produk & Stok',
-      laporan: 'Laporan',
-      sistem: 'Sistem',
-    } as Record<Domain, string>,
-    tabsLabel: 'Menu COAD V2',
+      'Tampilan asli aplikasi COAD V2 dengan data demo. Buka tiap menunya, lalu coba sendiri check-in dan kasirnya.',
     frameTitle: 'Pratinjau aplikasi COAD V2',
-    hints: {
-      beranda: 'Pemasukan hari ini, presensi per jam, sumber pemasukan, dan member yang perlu dihubungi.',
-      checkin: 'Scanner presensi untuk QR kartu, nama, kode, atau nomor HP, lengkap dengan log presensi hari ini.',
-      membership: 'Daftar member dengan status masa aktif: aktif, segera berakhir, dan tidak aktif.',
-      pt: 'Coach in-house dan freelance, skema gaji atau bagi hasil, klien aktif, jadwal, dan komisi yang belum dibayar.',
-      kasir: 'Katalog produk dengan sisa stok, keranjang, dan pembayaran dalam satu layar.',
-      produk: 'Master produk dengan HPP, harga jual, dan penanda stok menipis.',
-      laporan: 'Rekap pemasukan per kategori dan metode bayar, komisi coach, dan rincian setiap transaksi.',
-      sistem: 'Profil gym untuk kwitansi, plus aturan operasional seperti jeda check-in dan pengingat perpanjangan.',
-    } as Record<Domain, string>,
-    caption: 'Data demo. Nama member, produk, dan angka di atas bukan data gym sungguhan.',
+    sidebarHint: 'Klik menu di sidebar untuk pindah layar',
+    drawerHint: 'Buka menu di kiri atas layar untuk pindah halaman',
+    tryLabel: 'Coba sendiri',
+    tryIdle: 'Check-in dan kasir di layar ini bisa dipakai.',
+    startCheckin: 'Coba check-in',
+    startPos: 'Coba kasir',
+    checkinActions: [
+      { action: 'checkin-ok', label: 'Member aktif' },
+      { action: 'checkin-cooldown', label: 'Masih jeda check-in' },
+      { action: 'checkin-expired', label: 'Membership habis' },
+    ] as { action: SimAction; label: string }[],
+    posActions: [
+      { action: 'pos-fill', label: 'Isi keranjang' },
+      { action: 'pos-pay', label: 'Buka pembayaran' },
+    ] as { action: SimAction; label: string }[],
+    checkinPrompt: 'Pilih kondisi member, atau ketik nama di kolom scanner.',
+    posPrompt: 'Klik produk di layar, atau mulai dari contoh keranjang.',
+    events: {
+      'popup-ok': 'Lolos aturan check-in. Presensi tercatat otomatis bila petugas tidak menekan apa pun.',
+      'popup-cooldown': 'Ditolak karena belum lewat 2 jam. Jam check-in berikutnya langsung terlihat.',
+      'popup-expired': 'Ditolak karena membership habis. Petugas bisa langsung lanjut ke perpanjangan.',
+      'checked-in': 'Tercatat di Log Presensi. Di aplikasi asli, layar lain ikut berubah tanpa muat ulang.',
+      'cart-filled': 'Keranjang terisi dan total dihitung otomatis.',
+      'payment-open': 'Pilih uang yang diterima, kembalian langsung dihitung.',
+      paid: 'Struk terbit dan stok berkurang. Transaksinya juga masuk ke Riwayat Kasir.',
+    } as Record<SimEvent, string>,
+    caption: 'Data demo. Nama member, produk, dan angka di atas bukan data gym sungguhan. Percobaan Anda tidak disimpan.',
   },
   en: {
     title: 'See COAD V2 in action',
     intro:
-      'This is the real COAD V2 app with demo data. Pick a menu, or click the sidebar inside the app to open its sub-pages.',
-    tabs: {
-      beranda: 'Home',
-      checkin: 'Check-in',
-      membership: 'Membership',
-      pt: 'Personal Trainer',
-      kasir: 'Cashier',
-      produk: 'Products & Stock',
-      laporan: 'Reports',
-      sistem: 'System',
-    } as Record<Domain, string>,
-    tabsLabel: 'COAD V2 menus',
+      'The real COAD V2 app with demo data. Open any menu, then try the check-in and cashier yourself.',
     frameTitle: 'COAD V2 app preview',
-    hints: {
-      beranda: 'Today’s revenue, hourly attendance, revenue sources, and members to contact.',
-      checkin: 'The attendance scanner for QR cards, names, codes, or phone numbers, with today’s check-in log.',
-      membership: 'The member list with membership status: active, ending soon, and inactive.',
-      pt: 'In-house and freelance coaches, salary or revenue-share schemes, active clients, schedules, and unpaid commissions.',
-      kasir: 'The product catalog with remaining stock, the cart, and payment on one screen.',
-      produk: 'The product master with cost price, selling price, and low-stock markers.',
-      laporan: 'Revenue by category and payment method, coach commissions, and every transaction in detail.',
-      sistem: 'The gym profile used on receipts, plus operating rules such as the check-in cooldown and renewal reminders.',
-    } as Record<Domain, string>,
-    caption: 'Demo data. The member names, products, and figures above are not from a real gym. The app itself is in Indonesian.',
+    sidebarHint: 'Use the sidebar menu to switch screens',
+    drawerHint: 'Open the menu at the top left of the screen to switch pages',
+    tryLabel: 'Try it',
+    tryIdle: 'Check-in and the cashier work on this screen.',
+    startCheckin: 'Try check-in',
+    startPos: 'Try the cashier',
+    checkinActions: [
+      { action: 'checkin-ok', label: 'Active member' },
+      { action: 'checkin-cooldown', label: 'Within cooldown' },
+      { action: 'checkin-expired', label: 'Expired membership' },
+    ] as { action: SimAction; label: string }[],
+    posActions: [
+      { action: 'pos-fill', label: 'Fill the cart' },
+      { action: 'pos-pay', label: 'Open payment' },
+    ] as { action: SimAction; label: string }[],
+    checkinPrompt: 'Pick a member condition, or type a name in the scanner field.',
+    posPrompt: 'Click products on the screen, or start from a sample cart.',
+    events: {
+      'popup-ok': 'Passes the check-in rules. Attendance is recorded on its own if staff press nothing.',
+      'popup-cooldown': 'Refused, because two hours have not passed. The next allowed time is shown.',
+      'popup-expired': 'Refused, because the membership has ended. Staff can go straight to renewal.',
+      'checked-in': 'Added to the attendance log. In the real app, other screens update without a reload.',
+      'cart-filled': 'The cart is filled and the total is worked out automatically.',
+      'payment-open': 'Pick the cash received and the change is worked out right away.',
+      paid: 'The receipt is issued and stock goes down. The sale also appears in Cashier History.',
+    } as Record<SimEvent, string>,
+    caption: 'Demo data. The member names, products, and figures above are not from a real gym, and nothing you try is saved. The app itself is in Indonesian.',
   },
 };
 
+const DEMO_BUTTON =
+  'inline-flex h-11 items-center rounded-[8px] border border-[#3F3F46] bg-[#18181B] px-3 text-[12.5px] font-medium text-[#F4F4F5] transition-[background-color,border-color,transform] duration-150 hover:border-[#FB923C] hover:bg-[#27272A] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FB923C] md:h-9';
+
 export default function CoadV2AppPreview() {
   const { lang } = useLanding();
+  const { activeScreen, setActiveScreen, demo, runDemo } = useCoadV2();
   const copy = COPY[lang];
-  const [screen, setScreen] = useState<ScreenKey>('beranda');
-  const domain = DOMAIN_OF[screen];
 
-  // Warm the cache for the menu pages once the section is near the screen.
+  const [simEvent, setSimEvent] = useState<SimEvent | null>(null);
+  useEffect(() => setSimEvent(null), [activeScreen]);
+
+  // Exactly one frame may be mounted: the flows inside it share one demo state.
+  const [isWide, setIsWide] = useState<boolean | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const update = () => setIsWide(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  // The dialog opens in the middle of the screen, so bring the whole screen into view first.
+  const screenRef = useRef<HTMLDivElement>(null);
+  const startDemo = (action: SimAction) => {
+    runDemo(action);
+    // Measure after the buttons above the screen have re-rendered.
+    window.setTimeout(() => {
+      const el = screenRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const room = window.innerHeight - 64 - rect.height;
+      if (rect.bottom > window.innerHeight) scrollBelowNav(el, Math.max(8, room - 8));
+    }, 60);
+  };
+
+  const actions = activeScreen === 'checkin' ? copy.checkinActions : activeScreen === 'kasir' ? copy.posActions : null;
+  const prompt = activeScreen === 'checkin' ? copy.checkinPrompt : activeScreen === 'kasir' ? copy.posPrompt : copy.tryIdle;
   const sectionRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = sectionRef.current;
@@ -304,58 +123,79 @@ export default function CoadV2AppPreview() {
           io.disconnect();
         }
       },
-      { rootMargin: '400px' },
+      { rootMargin: '400px' }
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   return (
-    <section ref={sectionRef} id="tampilan" className="scroll-mt-16 border-t border-[#ECECEF] bg-[#F7F7F8] py-16 sm:py-24">
+    <section ref={sectionRef} id="tampilan" data-nav-theme="light" className="v2-surface v2-surface--preview scroll-mt-16 border-t py-16 sm:py-24">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div data-v2-reveal className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <h2 className="font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#18181B] sm:text-[34px]">
             {copy.title}
           </h2>
           <p className="max-w-[480px] text-[14px] leading-relaxed text-[#52525B] sm:text-[15px] md:text-right">{copy.intro}</p>
         </div>
 
-        <div className="-mx-4 mt-8 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-          <div role="tablist" aria-label={copy.tabsLabel} className="inline-flex gap-1 rounded-[12px] border border-[#E4E4E7] bg-white p-1">
-            {DOMAINS.map((d) => (
-              <button
-                key={d}
-                type="button"
-                role="tab"
-                id={`coad-v2-tab-${d}`}
-                aria-selected={domain === d}
-                aria-controls="coad-v2-preview-panel"
-                onClick={() => setScreen(d)}
-                className={`h-9 shrink-0 whitespace-nowrap rounded-[9px] px-3.5 text-[13.5px] font-medium transition-colors ${
-                  domain === d ? 'bg-[#18181B] text-white' : 'text-[#3F3F46] hover:bg-[#F4F4F5]'
-                } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C2410C] focus-visible:ring-offset-2`}
-              >
-                {copy.tabs[d]}
-              </button>
-            ))}
-          </div>
-        </div>
-        <p className="mt-3 text-[13px] leading-relaxed text-[#52525B]">{copy.hints[domain]}</p>
-
         <div
           id="coad-v2-preview-panel"
-          role="tabpanel"
-          aria-labelledby={`coad-v2-tab-${domain}`}
-          className="mt-5 overflow-hidden rounded-[16px] border border-[#E4E4E7] bg-white shadow-[0_24px_48px_-28px_rgba(24,24,27,0.28)]"
+          data-v2-preview-frame
+          className="mt-8 overflow-hidden rounded-[18px] border border-[#27272A] bg-[#18181B] p-1.5 shadow-[0_28px_64px_-32px_rgba(24,24,27,0.38)] sm:mt-10 sm:p-2"
         >
-          <div className="hidden md:block">
-            <AppFrame screen={screen} onNavigate={setScreen} width={1440} height={900} title={copy.frameTitle} />
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-2.5 pb-2.5 pt-1.5 text-[12px] text-[#A1A1AA]">
+            <span className="rounded-[5px] bg-[#27272A] px-2 py-0.5 font-mono text-[#F4F4F5]">
+              coad-v2{SCREEN_PATH[activeScreen]}
+            </span>
+            <span className="md:hidden">{copy.drawerHint}</span>
+            <span className="hidden md:inline">{copy.sidebarHint}</span>
           </div>
-          <div className="md:hidden">
-            <AppFrame screen={screen} onNavigate={setScreen} width={390} height={720} title={copy.frameTitle} />
+
+          {/* Shortcuts into the working check-in and POS flows */}
+          <div className="mb-1.5 flex flex-col gap-2.5 rounded-[12px] border border-[#27272A] bg-[#111111] px-3 py-3 sm:mb-2 md:min-h-[58px] md:flex-row md:items-center md:gap-4 md:py-2">
+            <div role="group" aria-label={copy.tryLabel} className="flex shrink-0 flex-wrap items-center gap-2">
+              <span className="mr-1 w-full text-[12.5px] font-semibold text-white md:w-auto">{copy.tryLabel}</span>
+              {actions ? (
+                actions.map((a) => (
+                  <button key={a.action} type="button" onClick={() => startDemo(a.action)} className={DEMO_BUTTON}>
+                    {a.label}
+                  </button>
+                ))
+              ) : (
+                <>
+                  <button type="button" onClick={() => startDemo('checkin-ok')} className={DEMO_BUTTON}>
+                    {copy.startCheckin}
+                  </button>
+                  <button type="button" onClick={() => startDemo('pos-fill')} className={DEMO_BUTTON}>
+                    {copy.startPos}
+                  </button>
+                </>
+              )}
+            </div>
+            <p aria-live="polite" className="min-h-[38px] text-[12.5px] leading-[1.5] text-[#D4D4D8] md:min-h-0">
+              {simEvent ? copy.events[simEvent] : prompt}
+            </p>
+          </div>
+
+          <div ref={screenRef} className="overflow-hidden rounded-[12px] bg-[#27272A]/40">
+            {isWide === null ? (
+              <div className="aspect-[390/720] w-full bg-white md:aspect-[1440/900]" />
+            ) : (
+              <AppFrame
+                key={isWide ? 'desktop' : 'phone'}
+                screen={activeScreen}
+                onNavigate={setActiveScreen}
+                width={isWide ? 1440 : 390}
+                height={isWide ? 900 : 720}
+                title={copy.frameTitle}
+                demo={demo}
+                onSimEvent={setSimEvent}
+              />
+            )}
           </div>
         </div>
-        <p className="mt-3 text-[12.5px] text-[#71717A]">{copy.caption}</p>
+        <p className="mt-3 text-[12.5px] text-[#52525B]">{copy.caption}</p>
       </div>
     </section>
   );

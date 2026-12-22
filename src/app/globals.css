@@ -258,6 +258,23 @@ textarea:disabled {
   z-index: 2;
 }
 
+.folk-cta-grid--orange {
+  background-color: #161413;
+  background-image:
+    linear-gradient(90deg, rgba(251, 146, 60, 0.22) 1px, transparent 1px),
+    linear-gradient(rgba(251, 146, 60, 0.22) 1px, transparent 1px);
+  box-shadow: inset -1px -1px rgba(251, 146, 60, 0.22);
+}
+
+.folk-cta-grid--orange .folk-cta-text {
+  background-color: #161413;
+  box-shadow: inset 1px 1px rgba(251, 146, 60, 0.22);
+}
+
+.folk-cta-grid--orange .folk-cta-action {
+  background-color: #c2410c;
+}
+
 @media screen and (min-width: 1440px) {
   .folk-cta-grid {
     --grid-cols: 48;
@@ -333,4 +350,133 @@ textarea:disabled {
   }
 }
 
+/*
+ * COAD V2 section surfaces. Colors are the app's own tokens (bg #faf9f6, rail #f6f5f0,
+ * tray #f3f2ec, border #e7e5df) and its .coad-stripe diagonal; the hero uses the check-in card gradient.
+ */
+.v2-surface {
+  position: relative;
+  isolation: isolate;
+  border-color: #e7e5df;
+}
 
+.v2-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--v2-stripe, rgba(194, 65, 12, 0.1)) 0 3px,
+    transparent 3px 7px
+  );
+  -webkit-mask-image: var(--v2-stripe-mask);
+  mask-image: var(--v2-stripe-mask);
+}
+
+.v2-surface--hero {
+  --v2-stripe-mask: radial-gradient(ellipse 44% 40% at 100% 0%, #000 0%, transparent 100%);
+  background:
+    radial-gradient(ellipse 60% 90% at 100% 0%, rgba(234, 88, 12, 0.2), transparent 70%),
+    linear-gradient(155deg, #ffffff 0%, #fffbf7 52%, #ffedd5 100%);
+}
+
+.v2-surface--strengths {
+  --v2-stripe-mask: radial-gradient(ellipse 40% 620px at 100% 0%, #000 0%, transparent 100%);
+  background: #faf9f6;
+}
+
+.v2-surface--preview {
+  --v2-stripe-mask: linear-gradient(0deg, #000 0, transparent 88px);
+  background:
+    radial-gradient(ellipse 62% 52% at 50% 62%, rgba(234, 88, 12, 0.2), transparent 100%),
+    #f3f2ec;
+}
+
+.v2-surface--modules {
+  --v2-stripe-mask: linear-gradient(0deg, #000 0%, transparent 22%);
+  background: linear-gradient(180deg, #ffffff 0%, #f6f5f0 100%);
+}
+
+.v2-surface--flow {
+  --v2-stripe-mask: linear-gradient(transparent, transparent);
+  background:
+    radial-gradient(ellipse 34% 46% at 50% 58%, rgba(234, 88, 12, 0.16), transparent 100%),
+    #faf9f6;
+}
+
+/* Outcome text in the event diagram: old and new move together, one line block apart, so they never overlap. */
+.v2-flow-in {
+  animation: v2FlowIn 380ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.v2-flow-out {
+  animation: v2FlowOut 380ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes v2FlowIn {
+  from { transform: translateY(calc(100% + 4px)); }
+  to { transform: none; }
+}
+
+@keyframes v2FlowOut {
+  from { transform: none; }
+  to { transform: translateY(calc(-100% - 4px)); visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-flow-in { animation: none; }
+  .v2-flow-out { animation: none; visibility: hidden; }
+}
+
+.v2-surface--highlights {
+  --v2-stripe-mask: radial-gradient(ellipse 50% 60% at 0% 100%, #000 0%, transparent 100%);
+  background:
+    radial-gradient(ellipse 60% 80% at 0% 100%, rgba(234, 88, 12, 0.16), transparent 72%),
+    linear-gradient(205deg, #ffffff 0%, #fffbf7 48%, #ffedd5 100%);
+}
+
+.v2-surface--gate {
+  --v2-stripe: rgba(251, 146, 60, 0.09);
+  --v2-stripe-mask: radial-gradient(ellipse 48% 46% at 100% 0%, #000 0%, transparent 100%);
+  background:
+    radial-gradient(ellipse 60% 52% at 100% 0%, rgba(194, 65, 12, 0.34), transparent 100%),
+    #111111;
+}
+
+/* Phones have no side margin for the stripes, so they stay above the first line of text. */
+@media (max-width: 1023px) {
+  .v2-surface--hero {
+    --v2-stripe-mask: radial-gradient(ellipse 62% 130px at 100% 0%, #000 0%, transparent 100%);
+  }
+
+  .v2-surface--strengths,
+  .v2-surface--gate {
+    --v2-stripe-mask: radial-gradient(ellipse 80% 84px at 100% 0%, #000 0%, transparent 100%);
+  }
+
+  .v2-surface--preview,
+  .v2-surface--modules {
+    --v2-stripe-mask: linear-gradient(0deg, #000 0, transparent 60px);
+  }
+}
+
+/* Module picker sits on the app's sidebar tone, details on its page surface. */
+@media (min-width: 1024px) {
+  .v2-surface--modules {
+    --v2-stripe-mask: linear-gradient(0deg, #000 0%, transparent 30%),
+      linear-gradient(90deg, transparent calc(50% - 44px), #000 calc(50% - 44px));
+    background: linear-gradient(
+      90deg,
+      #f6f5f0 calc(50% - 45px),
+      #e7e5df calc(50% - 45px) calc(50% - 44px),
+      #ffffff calc(50% - 44px)
+    );
+  }
+
+  .v2-surface--modules::before {
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}

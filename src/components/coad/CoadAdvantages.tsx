@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useLanding, type Lang } from '../LandingContext';
 
@@ -15,8 +16,9 @@ import { useLanding, type Lang } from '../LandingContext';
 
 type Stat = { value: string; label: string };
 
-const V2_STATS: Record<Lang, { stats: Stat[]; source: string }> = {
+const V2_STATS: Record<Lang, { kicker: string; stats: Stat[]; source: string }> = {
   id: {
+    kicker: 'Hasil uji beban teknis COAD V2',
     stats: [
       { value: '< 41 ms', label: 'waktu respons untuk 95% permintaan, diuji dengan 100 pengguna bersamaan' },
       { value: '0', label: 'error server dari 82.678 permintaan uji beban' },
@@ -26,6 +28,7 @@ const V2_STATS: Record<Lang, { stats: Stat[]; source: string }> = {
     source: 'Hasil uji beban COAD V2 oleh tim ETM, Desember 2026.',
   },
   en: {
+    kicker: 'COAD V2 technical load-test results',
     stats: [
       { value: '< 41 ms', label: 'response time for 95% of requests, tested with 100 simultaneous users' },
       { value: '0', label: 'server errors across 82,678 load-test requests' },
@@ -36,16 +39,54 @@ const V2_STATS: Record<Lang, { stats: Stat[]; source: string }> = {
   },
 };
 
-function V2StatGrid({ lang, tone }: { lang: Lang; tone: 'light' | 'tray' }) {
+function V2StatGrid({ lang, tone }: { lang: Lang; tone: 'light' | 'tray' | 'dark' }) {
   const data = V2_STATS[lang];
+
+  if (tone === 'dark') {
+    return (
+      <div className="overflow-hidden rounded-[20px] border border-[#27272A] bg-[#18181B] p-5 text-[#F4F4F5] sm:p-7">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#27272A] pb-4">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#D4D4D8]">{data.kicker}</p>
+          <p className="text-[12.5px] text-[#A1A1AA]">{data.source}</p>
+        </div>
+        <dl
+          data-v2-stat-grid
+          className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#27272A]"
+        >
+          {data.stats.map((stat, idx) => (
+            <div
+              key={stat.value}
+              data-v2-stat-cell
+              className={`flex flex-col gap-2.5 ${idx > 0 ? 'lg:pl-6' : ''} ${idx < data.stats.length - 1 ? 'lg:pr-6' : ''}`}
+            >
+              <dt className="order-2 text-[13.5px] leading-snug text-[#D4D4D8]">{stat.label}</dt>
+              <dd
+                data-v2-stat-value={stat.value}
+                className="order-1 font-display text-[32px] font-semibold leading-none tracking-[-0.03em] text-[#FB923C] sm:text-[38px]"
+              >
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    );
+  }
+
   const cell = tone === 'tray' ? 'bg-white' : 'bg-[#FAFAF9]';
   return (
     <div>
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-[#E7E5DF] bg-[#E7E5DF] lg:grid-cols-4">
+      <dl
+        data-v2-stat-grid
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-[#E7E5DF] bg-[#E7E5DF] lg:grid-cols-4"
+      >
         {data.stats.map((stat) => (
-          <div key={stat.value} className={`${cell} flex flex-col gap-2 p-5 sm:p-6`}>
+          <div key={stat.value} data-v2-stat-cell className={`${cell} flex flex-col gap-2 p-5 sm:p-6`}>
             <dt className="order-2 text-[13px] leading-snug text-[#57534E] sm:text-[13.5px]">{stat.label}</dt>
-            <dd className="order-1 font-display text-[28px] font-semibold leading-none tracking-[-0.03em] text-[#C2410C] sm:text-[34px]">
+            <dd
+              data-v2-stat-value={stat.value}
+              className="order-1 font-display text-[28px] font-semibold leading-none tracking-[-0.03em] text-[#C2410C] sm:text-[34px]"
+            >
               {stat.value}
             </dd>
           </div>
@@ -56,7 +97,7 @@ function V2StatGrid({ lang, tone }: { lang: Lang; tone: 'light' | 'tray' }) {
   );
 }
 
-type Row = { feature: string; v1: string | true; v2: string | true };
+type Row = { feature: string; v1: string | true; v2: string | true; diff?: boolean };
 
 const COMPARE: Record<Lang, { feature: string; yes: string; rows: Row[] }> = {
   id: {
@@ -67,9 +108,19 @@ const COMPARE: Record<Lang, { feature: string; yes: string; rows: Row[] }> = {
       { feature: 'Check-in QR dan manual, dengan jeda 2 jam', v1: true, v2: true },
       { feature: 'Personal trainer, kelas, dan komisi coach', v1: true, v2: true },
       { feature: 'Kasir POS, stok, dan laporan', v1: true, v2: true },
-      { feature: 'Pesan WhatsApp ke member', v1: 'Manual, lewat tombol dengan pesan terisi', v2: 'Otomatis dari nomor WhatsApp gym' },
-      { feature: 'Turnstile gate dan Face ID', v1: 'Tidak tersedia', v2: 'Tersedia sebagai add-on' },
-      { feature: 'Mesin sistem', v1: 'Generasi pertama', v2: 'Dibangun ulang, lolos uji 100 pengguna bersamaan' },
+      {
+        feature: 'Pesan WhatsApp ke member',
+        v1: 'Manual, lewat tombol dengan pesan terisi',
+        v2: 'Otomatis dari nomor WhatsApp gym',
+        diff: true,
+      },
+      { feature: 'Turnstile gate dan Face ID', v1: 'Tidak tersedia', v2: 'Tersedia sebagai add-on', diff: true },
+      {
+        feature: 'Mesin sistem',
+        v1: 'Generasi pertama',
+        v2: 'Dibangun ulang, lolos uji 100 pengguna bersamaan',
+        diff: true,
+      },
     ],
   },
   en: {
@@ -80,9 +131,19 @@ const COMPARE: Record<Lang, { feature: string; yes: string; rows: Row[] }> = {
       { feature: 'QR and manual check-in, with a 2-hour cooldown', v1: true, v2: true },
       { feature: 'Personal trainers, classes, and coach commissions', v1: true, v2: true },
       { feature: 'POS cashier, stock, and reports', v1: true, v2: true },
-      { feature: 'WhatsApp messages to members', v1: 'Manual, through a button with the text filled in', v2: 'Automatic, from the gym’s WhatsApp number' },
-      { feature: 'Turnstile gate and Face ID', v1: 'Not available', v2: 'Available as an add-on' },
-      { feature: 'System engine', v1: 'First generation', v2: 'Rebuilt, passed testing at 100 simultaneous users' },
+      {
+        feature: 'WhatsApp messages to members',
+        v1: 'Manual, through a button with the text filled in',
+        v2: 'Automatic, from the gym’s WhatsApp number',
+        diff: true,
+      },
+      { feature: 'Turnstile gate and Face ID', v1: 'Not available', v2: 'Available as an add-on', diff: true },
+      {
+        feature: 'System engine',
+        v1: 'First generation',
+        v2: 'Rebuilt, passed testing at 100 simultaneous users',
+        diff: true,
+      },
     ],
   },
 };
@@ -95,15 +156,17 @@ function Cell({ value, strong, yes }: { value: string | true; strong?: boolean; 
       </svg>
     );
   }
-  return <span className={strong ? 'font-semibold text-[#9A3412]' : 'text-[#78716C]'}>{value}</span>;
+  return <span className={strong ? 'font-semibold text-[#9A3412]' : 'text-[#57534E]'}>{value}</span>;
 }
 
-export function CoadVersionTable() {
+export function CoadVersionTable({ onlyDiff = false }: { onlyDiff?: boolean }) {
   const { lang } = useLanding();
   const copy = COMPARE[lang];
+  const rows = onlyDiff ? copy.rows.filter((r) => r.diff) : copy.rows;
+
   return (
-    <div className="overflow-hidden rounded-[16px] border border-[#E7E5DF] bg-white">
-      <table className="w-full border-collapse text-left text-[13.5px] sm:text-[14.5px]">
+    <div data-v2-compare-table className="overflow-x-auto rounded-[16px] border border-[#E7E5DF] bg-white">
+      <table className="w-full min-w-[520px] border-collapse text-left text-[13.5px] sm:text-[14.5px]">
         <thead>
           <tr className="border-b border-[#E7E5DF] bg-[#FAFAF9] text-[12.5px] sm:text-[13px]">
             <th scope="col" className="px-4 py-3 font-semibold text-[#57534E] sm:px-6">{copy.feature}</th>
@@ -112,8 +175,12 @@ export function CoadVersionTable() {
           </tr>
         </thead>
         <tbody>
-          {copy.rows.map((row) => (
-            <tr key={row.feature} className="border-b border-[#F0EFEA] last:border-b-0 align-top">
+          {rows.map((row) => (
+            <tr
+              key={row.feature}
+              data-v2-compare-row
+              className="border-b border-[#F0EFEA] last:border-b-0 align-top transition-colors duration-150 hover:bg-[#FAFAF9]/80"
+            >
               <th scope="row" className="px-4 py-3.5 font-medium text-[#18181B] sm:px-6">{row.feature}</th>
               <td className="px-3 py-3.5 leading-snug sm:px-6"><Cell value={row.v1} yes={copy.yes} /></td>
               <td className="bg-[#FFF7F3] px-3 py-3.5 leading-snug sm:px-6"><Cell value={row.v2} strong yes={copy.yes} /></td>
@@ -170,15 +237,27 @@ const V2_COPY = {
     intro:
       'Member, check-in, personal trainer, kasir, stok, dan laporan ada di kedua versi. Bedanya ada di tiga hal yang paling terasa di meja depan: WhatsApp yang terkirim sendiri, gate yang terbuka otomatis, dan sistem yang lebih cepat.',
     compareTitle: 'Perbandingan COAD V1 dan V2',
-    points: [
+    filterAll: 'Semua fitur (7)',
+    filterDiff: 'Pembeda V2 (3)',
+    waExampleLabel: 'Contoh alur pesan otomatis',
+    waTriggers: ['Kwitansi & Kartu QR', 'Struk Kasir', 'Pengingat Perpanjangan'],
+    waPreview: 'Halo [Nama Member], masa aktif paket [Nama Paket] Anda di [Nama Gym] akan berakhir 2 hari lagi ([Tanggal]). Yuk perpanjang sekarang agar latihan tetap lancar!',
+    gateExampleLabel: 'Alur akses add-on',
+    gateSteps: ['Scan Wajah / QR', 'Cek aktif & jeda 2 jam', 'Gate terbuka'],
+    gateCta: 'Coba simulasi alur gate',
+    flagship: [
       {
+        id: 'wa',
         title: 'WhatsApp otomatis dari nomor gym',
         body: 'Kwitansi, kartu QR, struk, dan pengingat perpanjangan terkirim sendiri. Di V1, petugas masih menekan tombol kirim satu per satu.',
       },
       {
+        id: 'gate',
         title: 'Add-on turnstile gate dan Face ID',
         body: 'Member masuk dengan wajah atau kartu QR, dan palang pintu terbuka bila aturan check-in terpenuhi. V1 belum punya integrasi gate.',
       },
+    ],
+    foundation: [
       {
         title: 'Mesin baru yang lebih ringan',
         body: 'Ditulis ulang dari nol dan dirancang berjalan di server 1 vCPU dengan 2 GB RAM, jadi tetap cepat tanpa server mahal.',
@@ -194,15 +273,27 @@ const V2_COPY = {
     intro:
       'Members, check-in, personal trainers, the cashier, stock, and reports are in both versions. The difference is in three things the front desk feels most: WhatsApp that sends itself, a gate that opens automatically, and a faster system.',
     compareTitle: 'COAD V1 and V2 compared',
-    points: [
+    filterAll: 'All features (7)',
+    filterDiff: 'New in V2 (3)',
+    waExampleLabel: 'Automatic message flow example',
+    waTriggers: ['Receipts & QR Cards', 'POS Slips', 'Renewal Reminders'],
+    waPreview: 'Hello [Member Name], your [Package Name] package at [Gym Name] ends in 2 days ([Date]). Renew now so your training keeps going!',
+    gateExampleLabel: 'Optional add-on flow',
+    gateSteps: ['Face or QR scan', 'Check active & 2h cooldown', 'Gate opens'],
+    gateCta: 'Try the gate simulator',
+    flagship: [
       {
+        id: 'wa',
         title: 'Automatic WhatsApp from the gym’s number',
         body: 'Receipts, QR cards, sales slips, and renewal reminders go out on their own. In V1, staff still press send one message at a time.',
       },
       {
+        id: 'gate',
         title: 'Turnstile gate and Face ID add-on',
         body: 'Members enter with their face or a QR card, and the turnstile opens when the check-in rules are met. V1 has no gate integration.',
       },
+    ],
+    foundation: [
       {
         title: 'A new, lighter engine',
         body: 'Rewritten from scratch and designed to run on a 1 vCPU server with 2 GB of RAM, so it stays fast without an expensive server.',
@@ -218,30 +309,124 @@ const V2_COPY = {
 export function CoadV2Advantages() {
   const { lang } = useLanding();
   const copy = V2_COPY[lang];
-  return (
-    <section id="keunggulan" data-nav-theme="light" className="w-full scroll-mt-16 border-b border-[#ECECEF] bg-white py-20 text-[#18181B] sm:py-28">
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-        <h2 className="max-w-[720px] font-display text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-balance sm:text-[38px]">
-          {copy.title}
-        </h2>
-        <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed text-[#52525B] sm:text-[16px]">{copy.intro}</p>
+  const [onlyDiff, setOnlyDiff] = useState(false);
 
-        <div className="mt-10 grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2">
-          {copy.points.map((point) => (
-            <div key={point.title} className="border-t border-[#E7E5DF] pt-5">
-              <h3 className="font-display text-[18px] font-semibold tracking-[-0.015em] sm:text-[19px]">{point.title}</h3>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-[#57534E]">{point.body}</p>
+  return (
+    <section id="keunggulan" data-nav-theme="light" className="v2-surface v2-surface--strengths w-full scroll-mt-16 py-20 text-[#18181B] sm:py-28">
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        <div data-v2-reveal>
+          <h2 className="max-w-[720px] font-display text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-balance sm:text-[38px]">
+            {copy.title}
+          </h2>
+          <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed text-[#52525B] sm:text-[16px]">{copy.intro}</p>
+        </div>
+
+        {/* Tier 1: Flagship V2 differentiators with concrete operational previews */}
+        <div data-v2-adv-flagship className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
+          {/* WhatsApp automatic card */}
+          <div data-v2-adv-panel className="flex flex-col justify-between rounded-[18px] border border-[#E7E5DF] bg-white p-6 sm:p-7">
+            <div>
+              <h3 className="font-display text-[20px] font-semibold tracking-[-0.02em] text-[#18181B] sm:text-[22px]">
+                {copy.flagship[0].title}
+              </h3>
+              <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#3F3F46]">{copy.flagship[0].body}</p>
+            </div>
+            <div className="mt-6 rounded-[12px] border border-[#E7E5DF] bg-[#FAF9F6] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11.5px] font-semibold text-[#52525B]">{copy.waExampleLabel}</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {copy.waTriggers.map((t) => (
+                    <span key={t} className="rounded-[5px] bg-[#F4F4F5] px-2 py-0.5 text-[11px] font-medium text-[#3F3F46]">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <p className="mt-3 rounded-[10px] border border-[#F3D9CC] bg-[#FFF7F3] px-3.5 py-2.5 text-[13px] leading-relaxed text-[#18181B]">
+                {copy.waPreview}
+              </p>
+            </div>
+          </div>
+
+          {/* Turnstile gate & Face ID card */}
+          <div data-v2-adv-panel className="flex flex-col justify-between rounded-[18px] border border-[#E7E5DF] bg-white p-6 sm:p-7">
+            <div>
+              <h3 className="font-display text-[20px] font-semibold tracking-[-0.02em] text-[#18181B] sm:text-[22px]">
+                {copy.flagship[1].title}
+              </h3>
+              <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#3F3F46]">{copy.flagship[1].body}</p>
+            </div>
+            <div className="mt-6 rounded-[12px] border border-[#E7E5DF] bg-[#FAF9F6] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11.5px] font-semibold text-[#52525B]">{copy.gateExampleLabel}</span>
+                <a
+                  href="#face-id"
+                  className="rounded-sm text-[12.5px] font-semibold text-[#C2410C] underline decoration-[#C2410C]/40 underline-offset-4 transition-colors hover:decoration-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C2410C]"
+                >
+                  {copy.gateCta}
+                </a>
+              </div>
+              <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {copy.gateSteps.map((step, i) => (
+                  <li
+                    key={step}
+                    className="rounded-[9px] border border-[#E7E5DF] bg-white px-3 py-2.5 text-[12.5px] font-medium text-[#18181B]"
+                  >
+                    <span className="mr-1.5 font-mono text-[11.5px] text-[#C2410C]">0{i + 1}</span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        {/* Tier 2: Technical foundation points */}
+        <div data-v2-adv-grid className="mt-10 grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2">
+          {copy.foundation.map((point) => (
+            <div key={point.title}>
+              <span aria-hidden="true" data-v2-adv-line className="mb-5 block h-px w-full origin-left bg-[#E7E5DF]" />
+              <div data-v2-adv-content>
+                <h3 className="font-display text-[18px] font-semibold tracking-[-0.015em] sm:text-[19px]">{point.title}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-[#57534E]">{point.body}</p>
+              </div>
             </div>
           ))}
         </div>
 
+        {/* Dark high-contrast QA load-test benchmark strip */}
         <div className="mt-12">
-          <V2StatGrid lang={lang} tone="light" />
+          <V2StatGrid lang={lang} tone="dark" />
         </div>
 
-        <h3 className="mt-14 font-display text-[20px] font-semibold tracking-[-0.02em] sm:text-[22px]">{copy.compareTitle}</h3>
+        {/* Filterable V1 vs V2 comparison */}
+        <div data-v2-reveal className="mt-14 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <h3 className="font-display text-[20px] font-semibold tracking-[-0.02em] sm:text-[22px]">{copy.compareTitle}</h3>
+          <div className="inline-flex self-start rounded-[10px] border border-[#E4E4E7] bg-[#F7F7F8] p-1">
+            <button
+              type="button"
+              aria-pressed={!onlyDiff}
+              onClick={() => setOnlyDiff(false)}
+              className={`h-11 rounded-[7px] px-3 sm:h-9 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C2410C] ${
+                !onlyDiff ? 'bg-white text-[#18181B] shadow-sm' : 'text-[#52525B] hover:text-[#18181B]'
+              }`}
+            >
+              {copy.filterAll}
+            </button>
+            <button
+              type="button"
+              aria-pressed={onlyDiff}
+              onClick={() => setOnlyDiff(true)}
+              className={`h-11 rounded-[7px] px-3 sm:h-9 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C2410C] ${
+                onlyDiff ? 'bg-[#C2410C] text-white shadow-sm' : 'text-[#52525B] hover:text-[#18181B]'
+              }`}
+            >
+              {copy.filterDiff}
+            </button>
+          </div>
+        </div>
         <div className="mt-5">
-          <CoadVersionTable />
+          <CoadVersionTable onlyDiff={onlyDiff} />
         </div>
       </div>
     </section>

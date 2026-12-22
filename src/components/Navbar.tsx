@@ -293,7 +293,7 @@ export default function Navbar({ variant = 'home' }: { variant?: NavVariant }) {
 
           <span aria-hidden="true" className={`hidden lg:block ml-6 h-5 w-px ${isDark ? 'bg-white/[0.14]' : 'bg-[#E5E7EB]'}`} />
 
-          <nav className="hidden md:flex items-center ml-6 gap-1 font-inter" aria-label="Navigasi Utama">
+          <nav className="hidden lg:flex items-center ml-6 gap-1 font-inter" aria-label="Navigasi Utama">
             {/* Products menu */}
             <div ref={productsRef} className="relative">
               <button
@@ -377,7 +377,7 @@ export default function Navbar({ variant = 'home' }: { variant?: NavVariant }) {
         </div>
 
         {/* Right: language, then the primary action */}
-        <div className="hidden md:flex items-center gap-1.5 shrink-0 font-inter">
+        <div className="hidden lg:flex items-center gap-1.5 shrink-0 font-inter">
           <div ref={langRef} className="relative">
             <button
               type="button"
@@ -446,14 +446,14 @@ export default function Navbar({ variant = 'home' }: { variant?: NavVariant }) {
           </button>
         </div>
 
-        {/* Mobile Hamburger (< 768px) */}
+        {/* Mobile Hamburger (< 1024px) */}
         <button
           type="button"
           onClick={() => setMobileMenuOpen((v) => !v)}
           aria-expanded={mobileMenuOpen}
           aria-controls="nav-mobile-drawer"
           aria-label={mobileMenuOpen ? copy.menuClose : copy.menuOpen}
-          className={`md:hidden inline-flex items-center justify-center gap-1.5 rounded-[8px] border px-3 min-w-[44px] min-h-[44px] transition-colors duration-300 ease-out ${
+          className={`lg:hidden inline-flex items-center justify-center gap-1.5 rounded-[8px] border px-3 min-w-[44px] min-h-[44px] transition-colors duration-300 ease-out ${
             isDark
               ? 'border-white/[0.18] hover:border-white/40 bg-white/[0.08] text-white'
               : 'border-[#E5E7EB] hover:border-[#111111] bg-white text-[#111111]'
@@ -476,7 +476,7 @@ export default function Navbar({ variant = 'home' }: { variant?: NavVariant }) {
       {mobileMenuOpen && (
         <div
           id="nav-mobile-drawer"
-          className={`fixed inset-x-0 top-[64px] bottom-0 z-40 border-t md:hidden overflow-y-auto transition-colors duration-300 ease-out ${
+          className={`fixed inset-x-0 top-[64px] bottom-0 z-40 border-t lg:hidden overflow-y-auto transition-colors duration-300 ease-out ${
             isDark ? 'bg-[#0A0A0A] border-white/[0.12]' : 'bg-white border-[#E5E7EB]'
           }`}
         >

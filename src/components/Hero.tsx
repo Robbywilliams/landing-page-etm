@@ -5,12 +5,16 @@ import SwitchToCoad from './SwitchToCoad';
 import WhoIsItFor from './WhoIsItFor';
 import RealStorySection from './RealStorySection';
 import CoadFaqSection from './CoadFaqSection';
+import { CoadV1Advantages } from './coad/CoadAdvantages';
 
 export default function Hero() {
   return (
     <div className="w-full">
       {/* 1. Unified Attio-style Hero Header + Interactive COAD Dashboard Showcase */}
       <HeroSection />
+
+      {/* COAD V1 strengths, with a pointer to the newer COAD V2 */}
+      <CoadV1Advantages />
 
       {/* 2. Notion-style Integration Hub for COAD Website & Management */}
       <GymContextShowcase />

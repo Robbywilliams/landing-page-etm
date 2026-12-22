@@ -19,9 +19,9 @@ interface FeatureColumn {
 const FEATURES_ID: FeatureColumn[] = [
   {
     id: 'checkin',
-    title: 'Check-in QR & Gate',
+    title: 'Check-in QR & Manual',
     description:
-      'Presensi member lewat scan QR dan turnstile gate tercatat langsung secara real-time di sistem.',
+      'Presensi member lewat scan QR atau pencarian nama, kode, dan nomor HP. Member nonaktif atau habis masa aktifnya langsung ditolak.',
     icon: (
       <svg className="w-4 h-4 shrink-0 text-[#D4D4D8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
@@ -53,9 +53,9 @@ const FEATURES_ID: FeatureColumn[] = [
   },
   {
     id: 'whatsapp',
-    title: 'Pengingat WhatsApp',
+    title: 'WhatsApp Siap Kirim',
     description:
-      'Kirim notifikasi iuran jatuh tempo dan struk pembayaran otomatis langsung ke WhatsApp member.',
+      'Satu klik membuka WhatsApp dengan pesan kartu member, pengingat perpanjangan, atau jadwal sesi PT yang sudah terisi.',
     icon: (
       <svg className="w-4 h-4 shrink-0 text-[#D4D4D8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
@@ -78,9 +78,9 @@ const FEATURES_ID: FeatureColumn[] = [
 const FEATURES_EN: FeatureColumn[] = [
   {
     id: 'checkin',
-    title: 'QR & Gate Check-in',
+    title: 'QR & Manual Check-in',
     description:
-      'Every member check-in via QR code or turnstile gate is logged automatically in real time.',
+      'Members check in by QR scan or a name, code, or phone search. Inactive or expired members are refused right away.',
     icon: FEATURES_ID[0].icon,
   },
   {
@@ -99,9 +99,9 @@ const FEATURES_EN: FeatureColumn[] = [
   },
   {
     id: 'whatsapp',
-    title: 'WhatsApp Reminders',
+    title: 'Ready-to-send WhatsApp',
     description:
-      'Deliver automated membership expiration alerts and digital receipts directly to members.',
+      'One click opens WhatsApp with the member card, a renewal reminder, or a PT session schedule already filled in.',
     icon: FEATURES_ID[3].icon,
   },
   {

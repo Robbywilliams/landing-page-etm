@@ -17,7 +17,7 @@ interface IntegrationSource {
 const sourcesId: IntegrationSource[] = [
   {
     id: 'turnstile',
-    name: 'Gate Face ID & Scan QR',
+    name: 'Check-in QR & Manual',
     count: '1.420 scan presensi hari ini',
     iconBg: 'bg-blue-50 text-blue-600 border border-blue-200/60',
     iconColor: 'text-blue-600',
@@ -32,8 +32,8 @@ const sourcesId: IntegrationSource[] = [
   },
   {
     id: 'whatsapp',
-    name: 'WhatsApp CRM Gateway',
-    count: '284 pesan perpanjangan terkirim',
+    name: 'WhatsApp Siap Kirim',
+    count: '28 member perlu diingatkan',
     iconBg: 'bg-emerald-50 text-emerald-600 border border-emerald-200/60',
     iconColor: 'text-emerald-600',
     ballColor: '#10B981',
@@ -60,8 +60,8 @@ const sourcesId: IntegrationSource[] = [
   },
   {
     id: 'qris',
-    name: 'Payment QRIS & EDC',
-    count: 'Rp 42,5 jt auto-reconciliation',
+    name: 'Pembayaran Tunai, QRIS & Transfer',
+    count: 'Rp 42,5 jt tercatat bulan ini',
     iconBg: 'bg-teal-50 text-teal-600 border border-teal-200/60',
     iconColor: 'text-teal-600',
     ballColor: '#0D9488',
@@ -91,7 +91,7 @@ const sourcesId: IntegrationSource[] = [
 const sourcesEn: IntegrationSource[] = [
   {
     id: 'turnstile',
-    name: 'Face ID & QR Turnstile Gate',
+    name: 'QR & Manual Check-in',
     count: '1,420 check-in scans today',
     iconBg: 'bg-blue-50 text-blue-600 border border-blue-200/60',
     iconColor: 'text-blue-600',
@@ -101,8 +101,8 @@ const sourcesEn: IntegrationSource[] = [
   },
   {
     id: 'whatsapp',
-    name: 'WhatsApp CRM Gateway',
-    count: '284 automated renewal notices sent',
+    name: 'Ready-to-send WhatsApp',
+    count: '28 members to remind',
     iconBg: 'bg-emerald-50 text-emerald-600 border border-emerald-200/60',
     iconColor: 'text-emerald-600',
     ballColor: '#10B981',
@@ -121,8 +121,8 @@ const sourcesEn: IntegrationSource[] = [
   },
   {
     id: 'qris',
-    name: 'Digital Payments & EDC',
-    count: 'Rp 42.5M auto-reconciliation',
+    name: 'Cash, QRIS & Transfer Payments',
+    count: 'Rp 42.5M recorded this month',
     iconBg: 'bg-teal-50 text-teal-600 border border-teal-200/60',
     iconColor: 'text-teal-600',
     ballColor: '#0D9488',
@@ -354,19 +354,19 @@ export default function GymContextShowcase() {
               </h3>
               <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                 {lang === 'en'
-                  ? 'No more unauthorized entries or double records. Turnstile check-in data automatically syncs with POS cashiers and reports.'
-                  : 'Tidak ada lagi member masuk tanpa kartu aktif atau pencatatan ganda. Data check-in turnstile gate otomatis terhubung ke kasir dan laporan.'}
+                  ? 'Inactive or expired members are refused at check-in, and the 2-hour cooldown prevents double records. Check-in data flows straight into reports.'
+                  : 'Member nonaktif atau habis masa aktifnya ditolak saat check-in, dan jeda 2 jam mencegah pencatatan ganda. Data check-in langsung masuk ke laporan.'}
               </p>
             </div>
 
             <div>
               <h3 className="font-semibold text-base sm:text-lg text-slate-900 tracking-tight">
-                {lang === 'en' ? 'Automation without repetitive tasks' : 'Otomatisasi tanpa kerja berulang'}
+                {lang === 'en' ? 'Less repetitive typing' : 'Tanpa mengetik berulang'}
               </h3>
               <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                 {lang === 'en'
-                  ? 'Send automated WhatsApp renewal invoices and PT session confirmations without front-desk staff typing one by one.'
-                  : 'Kirim pesan tagihan perpanjangan dan konfirmasi sesi PT otomatis via WhatsApp tanpa perlu staf front-desk mengetik satu per satu.'}
+                  ? 'Renewal and PT session reminders open in WhatsApp already written, so front-desk staff only press send.'
+                  : 'Pengingat perpanjangan dan jadwal sesi PT terbuka di WhatsApp dalam keadaan sudah tertulis, staf front-desk tinggal menekan kirim.'}
               </p>
             </div>
 
@@ -623,7 +623,7 @@ export default function GymContextShowcase() {
                         </svg>
                       </div>
                       <span className="text-sm sm:text-[15px] font-bold text-slate-900 tracking-tight">
-                        {lang === 'en' ? 'Check-in & Gate Access' : 'Check-in Presensi'}
+                        {lang === 'en' ? 'Check-in' : 'Check-in Presensi'}
                       </span>
                     </div>
                     {/* Notion-style skeleton lines */}
@@ -682,7 +682,7 @@ export default function GymContextShowcase() {
                           <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
                         </svg>
                       </div>
-                      <span className="text-sm sm:text-[15px] font-bold text-slate-900 tracking-tight">WhatsApp CRM</span>
+                      <span className="text-sm sm:text-[15px] font-bold text-slate-900 tracking-tight">WhatsApp</span>
                     </div>
                     {/* Notion-style skeleton lines */}
                     <div className="space-y-2 pl-8.5">

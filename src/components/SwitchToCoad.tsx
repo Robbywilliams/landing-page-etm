@@ -51,7 +51,7 @@ const comparisonPointsId = [
   },
   {
     before: 'Reminder pembayaran manual via chat satu-satu',
-    after: 'Notifikasi pembayaran & reminder otomatis via WhatsApp',
+    after: 'Pesan pengingat WhatsApp sudah terisi, tinggal klik kirim',
   },
   {
     before: 'Tidak ada QR code untuk check-in',
@@ -78,11 +78,11 @@ const comparisonPointsEn = [
   },
   {
     before: 'Typing renewal reminders one by one in WhatsApp',
-    after: 'Automated WhatsApp expiration alerts & payment receipts',
+    after: 'Pre-filled WhatsApp reminders, ready to send in one click',
   },
   {
-    before: 'No QR code or turnstile check-in access control',
-    after: 'Fast QR & RFID check-in logged in real time',
+    before: 'No QR code for check-in',
+    after: 'Members check in with a QR code, logged in real time',
   },
   {
     before: 'Reconciling financial revenue and commissions by hand',

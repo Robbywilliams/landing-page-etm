@@ -21,7 +21,9 @@ npm install
 ```bash
 npm run dev
 ```
-Buka browser di [http://localhost:3000](http://localhost:3000).
+Buka browser di [http://localhost:4000](http://localhost:4000).
+
+Port 4000 dipakai agar tidak bentrok dengan aplikasi lain yang memakai port 3000. Contohnya bridge WhatsApp Hermes Agent, yang memakai port 3000 sampai 3999 dan mematikan proses lain di port 3000.
 
 ### 4. Build untuk Produksi
 ```bash

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { siteConfig } from '@/config/site';
-import { useLanding } from './LandingContext';
+import { useLanding, type Lang } from './LandingContext';
 
 // ETM brand-matched violet/indigo tint palette adapted from folk.app grid.js for dark surface
 const TINTS = ['#6c3ff5', '#9a7cff', '#5b21b6', '#818cf8', '#a78bfa', '#4f46e5', '#c4b5fd'];
@@ -41,17 +41,34 @@ function createGrainCanvas(): HTMLCanvasElement {
   return off;
 }
 
-export default function FolkCtaSection() {
+export interface CtaCopy {
+  lines: [string, string];
+  button: string;
+  whatsappMessage: string;
+}
+
+const DEFAULT_CTA_COPY: Record<Lang, CtaCopy> = {
+  id: {
+    lines: ['Seluruh operasional gym.', 'Satu platform.'],
+    button: 'Konsultasi Sekarang',
+    whatsappMessage: 'Halo ETM Indonesia, saya ingin berkonsultasi mengenai COAD Sistem Manajemen Gym.',
+  },
+  en: {
+    lines: ['All gym operations.', 'One unified platform.'],
+    button: 'Free Consultation',
+    whatsappMessage:
+      'Hello ETM Indonesia, I would like to schedule a free consultation regarding the COAD Gym Management System.',
+  },
+};
+
+export default function FolkCtaSection({ copy: copyByLang = DEFAULT_CTA_COPY }: { copy?: Record<Lang, CtaCopy> }) {
   const gridRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const actionRef = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
   const { lang } = useLanding();
-
-  const whatsappMessage =
-    lang === 'en'
-      ? 'Hello ETM Indonesia, I would like to schedule a free consultation regarding the COAD Gym Management System.'
-      : 'Halo ETM Indonesia, saya ingin berkonsultasi mengenai COAD Sistem Manajemen Gym.';
+  const copy = copyByLang[lang];
+  const whatsappMessage = copy.whatsappMessage;
 
   const whatsappUrl = `https://wa.me/${siteConfig.contact.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
     whatsappMessage
@@ -423,7 +440,7 @@ export default function FolkCtaSection() {
                     transform: revealed ? 'translateY(0)' : 'translateY(0.35em)',
                   }}
                 >
-                  {lang === 'en' ? 'All gym operations.' : 'Seluruh operasional gym.'}
+                  {copy.lines[0]}
                 </span>
                 <span
                   className="block md:whitespace-nowrap transition-all duration-[1100ms] delay-100 ease-[cubic-bezier(0.16,1,0.3,1)]"
@@ -432,7 +449,7 @@ export default function FolkCtaSection() {
                     transform: revealed ? 'translateY(0)' : 'translateY(0.35em)',
                   }}
                 >
-                  {lang === 'en' ? 'One unified platform.' : 'Satu platform.'}
+                  {copy.lines[1]}
                 </span>
               </h2>
             </div>
@@ -452,7 +469,7 @@ export default function FolkCtaSection() {
                 rel="noopener noreferrer"
                 className="w-full h-full flex items-center justify-center bg-[#6C3FF5] hover:bg-[#7E57FF] text-white font-sans font-semibold text-sm sm:text-base tracking-[-0.01em] transition-colors duration-150 shadow-[0_0_24px_rgba(108,63,245,0.35)] hover:shadow-[0_0_32px_rgba(108,63,245,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#9A7CFF]"
               >
-                {lang === 'en' ? 'Free Consultation' : 'Konsultasi Sekarang'}
+                {copy.button}
               </a>
             </div>
           </div>

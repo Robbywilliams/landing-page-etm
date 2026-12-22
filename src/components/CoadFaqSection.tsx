@@ -33,7 +33,7 @@ const faqListId: FaqItem[] = [
   {
     question: 'Apa itu COAD?',
     answer:
-      'COAD adalah sistem manajemen gym modern berbasis web dari ETM (Easy to Manage) yang dirancang untuk mempermudah operasional bisnis kebugaran. Anda dapat mengelola database member, paket langganan, sesi Personal Trainer (PT), absensi check-in gate atau QR code, kasir POS penjualan suplemen, hingga reminder WhatsApp otomatis dalam satu dasbor terpadu.',
+      'COAD adalah sistem manajemen gym modern berbasis web dari ETM (Easy to Manage) yang dirancang untuk mempermudah operasional bisnis kebugaran. Anda dapat mengelola database member, paket langganan, sesi Personal Trainer (PT), check-in QR code, kasir POS penjualan suplemen, stok, dan laporan dalam satu dasbor terpadu.',
   },
   {
     question: 'Apakah ada paket demo atau uji coba gratis?',
@@ -43,12 +43,12 @@ const faqListId: FaqItem[] = [
   {
     question: 'Bagaimana cara member melakukan check-in?',
     answer:
-      'Member dapat melakukan check-in dengan memindai QR code dari kartu digital di smartphone atau tap kartu akses yang terhubung langsung ke turnstile gate gym Anda. Petugas kasir juga dapat mencatat check-in manual via dasbor jika member lupa membawa ponsel.',
+      'Member memindai QR code dari kartu member di smartphone. Jika member lupa membawa ponsel, petugas bisa mencari nama, kode, atau nomor HP lalu mencatat check-in manual. Pop-up konfirmasi menampilkan foto dan sisa masa aktif member. Check-in lewat turnstile gate dan Face ID tersedia di COAD V2.',
   },
   {
-    question: 'Apakah COAD terintegrasi otomatis dengan WhatsApp?',
+    question: 'Apakah COAD V1 mengirim WhatsApp otomatis?',
     answer:
-      'Ya, terintegrasi otomatis. COAD dapat mengirimkan pesan langsung ke nomor WhatsApp member berupa kartu member digital saat pendaftaran, pengingat masa berlaku sebelum jatuh tempo, struk transaksi kasir, hingga notifikasi jadwal sesi latihan Personal Trainer.',
+      'Belum. Di COAD V1, petugas cukup menekan tombol WhatsApp dan pesannya sudah terisi, misalnya kartu member, pengingat perpanjangan, atau pengingat jadwal sesi PT. Pengiriman otomatis dari nomor WhatsApp gym tersedia di COAD V2.',
   },
   {
     question: 'Apakah COAD bisa dipakai untuk bisnis gym dengan banyak cabang?',
@@ -63,7 +63,7 @@ const faqListId: FaqItem[] = [
   {
     question: 'Bisakah saya meminta integrasi perangkat hardware atau request fitur baru?',
     answer:
-      'Bisa. ETM (Easy to Manage) adalah tim pengembang teknologi langsung di balik COAD. Kami berpengalaman menghubungkan sistem dengan turnstile tripod gate, barcode/QR scanner, printer thermal kasir, dan cash drawer. Anda juga dapat berkonsultasi langsung jika membutuhkan kustomisasi fitur.',
+      'Bisa. ETM (Easy to Manage) adalah tim pengembang teknologi langsung di balik COAD. COAD V1 mendukung scanner barcode atau QR untuk check-in dan kasir, serta printer struk thermal 72 mm. Integrasi turnstile gate dan Face ID tersedia di COAD V2. Anda juga dapat berkonsultasi langsung jika membutuhkan kustomisasi fitur.',
   },
 ];
 
@@ -71,7 +71,7 @@ const faqListEn: FaqItem[] = [
   {
     question: 'What is COAD?',
     answer:
-      'COAD is a modern web-based gym management system by ETM (Easy to Manage) engineered to simplify fitness operations. Manage member directories, recurring memberships, Personal Trainer (PT) sessions, QR or turnstile access control, retail POS sales, and automated WhatsApp notifications in one unified dashboard.',
+      'COAD is a modern web-based gym management system by ETM (Easy to Manage) engineered to simplify fitness operations. Manage member directories, recurring memberships, Personal Trainer (PT) sessions, QR code check-ins, retail POS sales, stock, and reports in one unified dashboard.',
   },
   {
     question: 'Is there a live demo or free trial available?',
@@ -81,12 +81,12 @@ const faqListEn: FaqItem[] = [
   {
     question: 'How do gym members check in?',
     answer:
-      'Members can check in by scanning the QR code from their digital membership card on their phone or tapping an access card connected directly to your gym\'s turnstile gate. Front-desk staff can also log manual check-ins via the dashboard if a member forgets their phone.',
+      'Members scan the QR code on their member card from their phone. If a member forgets their phone, staff can search by name, code, or phone number and record the check-in manually. A confirmation pop-up shows the member photo and remaining days. Turnstile gate and Face ID check-in are available in COAD V2.',
   },
   {
-    question: 'Does COAD integrate automatically with WhatsApp?',
+    question: 'Does COAD V1 send WhatsApp messages automatically?',
     answer:
-      'Yes, automated integration is built-in. COAD delivers messages directly to member WhatsApp numbers, including digital cards upon registration, upcoming expiration alerts, payment receipts, and Personal Trainer schedule notices.',
+      'Not yet. In COAD V1, staff press a WhatsApp button and the message is already filled in, such as the member card, a renewal reminder, or a PT session reminder. Automatic sending from the gym’s WhatsApp number is available in COAD V2.',
   },
   {
     question: 'Can COAD support gyms with multiple branches?',
@@ -101,7 +101,7 @@ const faqListEn: FaqItem[] = [
   {
     question: 'Can I request custom hardware integrations or new features?',
     answer:
-      'Yes. ETM (Easy to Manage) is the direct development team behind COAD. We have hands-on experience integrating turnstile tripod gates, barcode/QR scanners, thermal receipt printers, and cash drawers. You can also consult directly with our team for custom feature adjustments.',
+      'Yes. ETM (Easy to Manage) is the direct development team behind COAD. COAD V1 supports barcode or QR scanners for check-in and the cashier, plus 72 mm thermal receipt printers. Turnstile gate and Face ID integration are available in COAD V2. You can also consult directly with our team for custom feature adjustments.',
   },
 ];
 

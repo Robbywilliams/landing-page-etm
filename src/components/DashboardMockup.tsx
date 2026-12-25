@@ -1,6 +1,6 @@
 'use client';
 
-import React, { memo, useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { useLanding } from './LandingContext';
 
@@ -142,7 +142,7 @@ interface CheckinItem {
   status: string;
 }
 
-function DashboardMockup({
+export default function DashboardMockup({
   embeddedInFrame = false,
 }: {
   embeddedInFrame?: boolean;
@@ -4500,7 +4500,7 @@ function DashboardMockup({
                 }}
                 className="flex-1 py-2 rounded-lg bg-slate-900 hover:bg-black text-white text-xs font-semibold cursor-pointer"
               >
-                {lang === 'en' ? 'Simulate QR Check-in' : 'Simulasi Check-in QR'}
+                {lang === 'en' ? 'Simulate Gate Check-in' : 'Simulasi Check-in Gate'}
               </button>
               <button
                 onClick={() => setSelectedMember(null)}
@@ -4662,5 +4662,3 @@ function DashboardMockup({
     </div>
   );
 }
-
-export default memo(DashboardMockup);

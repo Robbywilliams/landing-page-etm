@@ -303,7 +303,7 @@ export default function RealStorySection() {
                       Most still rely on manual methods: paper logbooks or messy spreadsheets. Others tried foreign software that feels rigid, overpriced in foreign currencies, and detached from local gym operations in Indonesia.
                     </p>
                     <p>
-                      Renewals calculated by hand, records scattered across tools, and subscriptions priced in foreign currencies.{' '}
+                      No automated WhatsApp billing, no gate access integration, and expensive subscription models.{' '}
                       <span className="font-semibold text-white">That is why they switch to COAD by ETM</span>, designed specifically to match real-world Indonesian fitness business workflows.
                     </p>
                   </>
@@ -317,7 +317,7 @@ export default function RealStorySection() {
                       Kebanyakan masih pakai cara manual, dicatat di Excel atau buku absensi kertas, atau sudah coba pakai software lain yang kurang fleksibel, banyak juga buatan luar negeri sehingga tidak nyambung dengan alur operasional gym di Indonesia.
                     </p>
                     <p>
-                      Perpanjangan dihitung manual, data tercecer di banyak tempat, dan harga langganan dalam dolar.{' '}
+                      Reminder iuran tidak nyambung ke WhatsApp, tidak terintegrasi gate access, dan harga langganan dalam dolar.{' '}
                       <span className="font-semibold text-white">Karena itu mereka beralih ke COAD buatan ETM</span>, karena sistem ini dirancang khusus sesuai kebutuhan bisnis kebugaran lokal.
                     </p>
                   </>

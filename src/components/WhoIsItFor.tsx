@@ -12,12 +12,12 @@ const categoriesId: AudienceCategory[] = [
   {
     title: 'Commercial Gym & Fitness Center',
     description:
-      'Kelola ratusan hingga ribuan member gym dengan check-in QR code, tracking kehadiran, dan pipeline perpanjangan membership.',
+      'Kelola ratusan hingga ribuan member gym dengan sistem check-in QR code/Face ID, tracking kehadiran, dan auto-renewal membership.',
   },
   {
     title: 'Studio Yoga & Pilates',
     description:
-      'Paket sesi kelas, jadwal instruktur, checklist kehadiran sesi, dan pengingat jadwal lewat tombol WhatsApp.',
+      'Manajemen kuota kelas, alokasi instruktur, check-in otomatis, dan reminder jadwal kelas via WhatsApp.',
   },
   {
     title: 'Boutique Fitness & PT Studio',
@@ -45,12 +45,12 @@ const categoriesEn: AudienceCategory[] = [
   {
     title: 'Commercial Gyms & Fitness Centers',
     description:
-      'Manage hundreds or thousands of members with QR code check-ins, attendance tracking, and a renewal pipeline.',
+      'Manage hundreds or thousands of members with QR code/Face ID check-ins, attendance tracking, and automated renewals.',
   },
   {
     title: 'Yoga & Pilates Studios',
     description:
-      'Class session packages, instructor schedules, session attendance checklists, and schedule reminders through a WhatsApp button.',
+      'Class capacity controls, instructor schedules, automated attendance tracking, and class reminders via WhatsApp.',
   },
   {
     title: 'Boutique Fitness & PT Studios',

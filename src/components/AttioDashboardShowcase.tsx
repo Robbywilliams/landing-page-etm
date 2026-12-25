@@ -50,7 +50,7 @@ const leftExchangesId = [
   },
   {
     id: 'live-presensi',
-    channel: '# presensi',
+    channel: '# presensi-gate',
     user: {
       name: 'Marcus',
       avatarBg: 'bg-violet-600',
@@ -86,7 +86,7 @@ const leftExchangesEn = [
       badge: 'APP',
       time: '10:31',
       highlight: 'Members #283 & #282',
-      reply: ': plans expired post-leave. Shall I prepare WhatsApp renewal drafts?',
+      reply: ': plans expired post-leave. Shall I prepare automated WhatsApp renewal drafts?',
     },
   },
   {
@@ -110,7 +110,7 @@ const leftExchangesEn = [
   },
   {
     id: 'live-presensi',
-    channel: '# presensi',
+    channel: '# presensi-gate',
     user: {
       name: 'Marcus',
       avatarBg: 'bg-violet-600',
@@ -223,10 +223,29 @@ const demoChaptersEn = [
   },
 ];
 
-// Holds playback state so timeupdate re-renders only this player, not the whole showcase.
-function DemoVideoPlayer() {
+export default function AttioDashboardShowcase({
+  embeddedInHero = false,
+}: {
+  embeddedInHero?: boolean;
+}) {
   const { lang } = useLanding();
+  const leftExchanges = lang === 'en' ? leftExchangesEn : leftExchangesId;
   const demoChapters = lang === 'en' ? demoChaptersEn : demoChaptersId;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [isDesktopWide, setIsDesktopWide] = useState(true);
+  const [isMdViewport, setIsMdViewport] = useState(true);
+  const [frameScale, setFrameScale] = useState(978 / 1140);
+  const [innerHeight, setInnerHeight] = useState(880);
+  const dashboardFrameRef = useRef<HTMLDivElement>(null);
+  const dashboardInnerRef = useRef<HTMLDivElement>(null);
+  const [isLeftPopupOpen, setIsLeftPopupOpen] = useState(true);
+  const [isRightPopupOpen, setIsRightPopupOpen] = useState(true);
+
+  // Rotating chat exchange for left card (Attio style)
+  const [exchangeIndex, setExchangeIndex] = useState(0);
+  const [isFading, setIsFading] = useState(false);
+  const isHoveredRef = useRef(false);
 
   // Video playback time tracking & HiDPI 2-step canvas crisp downscaler for right companion card
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -243,7 +262,7 @@ function DemoVideoPlayer() {
   useEffect(() => {
     const video = videoRef.current;
     const canvas = videoCanvasRef.current;
-    if (!video || !canvas) return;
+    if (!video || !canvas || !isRightPopupOpen) return;
 
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
@@ -360,166 +379,7 @@ function DemoVideoPlayer() {
       video.removeEventListener('timeupdate', renderFrame);
       video.removeEventListener('play', startLoop);
     };
-  }, []);
-
-  const activeChapter =
-    demoChapters.find(
-      (ch) => videoProgress.current >= ch.startTime && videoProgress.current < ch.endTime
-    ) || demoChapters[0];
-
-  const handleJumpToChapter = (startTime: number) => {
-    if (!videoRef.current) return;
-    videoRef.current.currentTime = startTime;
-    setVideoProgress((prev) => ({ ...prev, current: startTime }));
-  };
-
-  return (
-    <>
-      {/* Video Player Container (Crisp HiDPI 2-step canvas overlay + clean light border) */}
-      <div className="relative rounded-xl overflow-hidden bg-white border border-[#E5E7EB]">
-        <video
-          ref={videoRef}
-          src="/brand/Demo%20COAD.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          disablePictureInPicture
-          onTimeUpdate={() => {
-            if (videoRef.current) {
-              setVideoProgress({
-                current: videoRef.current.currentTime || 0,
-                duration: videoRef.current.duration || 0,
-              });
-            }
-          }}
-          onLoadedMetadata={() => {
-            if (videoRef.current) {
-              setVideoProgress({
-                current: videoRef.current.currentTime || 0,
-                duration: videoRef.current.duration || 0,
-              });
-            }
-          }}
-          className="w-full aspect-video object-cover block pointer-events-none"
-        />
-        <canvas
-          ref={videoCanvasRef}
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full pointer-events-none block"
-        />
-
-        {/* Compact Bottom Progress & Time Scrim */}
-        <div className="absolute inset-x-0 bottom-0 px-2.5 pb-2 pt-5 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none select-none">
-          <div className="flex items-center justify-between text-white font-medium text-[11px] tracking-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] mb-1 px-0.5">
-            <span className="font-mono">{formatVideoTime(videoProgress.current)}</span>
-            <span className="font-mono text-white/90">{formatVideoTime(videoProgress.duration)}</span>
-          </div>
-
-          <div className="relative w-full h-[3px] flex items-center">
-            <div
-              className="absolute inset-0 rounded-full overflow-hidden opacity-40"
-              style={{
-                backgroundImage:
-                  'repeating-linear-gradient(90deg, #ffffff 0, #ffffff 28px, transparent 28px, transparent 32px)',
-              }}
-            />
-
-            <div
-              className="absolute left-0 top-0 bottom-0 rounded-l-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.4)]"
-              style={{
-                width: `${
-                  videoProgress.duration > 0
-                    ? Math.min(100, Math.max(0, (videoProgress.current / videoProgress.duration) * 100))
-                    : 0
-                }%`,
-              }}
-            />
-
-            <div
-              className="absolute -translate-x-1/2 w-2 h-2 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.6)] ring-1.5 ring-white/50"
-              style={{
-                left: `${
-                  videoProgress.duration > 0
-                    ? Math.min(100, Math.max(0, (videoProgress.current / videoProgress.duration) * 100))
-                    : 0
-                }%`,
-              }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Sub-tabs / Interactive Chapter Pills synced with Demo COAD.mp4 */}
-      <div className="flex items-center gap-1 mt-2 pb-2 border-b border-slate-100 text-[10.5px] overflow-x-auto scrollbar-none">
-        {demoChapters.map((chapter) => {
-          const isActive = chapter.id === activeChapter.id;
-          return (
-            <button
-              key={chapter.id}
-              type="button"
-              data-no-drag="true"
-              onClick={() => handleJumpToChapter(chapter.startTime)}
-              className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                isActive
-                  ? 'bg-slate-100 text-slate-900 font-semibold'
-                  : 'text-slate-400 hover:text-slate-600 font-medium'
-              }`}
-            >
-              {chapter.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Bottom Live Demo Context Row */}
-      <div className="mt-2 flex items-center justify-between gap-2 text-left">
-        <div className="flex items-center gap-2 min-w-0">
-          <div
-            className={`w-6 h-6 rounded-full font-bold text-[10px] flex items-center justify-center shrink-0 transition-colors ${activeChapter.avatarClass}`}
-          >
-            {activeChapter.initials}
-          </div>
-          <div className="min-w-0">
-            <div className="text-[11.5px] font-semibold text-slate-900 truncate">
-              {activeChapter.title}
-            </div>
-            <div className="text-[10px] text-slate-500 truncate">
-              {activeChapter.subtitle}
-            </div>
-          </div>
-        </div>
-
-        <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-          {activeChapter.badge}
-        </span>
-      </div>
-    </>
-  );
-}
-
-export default function AttioDashboardShowcase({
-  embeddedInHero = false,
-}: {
-  embeddedInHero?: boolean;
-}) {
-  const { lang } = useLanding();
-  const leftExchanges = lang === 'en' ? leftExchangesEn : leftExchangesId;
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [isDesktopWide, setIsDesktopWide] = useState(true);
-  const [isMdViewport, setIsMdViewport] = useState(true);
-  const [frameScale, setFrameScale] = useState(978 / 1140);
-  const [innerHeight, setInnerHeight] = useState(880);
-  const dashboardFrameRef = useRef<HTMLDivElement>(null);
-  const dashboardInnerRef = useRef<HTMLDivElement>(null);
-  const [isLeftPopupOpen, setIsLeftPopupOpen] = useState(true);
-  const [isRightPopupOpen, setIsRightPopupOpen] = useState(true);
-
-  // Rotating chat exchange for left card (Attio style)
-  const [exchangeIndex, setExchangeIndex] = useState(0);
-  const [isFading, setIsFading] = useState(false);
-  const isHoveredRef = useRef(false);
+  }, [isRightPopupOpen]);
 
   // Draggable window coordinates
   const [leftPos, setLeftPos] = useState<Position>({ x: 0, y: 0 });
@@ -739,6 +599,17 @@ export default function AttioDashboardShowcase({
   const rightOffsetX = (1 - scrollProgress) * -90;
 
   const currentExchange = leftExchanges[exchangeIndex] || leftExchanges[0];
+
+  const activeChapter =
+    demoChapters.find(
+      (ch) => videoProgress.current >= ch.startTime && videoProgress.current < ch.endTime
+    ) || demoChapters[0];
+
+  const handleJumpToChapter = (startTime: number) => {
+    if (!videoRef.current) return;
+    videoRef.current.currentTime = startTime;
+    setVideoProgress((prev) => ({ ...prev, current: startTime }));
+  };
 
   const isAnyMoved =
     leftPos.x !== 0 ||
@@ -1040,7 +911,125 @@ export default function AttioDashboardShowcase({
                     </button>
                   </div>
 
-                  <DemoVideoPlayer />
+                  {/* Video Player Container (Crisp HiDPI 2-step canvas overlay + clean light border) */}
+                  <div className="relative rounded-xl overflow-hidden bg-white border border-[#E5E7EB]">
+                    <video
+                      ref={videoRef}
+                      src="/brand/Demo%20COAD.mp4"
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      disablePictureInPicture
+                      onTimeUpdate={() => {
+                        if (videoRef.current) {
+                          setVideoProgress({
+                            current: videoRef.current.currentTime || 0,
+                            duration: videoRef.current.duration || 0,
+                          });
+                        }
+                      }}
+                      onLoadedMetadata={() => {
+                        if (videoRef.current) {
+                          setVideoProgress({
+                            current: videoRef.current.currentTime || 0,
+                            duration: videoRef.current.duration || 0,
+                          });
+                        }
+                      }}
+                      className="w-full aspect-video object-cover block pointer-events-none"
+                    />
+                    <canvas
+                      ref={videoCanvasRef}
+                      aria-hidden="true"
+                      className="absolute inset-0 w-full h-full pointer-events-none block"
+                    />
+
+                    {/* Compact Bottom Progress & Time Scrim */}
+                    <div className="absolute inset-x-0 bottom-0 px-2.5 pb-2 pt-5 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none select-none">
+                      <div className="flex items-center justify-between text-white font-medium text-[11px] tracking-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] mb-1 px-0.5">
+                        <span className="font-mono">{formatVideoTime(videoProgress.current)}</span>
+                        <span className="font-mono text-white/90">{formatVideoTime(videoProgress.duration)}</span>
+                      </div>
+
+                      <div className="relative w-full h-[3px] flex items-center">
+                        <div
+                          className="absolute inset-0 rounded-full overflow-hidden opacity-40"
+                          style={{
+                            backgroundImage:
+                              'repeating-linear-gradient(90deg, #ffffff 0, #ffffff 28px, transparent 28px, transparent 32px)',
+                          }}
+                        />
+
+                        <div
+                          className="absolute left-0 top-0 bottom-0 rounded-l-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.4)]"
+                          style={{
+                            width: `${
+                              videoProgress.duration > 0
+                                ? Math.min(100, Math.max(0, (videoProgress.current / videoProgress.duration) * 100))
+                                : 0
+                            }%`,
+                          }}
+                        />
+
+                        <div
+                          className="absolute -translate-x-1/2 w-2 h-2 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.6)] ring-1.5 ring-white/50"
+                          style={{
+                            left: `${
+                              videoProgress.duration > 0
+                                ? Math.min(100, Math.max(0, (videoProgress.current / videoProgress.duration) * 100))
+                                : 0
+                            }%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Sub-tabs / Interactive Chapter Pills synced with Demo COAD.mp4 */}
+                  <div className="flex items-center gap-1 mt-2 pb-2 border-b border-slate-100 text-[10.5px] overflow-x-auto scrollbar-none">
+                    {demoChapters.map((chapter) => {
+                      const isActive = chapter.id === activeChapter.id;
+                      return (
+                        <button
+                          key={chapter.id}
+                          type="button"
+                          data-no-drag="true"
+                          onClick={() => handleJumpToChapter(chapter.startTime)}
+                          className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                            isActive
+                              ? 'bg-slate-100 text-slate-900 font-semibold'
+                              : 'text-slate-400 hover:text-slate-600 font-medium'
+                          }`}
+                        >
+                          {chapter.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Bottom Live Demo Context Row */}
+                  <div className="mt-2 flex items-center justify-between gap-2 text-left">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div
+                        className={`w-6 h-6 rounded-full font-bold text-[10px] flex items-center justify-center shrink-0 transition-colors ${activeChapter.avatarClass}`}
+                      >
+                        {activeChapter.initials}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[11.5px] font-semibold text-slate-900 truncate">
+                          {activeChapter.title}
+                        </div>
+                        <div className="text-[10px] text-slate-500 truncate">
+                          {activeChapter.subtitle}
+                        </div>
+                      </div>
+                    </div>
+
+                    <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                      {activeChapter.badge}
+                    </span>
+                  </div>
                 </div>
               </div>
             )}

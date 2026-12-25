@@ -68,7 +68,7 @@ export function AnnouncementPill({
     <a
       ref={containerRef}
       href={href}
-      aria-label={customText ? customText.replace(/\s*›$/, '') : copy.label}
+      aria-label={copy.label}
       className={`group relative inline-flex items-center gap-x-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1 font-inter text-[12px] sm:text-[12.5px] leading-[16px] tracking-[-0.01em] font-medium text-[#111111] select-none transition-colors duration-150 active:scale-[0.98] hover:bg-[#F9FAFB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.03)] cursor-pointer ${className}`}
     >
       <span className="relative z-10 text-balance">{displayText}</span>

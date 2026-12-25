@@ -9,12 +9,12 @@ import AnnouncementPill from './AnnouncementPill';
 
 const HERO_COPY = {
   id: {
-    pillText: 'COAD V1 · Sistem manajemen gym ›',
-    headline: 'Kendali penuh operasional gym Anda.',
+    pillText: 'ETM Indonesia · Easy to Manage',
+    headline: 'Kendali penuh operasional bisnis Anda.',
     subheadline:
-      'Member, check-in, kasir, dan laporan gym dalam satu dasbor COAD V1 yang mudah dikelola.',
+      'Satukan data, alur kerja, dan aktivitas harian tim dalam satu platform yang mudah dikelola.',
     consultCta: 'Konsultasi Gratis',
-    demoCta: 'Lihat Demo COAD V1',
+    demoCta: 'Lihat Demo COAD',
     closeFormLabel: 'Tutup formulir konsultasi',
     emailLabel: 'Email kerja Anda',
     emailPlaceholder: 'nama@perusahaan.com',
@@ -28,12 +28,12 @@ const HERO_COPY = {
     resetLabel: 'Ganti email',
   },
   en: {
-    pillText: 'COAD V1 · Gym management system ›',
-    headline: 'Full control over your gym operations.',
+    pillText: 'ETM Indonesia · Easy to Manage',
+    headline: 'Full control over your business operations.',
     subheadline:
-      'Members, check-ins, the cashier, and gym reports in one easy-to-manage COAD V1 dashboard.',
+      'Unify your data, workflows, and daily team activities on one easy-to-manage platform.',
     consultCta: 'Free Consultation',
-    demoCta: 'View COAD V1 Demo',
+    demoCta: 'View COAD Demo',
     closeFormLabel: 'Close consultation form',
     emailLabel: 'Your work email',
     emailPlaceholder: 'name@company.com',
@@ -246,7 +246,7 @@ export default function HeroSection() {
         <div ref={heroEntranceRef}>
         {/* Top Functional Announcement Pill (Attio Animated Border Beam) */}
         <div className="flex justify-center mb-[20px]">
-          <AnnouncementPill href="#demo-showcase" customText={copy.pillText} isPaused={isAnimationsPaused} />
+          <AnnouncementPill href="#demo-showcase" isPaused={isAnimationsPaused} />
         </div>
 
         {/* Hero Headline (Attio Inter medium single-line desktop scale) */}

@@ -257,12 +257,10 @@ export default function HeroSection() {
           <AnnouncementPill href="#tentang" isPaused={isAnimationsPaused} />
         </div>
 
-        {/* Hero Headline (Authoritative high-contrast ETM flagship display scale) */}
+        {/* Hero Headline (Authoritative high-contrast ETM flagship display scale, uniform dark ink) */}
         <h1 className="font-inter font-semibold text-[#11101D] text-[32px] sm:text-[44px] md:text-[50px] lg:text-[54px] xl:text-[58px] leading-[1.06] tracking-[-0.036em] text-balance mx-auto max-w-[1040px]">
           {copy.headlineLead}
-          <span className="text-[#6C3FF5] underline decoration-[#6C3FF5]/35 decoration-[2px] underline-offset-[8px]">
-            {copy.headlineAccent}
-          </span>
+          {copy.headlineAccent}
         </h1>
 
         {/* Hero Subheadline */}

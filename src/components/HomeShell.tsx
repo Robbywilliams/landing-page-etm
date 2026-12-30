@@ -7,6 +7,7 @@ import Hero from './Hero';
 import FolkCtaSection from './FolkCtaSection';
 import Footer from './Footer';
 import CookieConsentBar from './CookieConsentBar';
+import FloatingWhatsappPill from './FloatingWhatsappPill';
 
 function HomeShellInner() {
   const { markHeroReady } = useLanding();
@@ -20,6 +21,7 @@ function HomeShellInner() {
         <FolkCtaSection />
       </main>
       <Footer />
+      <FloatingWhatsappPill />
       <CookieConsentBar />
     </div>
   );

@@ -4,17 +4,18 @@ import { useState, useRef, useEffect } from 'react';
 import gsap from 'gsap';
 import { siteConfig } from '@/config/site';
 import { useLanding } from './LandingContext';
-import AttioDashboardShowcase from './AttioDashboardShowcase';
+import EtmHeroShowcase from './EtmHeroShowcase';
 import AnnouncementPill from './AnnouncementPill';
 
 const HERO_COPY = {
   id: {
     pillText: 'ETM Indonesia · Easy to Manage',
-    headline: 'Kendali penuh operasional bisnis Anda.',
+    headlineLead: 'Bisnis berjalan, sistemnya ',
+    headlineAccent: 'mudah dikelola.',
     subheadline:
-      'Satukan data, alur kerja, dan aktivitas harian tim dalam satu platform yang mudah dikelola.',
+      'ETM Indonesia membangun sistem manajemen terintegrasi agar operasional bisnis dan organisasi lebih efisien, efektif, dan tidak rumit.',
     consultCta: 'Konsultasi Gratis',
-    demoCta: 'Lihat Demo COAD',
+    demoCta: 'Lihat Produk Kami',
     closeFormLabel: 'Tutup formulir konsultasi',
     emailLabel: 'Email kerja Anda',
     emailPlaceholder: 'nama@perusahaan.com',
@@ -29,11 +30,12 @@ const HERO_COPY = {
   },
   en: {
     pillText: 'ETM Indonesia · Easy to Manage',
-    headline: 'Full control over your business operations.',
+    headlineLead: 'Your business runs. The system stays ',
+    headlineAccent: 'easy to manage.',
     subheadline:
-      'Unify your data, workflows, and daily team activities on one easy-to-manage platform.',
+      'ETM Indonesia builds integrated management systems that make business and organizational operations more efficient, effective, and uncomplicated.',
     consultCta: 'Free Consultation',
-    demoCta: 'View COAD Demo',
+    demoCta: 'Explore Products',
     closeFormLabel: 'Close consultation form',
     emailLabel: 'Your work email',
     emailPlaceholder: 'name@company.com',
@@ -105,8 +107,8 @@ export default function HeroSection() {
           return;
         }
         const sectionRect = sectionRef.current.getBoundingClientRect();
-        // Hero starts directly below the 64px sticky navbar (sectionRect.top === 64 at scrollY === 0)
-        const scrolledPastHero = Math.max(0, 64 - sectionRect.top);
+        // Hero starts at viewport top (sectionRect.top === 0 at scrollY === 0) beneath the floating navbar
+        const scrolledPastHero = Math.max(0, -sectionRect.top);
         const fadeDistance = Math.max(260, heroStickyRef.current.offsetHeight + 40);
         const progress = Math.min(1, Math.max(0, scrolledPastHero / fadeDistance));
         setHeroScrollProgress(progress);
@@ -186,12 +188,14 @@ export default function HeroSection() {
 
   const heroOpacity = 1 - heroScrollProgress;
   const heroScale = 1 - heroScrollProgress * 0.05;
+  const isHeroScrolled = heroScrollProgress > 0.001;
 
   return (
     <section
+      id="beranda"
       ref={sectionRef}
       data-nav-theme="light"
-      className="hero-typography relative w-full overflow-x-clip bg-white text-[#16181D] border-b border-[#E5E7EB] pt-12 sm:pt-[76px]"
+      className="hero-typography relative w-full overflow-x-clip bg-white text-[#16181D] border-b border-[#E5E7EB] -mt-[78px] sm:-mt-[84px] pt-[124px] sm:pt-[156px]"
     >
       {/* ═══ 1. ATTIO SIGNATURE CONTINUOUS BACKDROP (MASKED RADIAL BLOOM & 8PX VERTICAL PINSTRIPES) ═══ */}
       <div
@@ -208,12 +212,12 @@ export default function HeroSection() {
               'radial-gradient(260% 135% at 50% 0%, transparent 28%, #000 60%)',
           }}
         >
-          {/* Periwinkle radial bloom */}
+          {/* ETM Indigo-Lavender Daylight Bloom */}
           <div
             className="absolute inset-0"
             style={{
               backgroundImage:
-                'radial-gradient(95% 85% at 50% 60%, #e6ecff 0%, #bccbff 48%, #86a0ee 100%)',
+                'radial-gradient(95% 85% at 50% 60%, #F1EEFF 0%, #D5CBFF 48%, #9D88FA 100%)',
             }}
           />
           {/* 8px delicate vertical pinstripes */}
@@ -236,45 +240,52 @@ export default function HeroSection() {
       {/* ═══ 2. STICKY ATTIO-STYLE HERO HEADER (z-1 stays pinned at top 140px while dashboard passes over at z-10) ═══ */}
       <div
         ref={heroStickyRef}
-        style={{
-          opacity: heroOpacity,
-          transform: `scale(${heroScale})`,
-          pointerEvents: heroOpacity < 0.15 ? 'none' : 'auto',
-        }}
-        className="sticky top-[112px] sm:top-[140px] z-[1] max-w-[1040px] mx-auto px-4 sm:px-6 lg:px-8 pb-10 sm:pb-[56px] text-center will-change-[transform,opacity]"
+        style={
+          isHeroScrolled
+            ? {
+                opacity: heroOpacity,
+                transform: `scale(${heroScale})`,
+                pointerEvents: heroOpacity < 0.15 ? 'none' : 'auto',
+              }
+            : undefined
+        }
+        className="sticky top-[116px] sm:top-[140px] z-[1] max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pb-10 sm:pb-[56px] text-center"
       >
         <div ref={heroEntranceRef}>
         {/* Top Functional Announcement Pill (Attio Animated Border Beam) */}
         <div className="flex justify-center mb-[20px]">
-          <AnnouncementPill href="#demo-showcase" isPaused={isAnimationsPaused} />
+          <AnnouncementPill href="#tentang" isPaused={isAnimationsPaused} />
         </div>
 
-        {/* Hero Headline (Attio Inter medium single-line desktop scale) */}
-        <h1 className="font-inter font-medium text-[#16181D] text-[30px] sm:text-[40px] md:text-[46px] lg:text-[52px] leading-[1.08] tracking-[-0.03em] text-balance lg:whitespace-nowrap">
-          {copy.headline}
+        {/* Hero Headline (Authoritative high-contrast ETM flagship display scale) */}
+        <h1 className="font-inter font-semibold text-[#11101D] text-[32px] sm:text-[44px] md:text-[50px] lg:text-[54px] xl:text-[58px] leading-[1.06] tracking-[-0.036em] text-balance mx-auto max-w-[1040px]">
+          {copy.headlineLead}
+          <span className="text-[#6C3FF5] underline decoration-[#6C3FF5]/35 decoration-[2px] underline-offset-[8px]">
+            {copy.headlineAccent}
+          </span>
         </h1>
 
         {/* Hero Subheadline */}
-        <p className="mt-[18px] max-w-[490px] mx-auto font-inter font-normal text-[14.5px] sm:text-[16px] leading-[1.5] tracking-[-0.015em] text-[#525866] text-balance">
+        <p className="mt-[20px] max-w-[540px] mx-auto font-inter font-normal text-[15px] sm:text-[16.5px] leading-[1.58] tracking-[-0.012em] text-[#4B4E5C] text-balance">
           {copy.subheadline}
         </p>
 
-        {/* Centered CTA Button Pair (Attio Compact Outline + Solid Dark Primary) */}
-        <div className="mt-[28px] flex flex-wrap items-center justify-center gap-2.5 font-inter tracking-[-0.01em]">
+        {/* Centered CTA Button Pair (Brand Violet Primary + Crisp White Outline Secondary) */}
+        <div className="mt-[30px] flex flex-wrap items-center justify-center gap-3 font-inter tracking-[-0.01em]">
           <button
             ref={consultTriggerRef}
             type="button"
             onClick={handleToggleConsult}
             aria-expanded={isConsultOpen}
             aria-controls="demo-form"
-            className="inline-flex items-center justify-center rounded-[8px] border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] hover:border-[#D1D5DB] text-[#16181D] px-3.5 h-[38px] text-[13px] font-medium transition-colors duration-200 active:scale-[0.98] shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16181D] focus-visible:ring-offset-2"
+            className="etm-nav-btn etm-nav-btn-brand inline-flex items-center justify-center rounded-full border border-[#6C3FF5] bg-[#6C3FF5] text-white px-6 h-[46px] text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3FF5] focus-visible:ring-offset-2"
           >
             {copy.consultCta}
           </button>
 
           <a
-            href="#demo-showcase"
-            className="inline-flex items-center justify-center rounded-[8px] border border-[#16181D] bg-[#16181D] hover:bg-[#000000] text-white px-3.5 h-[38px] text-[13px] font-medium transition-colors duration-200 active:scale-[0.98] shadow-[0_1px_2px_rgba(0,0,0,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16181D] focus-visible:ring-offset-2"
+            href="#produk"
+            className="etm-nav-btn etm-nav-btn-outline inline-flex items-center justify-center rounded-full border border-[#14102B]/20 bg-white text-[#14102B] px-6 h-[46px] text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3FF5] focus-visible:ring-offset-2"
           >
             {copy.demoCta}
           </a>
@@ -341,7 +352,7 @@ export default function HeroSection() {
                 <button
                   type="submit"
                   disabled={status === 'loading'}
-                  className="inline-flex items-center justify-center rounded-[8px] bg-[#16181D] hover:bg-[#000000] active:scale-[0.98] disabled:opacity-55 px-4 py-2 min-h-[44px] text-[13.5px] font-medium text-white transition-colors duration-200 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16181D] focus-visible:ring-offset-2"
+                  className="etm-nav-btn etm-nav-btn-primary inline-flex items-center justify-center rounded-full border border-[#14102B] bg-[#14102B] disabled:opacity-55 px-4 py-2 min-h-[44px] text-[13.5px] font-semibold text-white shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3FF5] focus-visible:ring-offset-2"
                 >
                   {status === 'loading' ? copy.ctaLoading : copy.submitCta}
                 </button>
@@ -377,7 +388,7 @@ export default function HeroSection() {
                       href={whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center rounded-[8px] bg-[#16181D] hover:bg-[#000000] text-white px-3.5 min-h-[40px] text-[12.5px] font-medium transition-colors"
+                      className="etm-nav-btn etm-nav-btn-primary inline-flex items-center justify-center rounded-full border border-[#14102B] bg-[#14102B] text-white px-4 min-h-[40px] text-[12.5px] font-semibold"
                     >
                       {copy.successWhatsapp}
                     </a>
@@ -397,9 +408,9 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* ═══ 3. PEEKING INTERACTIVE COAD DASHBOARD SHOWCASE (CONTINUOUS ATTIO CANVAS) ═══ */}
-      <div id="demo-showcase" className="relative z-10 pb-20 sm:pb-24 lg:pb-32">
-        <AttioDashboardShowcase embeddedInHero />
+      {/* ═══ 3. ETM INDONESIA SYSTEM ARCHITECTURE SHOWCASE ═══ */}
+      <div id="demo-showcase" className="relative z-10 pb-20 sm:pb-24 lg:pb-28">
+        <EtmHeroShowcase />
       </div>
     </section>
   );

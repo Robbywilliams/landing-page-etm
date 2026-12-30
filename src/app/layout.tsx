@@ -81,7 +81,7 @@ export default function RootLayout({
       lang="id"
       className={`${jakarta.variable} ${inter.variable} ${plexMono.variable}`}
     >
-      <body className="font-inter antialiased text-[#111111] bg-white selection:bg-[#66E279]/35 selection:text-[#111111]">
+      <body className="font-inter antialiased text-[#111111] bg-white selection:bg-[#6C3FF5]/20 selection:text-[#14102B]">
         <SmoothScroll />
         {children}
       </body>

@@ -5,10 +5,10 @@
 export const siteConfig = {
   name: 'ETM Indonesia',
   legalName: 'PT ETM Indonesia', // TODO: Sesuaikan dengan nama badan hukum resmi jika ada
-  tagline: 'Building Systems for Businesses That Are Easy to Manage.',
+  tagline: 'Pengembang Aplikasi & Sistem Manajemen Bisnis',
   description:
     'ETM Indonesia mengembangkan sistem manajemen terintegrasi agar bisnis dan organisasi berjalan lebih efisien, efektif, dan tidak rumit.',
-  url: 'https://etm.co.id', // TODO: Masukkan domain website produksi yang sebenarnya
+  url: 'https://easytomanage.id',
 
   // Contact details (TODO: Ganti dengan data resmi ETM Indonesia)
   contact: {
@@ -35,6 +35,6 @@ export const siteConfig = {
     name: 'COAD',
     category: 'Gym Management System',
     status: 'Sudah diluncurkan',
-    url: '', // TODO: Masukkan tautan web aplikasi atau demo COAD jika sudah tersedia
+    url: 'https://coadgym.com/',
   },
 };

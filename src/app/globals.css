@@ -99,6 +99,205 @@ textarea:disabled {
   will-change: stroke-dashoffset;
 }
 
+/* ═══ UNIFIED ETM TACTILE LIFT BUTTON SYSTEM ═══ */
+.etm-nav-btn {
+  position: relative;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+@media (hover: hover) {
+  /* Keeps cursor inside hit-box after (-3px, -3px) hover lift so corners/edges never jitter */
+  .etm-nav-btn:hover::after {
+    content: '';
+    position: absolute;
+    inset: -3px -8px -9px -3px;
+    border-radius: inherit;
+    background: transparent;
+  }
+
+  .etm-nav-btn-primary:hover {
+    transform: translate(-3px, -3px);
+    background-color: #6C3FF5;
+    border-color: #14102B;
+    color: #FFFFFF;
+    box-shadow: 3px 4px 0 0 #14102B;
+  }
+
+  .etm-nav-btn-outline:hover {
+    transform: translate(-2px, -3px);
+    background-color: #14102B;
+    border-color: #14102B;
+    color: #FFFFFF;
+    box-shadow: 3px 4px 0 0 #6C3FF5;
+  }
+
+  .etm-nav-btn-brand:hover {
+    transform: translate(-3px, -3px);
+    background-color: #14102B;
+    border-color: #14102B;
+    color: #FFFFFF;
+    box-shadow: 3px 4px 0 0 #6C3FF5;
+  }
+
+  .etm-nav-btn-brand-dark:hover {
+    transform: translate(-3px, -3px);
+    background-color: #7E57FF;
+    border-color: #FFFFFF;
+    color: #FFFFFF;
+    box-shadow: 3px 4px 0 0 #FFFFFF;
+  }
+
+  .etm-nav-btn-dark:hover {
+    transform: translate(-2px, -2px);
+    border-color: #9A7CFF !important;
+    color: #FFFFFF !important;
+    box-shadow: 3px 3px 0 0 #6C3FF5;
+  }
+
+  .etm-nav-btn-light-on-dark:hover {
+    transform: translate(-2px, -3px);
+    background-color: #6C3FF5;
+    border-color: #9A7CFF;
+    color: #FFFFFF;
+    box-shadow: 3px 4px 0 0 #FFFFFF;
+  }
+}
+
+.etm-nav-btn:active {
+  transform: translate(0, 0) scale(0.98);
+  box-shadow: 0 0 0 0 transparent;
+}
+
+/* ═══ BUCKS SAUCE-INSPIRED KINETIC SPLIT-LETTER NAVBAR HOVER ═══ */
+.etm-kinetic-text {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.25;
+}
+
+.etm-kinetic-char {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  height: 1.25em;
+  line-height: 1.25em;
+  vertical-align: top;
+}
+
+.etm-kinetic-char-top,
+.etm-kinetic-char-bottom {
+  display: block;
+  line-height: 1.25em;
+  will-change: transform;
+  transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
+  transition-delay: calc(var(--char-index, 0) * 28ms);
+}
+
+.etm-kinetic-char-bottom {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  color: #5B2FE0;
+  font-weight: inherit;
+}
+
+.etm-kinetic-link-dark .etm-kinetic-char-bottom {
+  color: #C4B5FD;
+}
+
+@media (hover: hover) {
+  .etm-kinetic-link:hover .etm-kinetic-char-top,
+  .etm-kinetic-link:hover .etm-kinetic-char-bottom {
+    transform: translateY(-100%);
+  }
+}
+
+.etm-kinetic-link:focus-visible .etm-kinetic-char-top,
+.etm-kinetic-link:focus-visible .etm-kinetic-char-bottom {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etm-kinetic-char-top,
+  .etm-kinetic-char-bottom {
+    transition: none;
+    transform: none !important;
+  }
+
+  .etm-kinetic-link:hover .etm-kinetic-char-top,
+  .etm-kinetic-link:focus-visible .etm-kinetic-char-top {
+    color: #5B2FE0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etm-nav-btn,
+  .etm-nav-btn-primary:hover,
+  .etm-nav-btn-outline:hover,
+  .etm-nav-btn-brand:hover,
+  .etm-nav-btn-brand-dark:hover,
+  .etm-nav-btn-dark:hover,
+  .etm-nav-btn-light-on-dark:hover {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    transform: none;
+  }
+}
+
+/* ═══ ETM HOVER-REVEAL EXPANDING LANGUAGE SELECTOR ═══ */
+.etm-weglot-box {
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 16, 43, 0.16);
+  border-radius: 10px;
+  color: #14102B;
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.etm-weglot-box[data-theme='dark'] {
+  background-color: #191626;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+@media (hover: hover) {
+  .etm-weglot-box:hover,
+  .etm-weglot-box[data-open='true'] {
+    transform: translate(-2px, -2px);
+    border-color: #6C3FF5;
+    box-shadow: 3px 4px 0px 0px #6C3FF5;
+  }
+
+  .etm-weglot-box[data-theme='dark']:hover,
+  .etm-weglot-box[data-theme='dark'][data-open='true'] {
+    border-color: #9A7CFF;
+    box-shadow: 3px 4px 0px 0px #6C3FF5;
+  }
+}
+
+.etm-weglot-box[data-open='true'] {
+  border-color: #6C3FF5;
+  box-shadow: 3px 4px 0px 0px #6C3FF5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etm-weglot-box,
+  .etm-weglot-box:hover,
+  .etm-weglot-box[data-open='true'] {
+    transition: border-color 150ms ease, background-color 150ms ease;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-attio-beam {
     animation: none !important;
@@ -330,6 +529,38 @@ textarea:disabled {
 
   .folk-cta-action {
     grid-row: 15 / span 3;
+  }
+}
+
+/* ═══ Attio-Style Falling Vertical Light Streaks (Horizon Dome Sky) ═══ */
+@keyframes etmSkyBeamFall {
+  0% {
+    transform: translate3d(0, -180px, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, 680px, 0);
+    opacity: 0;
+  }
+}
+
+.etm-sky-beam {
+  animation-name: etmSkyBeamFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etm-sky-beam {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }
 

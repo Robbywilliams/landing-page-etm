@@ -30,9 +30,13 @@ export default function CookieConsentBar() {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(COOKIE_STORAGE_KEY);
-      if (!saved) setVisible(true);
+      if (!saved) {
+        setVisible(true);
+        window.dispatchEvent(new CustomEvent('etm:cookie-visibility', { detail: true }));
+      }
     } catch {
       setVisible(true);
+      window.dispatchEvent(new CustomEvent('etm:cookie-visibility', { detail: true }));
     }
   }, []);
 
@@ -43,6 +47,7 @@ export default function CookieConsentBar() {
       // Storage disabled in private contexts; still dismiss for this session.
     }
     setVisible(false);
+    window.dispatchEvent(new CustomEvent('etm:cookie-visibility', { detail: false }));
   };
 
   if (!visible) return null;
@@ -50,10 +55,10 @@ export default function CookieConsentBar() {
   return (
     <aside
       aria-label={copy.ariaLabel}
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-[480px] z-40 rounded-[16px] border border-[#E5E7EB] bg-white p-4 shadow-[0_10px_30px_rgba(0,0,0,0.06)] font-inter"
+      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-[480px] z-40 rounded-[16px] border border-[#14102B]/15 bg-white p-4 shadow-[0_14px_38px_rgba(14,10,32,0.12)] font-inter"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-        <p className="text-[13px] leading-relaxed text-[#555555]">
+        <p className="text-[13px] leading-relaxed text-[#525866]">
           {copy.message}
         </p>
 
@@ -61,14 +66,14 @@ export default function CookieConsentBar() {
           <button
             type="button"
             onClick={() => handleChoice('rejected')}
-            className="inline-flex items-center justify-center rounded-[8px] border border-[#E5E7EB] hover:border-[#111111] bg-white hover:bg-[#F8F9FA] px-3.5 min-h-[44px] text-[13px] font-medium text-[#111111] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
+            className="inline-flex items-center justify-center rounded-[10px] border border-[#14102B]/15 hover:border-[#14102B] bg-white hover:bg-[#F5F5F8] px-3.5 min-h-[44px] text-[13px] font-medium text-[#14102B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3FF5] focus-visible:ring-offset-2"
           >
             {copy.reject}
           </button>
           <button
             type="button"
             onClick={() => handleChoice('accepted')}
-            className="inline-flex items-center justify-center rounded-[8px] bg-[#66E279] hover:bg-[#52D166] px-4 min-h-[44px] text-[13px] font-semibold text-[#111111] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
+            className="inline-flex items-center justify-center rounded-[10px] bg-[#14102B] hover:bg-[#6C3FF5] px-4 min-h-[44px] text-[13px] font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3FF5] focus-visible:ring-offset-2"
           >
             {copy.accept}
           </button>

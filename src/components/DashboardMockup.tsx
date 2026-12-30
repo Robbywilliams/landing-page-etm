@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { useLanding } from './LandingContext';
+import CoadV2BerandaView, { CoadV2SistemView } from './CoadV2BerandaView';
 
 type TabType =
   | 'dashboard'
@@ -20,9 +21,8 @@ type TabType =
   | 'product-units'
   | 'stock-opname'
   | 'transaction-reports'
-  | 'attendance-reports';
-
-type TimeFilter = '7days' | '30days';
+  | 'attendance-reports'
+  | 'sistem';
 
 interface MemberItem {
   code: string;
@@ -149,17 +149,12 @@ export default function DashboardMockup({
 }) {
   const { lang } = useLanding();
   const [activeTab, setActiveTab] = useState<TabType>('dashboard');
-  const [trendFilter, setTrendFilter] = useState<TimeFilter>('7days');
-  const [presensiFilter, setPresensiFilter] = useState<TimeFilter>('7days');
-  const [showMembership, setShowMembership] = useState(true);
-  const [showAddon, setShowAddon] = useState(true);
-  const [showPos, setShowPos] = useState(true);
-  const [hoveredTrendIdx, setHoveredTrendIdx] = useState<number | null>(null);
-  const [hoveredPresensiIdx, setHoveredPresensiIdx] = useState<number | null>(null);
+  const [sidebarMinimized, setSidebarMinimized] = useState(false);
+  const [openSidebarGroup, setOpenSidebarGroup] = useState<string | null>(null);
 
   // Notification State
   const [showNotifications, setShowNotifications] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(72);
+  const [unreadCount, setUnreadCount] = useState(3);
 
   // Check-in State
   const [checkinInput, setCheckinInput] = useState('');
@@ -829,79 +824,128 @@ export default function DashboardMockup({
     setTimeout(() => setCheckinSuccessMsg(null), 3500);
   };
 
-  const navBtnBase =
-    'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs whitespace-nowrap transition cursor-pointer text-left w-full';
+  const breadcrumbMap: Record<TabType, { parent: string; current: string }> = {
+    dashboard: { parent: lang === 'en' ? 'Home' : 'Beranda', current: lang === 'en' ? 'Overview' : 'Ringkasan' },
+    checkin: { parent: lang === 'en' ? 'Home' : 'Beranda', current: 'Check-in' },
+    members: { parent: 'Membership', current: lang === 'en' ? 'Member Data' : 'Data Member' },
+    packages: { parent: 'Membership', current: lang === 'en' ? 'Packages' : 'Paket Membership' },
+    'membership-transactions': { parent: 'Membership', current: lang === 'en' ? 'History' : 'Riwayat Membership' },
+    coaches: { parent: 'Personal Trainer', current: lang === 'en' ? 'Coaches' : 'Data Coach' },
+    addon: { parent: 'Personal Trainer', current: 'Add-on' },
+    'addon-transactions': { parent: 'Personal Trainer', current: lang === 'en' ? 'Add-on History' : 'Riwayat Add-on' },
+    pos: { parent: lang === 'en' ? 'Cashier' : 'Kasir', current: lang === 'en' ? 'POS Cashier' : 'Kasir POS' },
+    'pos-transactions': { parent: lang === 'en' ? 'Cashier' : 'Kasir', current: lang === 'en' ? 'Cashier History' : 'Riwayat Kasir' },
+    products: { parent: lang === 'en' ? 'Products & Stock' : 'Produk & Stok', current: lang === 'en' ? 'Products' : 'Produk' },
+    'product-categories': { parent: lang === 'en' ? 'Products & Stock' : 'Produk & Stok', current: lang === 'en' ? 'Categories' : 'Kategori Produk' },
+    'product-units': { parent: lang === 'en' ? 'Products & Stock' : 'Produk & Stok', current: lang === 'en' ? 'Units' : 'Satuan' },
+    'stock-opname': { parent: lang === 'en' ? 'Products & Stock' : 'Produk & Stok', current: lang === 'en' ? 'Stock Audit' : 'Stok Opname' },
+    'transaction-reports': { parent: lang === 'en' ? 'Reports' : 'Laporan', current: lang === 'en' ? 'Transactions' : 'Laporan Transaksi' },
+    'attendance-reports': { parent: lang === 'en' ? 'Reports' : 'Laporan', current: lang === 'en' ? 'Attendance' : 'Laporan Presensi' },
+    sistem: { parent: lang === 'en' ? 'System' : 'Sistem', current: lang === 'en' ? 'Settings & Integrations' : 'Pengaturan & Integrasi' },
+  };
 
-  const navGroupCls =
-    'hidden md:flex items-center justify-between px-3 mt-4 mb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase';
+  const navBtnBase =
+    'flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12.5px] whitespace-nowrap transition-colors cursor-pointer text-left w-full';
+
+  const navSubBtnBase =
+    'flex items-center gap-2 pl-9 pr-3 py-1.5 rounded-lg text-[12px] whitespace-nowrap transition-colors cursor-pointer text-left w-full';
+
+  const toggleGroup = (groupKey: string, defaultTab: TabType) => {
+    if (sidebarMinimized) {
+      setSidebarMinimized(false);
+      setOpenSidebarGroup(groupKey);
+      setActiveTab(defaultTab);
+      return;
+    }
+    setOpenSidebarGroup((prev) => (prev === groupKey ? null : groupKey));
+  };
 
   return (
     <div
       className={
         embeddedInFrame
-          ? 'w-full bg-white text-left transition-all relative select-none font-sans text-slate-800'
-          : 'w-full max-w-6xl mx-auto rounded-xl md:rounded-2xl border border-slate-200/90 bg-white shadow-[0_25px_65px_-12px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.06)] overflow-hidden text-left transition-all relative select-none font-sans text-slate-800'
+          ? 'w-full bg-[#FAF9F6] text-left transition-all relative select-none font-sans text-[#18181B]'
+          : 'w-full max-w-6xl mx-auto rounded-xl md:rounded-2xl border border-[#ECEAE4] bg-[#FAF9F6] shadow-[0_25px_65px_-12px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.05)] overflow-hidden text-left transition-all relative select-none font-sans text-[#18181B]'
       }
     >
-      
-      {/* ═══ 1. TOP NAVBAR (100% MATCH COAD) ═══ */}
-      <header className="flex items-center justify-between h-14 px-4 sm:px-6 bg-white border-b border-slate-200/80 z-20 relative">
-        {/* Logo COAD */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center cursor-pointer" onClick={() => setActiveTab('dashboard')}>
+      {/* ═══ 1. TOP NAVBAR (COAD V2) ═══ */}
+      <header className="flex items-center justify-between h-14 px-4 sm:px-5 bg-white border-b border-[#ECEAE4] z-20 relative">
+        {/* Left: COAD Logo + Green Online Dot + Breadcrumb */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setActiveTab('dashboard')}
+            className="flex items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-none"
+          >
             <Image
               src="/brand/coad-logo-black.png"
               alt="Logo COAD"
-              width={108}
-              height={24}
-              className="h-5 sm:h-6 w-auto object-contain"
+              width={751}
+              height={129}
+              className="h-[19px] sm:h-[21px] w-auto object-contain"
+              style={{ width: 'auto' }}
               priority
               unoptimized
             />
+            <span
+              className="w-2 h-2 rounded-full bg-[#16A34A] ring-2 ring-[#DCFCE7] shrink-0"
+              title="Online"
+              aria-label="Online"
+            />
+          </button>
+
+          <span className="hidden sm:inline text-[#D4D4D8] text-sm font-light select-none">/</span>
+
+          {/* Breadcrumb */}
+          <div className="hidden sm:flex items-center gap-1.5 text-[12.5px] min-w-0 truncate">
+            <button
+              type="button"
+              onClick={() => setActiveTab('dashboard')}
+              className="inline-flex items-center gap-1.5 font-semibold text-[#18181B] hover:text-[#EA580C] transition-colors cursor-pointer"
+            >
+              <svg className="w-3.5 h-3.5 text-[#52525B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />
+              </svg>
+              <span>{breadcrumbMap[activeTab].parent}</span>
+            </button>
+            <svg className="w-3 h-3 text-[#A1A1AA] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+            </svg>
+            <span className="text-[#52525B] font-medium truncate">{breadcrumbMap[activeTab].current}</span>
           </div>
         </div>
 
-        {/* Right Search, Notification & Profile */}
-        <div className="flex items-center gap-3">
-          {/* Quick Search */}
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-400 w-44 md:w-56 focus-within:border-slate-400 focus-within:bg-white transition">
-            <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              type="text"
-              value={memberSearch}
-              onChange={(e) => {
-                setMemberSearch(e.target.value);
-                if (activeTab !== 'members' && e.target.value) {
-                  setActiveTab('members');
-                }
-              }}
-              placeholder={lang === 'en' ? 'Search' : 'Cari'}
-              className="w-full bg-transparent border-none text-xs text-slate-800 placeholder-slate-400 focus:outline-none"
-            />
-          </div>
-
-          {/* Notification Bell with Badge 72 */}
+        {/* Right: Notification Bell (Badge 3) + APEX FITNESS STUDIO Profile Pill */}
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <button
+            type="button"
             onClick={() => setShowNotifications((prev) => !prev)}
-            className="relative p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition cursor-pointer"
+            className="relative p-2 text-[#27272A] hover:bg-[#F4F2ED] rounded-xl transition-colors cursor-pointer"
             title={lang === 'en' ? 'Notifications' : 'Notifikasi'}
             aria-expanded={showNotifications}
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            <svg className="w-[19px] h-[19px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
             </svg>
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-bold flex items-center justify-center leading-none">
+              <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#18181B] text-white text-[9.5px] font-bold flex items-center justify-center leading-none">
                 {unreadCount}
               </span>
             )}
           </button>
 
-          {/* User Avatar Circle AG */}
-          <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs font-bold shadow-xs">
-            AG
+          <div className="flex items-center gap-2.5 pl-3 pr-1.5 py-1 rounded-xl border border-[#ECEAE4] bg-[#FAF9F6]">
+            <div className="hidden sm:flex flex-col text-right leading-tight">
+              <span className="text-[11px] font-bold tracking-tight text-[#18181B]">
+                APEX FITNESS STUDIO
+              </span>
+              <span className="text-[10px] font-medium text-[#71717A]">
+                Admin Gym
+              </span>
+            </div>
+            <div className="w-8 h-8 rounded-full bg-[#EA580C] text-white flex items-center justify-center text-[11px] font-bold shadow-2xs shrink-0">
+              AF
+            </div>
           </div>
         </div>
       </header>
@@ -1059,1027 +1103,367 @@ export default function DashboardMockup({
         </div>
       )}
 
-      {/* ═══ 2. MAIN LAYOUT: LIGHT SIDEBAR + LIGHT MAIN AREA ═══ */}
-      <div className="flex flex-col md:flex-row min-w-0 bg-slate-50 min-h-[580px]">
-        
-        {/* SIDEBAR (Background #f8fafc / slate-50, Active item #0f172a slate-900) */}
-        <aside className="w-full md:w-56 bg-slate-50 border-r border-slate-200/80 p-3 flex flex-col justify-between shrink-0">
-          <nav className="flex md:flex-col gap-1 overflow-x-auto pb-1 md:pb-0 scrollbar-none" aria-label="Menu Utama COAD">
-            
-            {/* 1. Dashboard - heroicon-o-home */}
+      {/* ═══ 2. MAIN LAYOUT: COAD V2 SIDEBAR + WARM CANVAS MAIN AREA ═══ */}
+      <div className="flex flex-col md:flex-row min-w-0 bg-[#FAF9F6] min-h-[640px]">
+        {/* SIDEBAR (COAD V2: Warm white surface, active beige pill #F1EEE8, collapsible groups) */}
+        <aside
+          className={`w-full ${
+            sidebarMinimized ? 'md:w-[68px]' : 'md:w-[220px]'
+          } bg-white border-b md:border-b-0 md:border-r border-[#ECEAE4] p-2.5 flex flex-col justify-between shrink-0 transition-all duration-200`}
+        >
+          <div>
+            {/* Quick Search Pill (Cari cepat... Ctrl K) */}
+            {!sidebarMinimized && (
+              <div className="hidden md:flex items-center gap-2 px-2.5 py-2 mb-2.5 rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] focus-within:border-[#D6D3CB] focus-within:bg-white transition-colors">
+                <svg className="w-3.5 h-3.5 text-[#71717A] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                </svg>
+                <input
+                  id="coad-v2-quick-search"
+                  name="quickSearch"
+                  type="text"
+                  value={memberSearch}
+                  onChange={(e) => {
+                    setMemberSearch(e.target.value);
+                    if (activeTab !== 'members' && e.target.value) {
+                      setActiveTab('members');
+                    }
+                  }}
+                  placeholder={lang === 'en' ? 'Quick search...' : 'Cari cepat...'}
+                  className="w-full bg-transparent border-none text-[12px] text-[#18181B] placeholder-[#A1A1AA] focus:outline-none min-w-0"
+                />
+                <span className="shrink-0 rounded-md border border-[#E4E4E7] bg-white px-1.5 py-0.5 text-[9.5px] font-mono text-[#71717A] leading-none">
+                  Ctrl K
+                </span>
+              </div>
+            )}
+
+            <nav className="flex md:flex-col gap-1 overflow-x-auto pb-1 md:pb-0 scrollbar-none" aria-label="Menu Utama COAD V2">
+              {/* 1. Beranda */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('dashboard')}
+                title={lang === 'en' ? 'Home' : 'Beranda'}
+                className={`${navBtnBase} ${sidebarMinimized ? 'md:justify-center md:px-2' : ''} ${
+                  activeTab === 'dashboard'
+                    ? 'bg-[#F1EEE8] text-[#18181B] font-semibold'
+                    : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#FAF9F6]'
+                }`}
+              >
+                <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />
+                </svg>
+                {!sidebarMinimized && <span>{lang === 'en' ? 'Home' : 'Beranda'}</span>}
+              </button>
+
+              {/* 2. Check-in */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('checkin')}
+                title="Check-in"
+                className={`${navBtnBase} ${sidebarMinimized ? 'md:justify-center md:px-2' : ''} ${
+                  activeTab === 'checkin'
+                    ? 'bg-[#F1EEE8] text-[#18181B] font-semibold'
+                    : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#FAF9F6]'
+                }`}
+              >
+                <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 13.5h2.25v2.25H13.5V13.5Zm4.5 0h2.25v2.25H18V13.5Zm-2.25 2.25H18V18h-2.25v-2.25ZM13.5 18h2.25v2.25H13.5V18Zm4.5 0h2.25v2.25H18V18Z" />
+                </svg>
+                {!sidebarMinimized && <span>Check-in</span>}
+              </button>
+
+              {/* 3. Membership Group */}
+              <div className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => toggleGroup('membership', 'members')}
+                  title="Membership"
+                  className={`${navBtnBase} justify-between ${sidebarMinimized ? 'md:justify-center md:px-2' : ''} ${
+                    ['members', 'packages', 'membership-transactions'].includes(activeTab)
+                      ? 'bg-[#F1EEE8] text-[#18181B] font-semibold'
+                      : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#FAF9F6]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5 min-w-0">
+                    <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
+                    </svg>
+                    {!sidebarMinimized && <span>Membership</span>}
+                  </span>
+                  {!sidebarMinimized && (
+                    <svg
+                      className={`hidden md:block w-3.5 h-3.5 text-[#A1A1AA] transition-transform ${
+                        openSidebarGroup === 'membership' ? 'rotate-90' : ''
+                      }`}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                  )}
+                </button>
+                {!sidebarMinimized && openSidebarGroup === 'membership' && (
+                  <div className="hidden md:flex flex-col gap-0.5 mt-0.5">
+                    <button type="button" onClick={() => setActiveTab('members')} className={`${navSubBtnBase} ${activeTab === 'members' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'Member Data' : 'Data Member'}
+                    </button>
+                    <button type="button" onClick={() => setActiveTab('packages')} className={`${navSubBtnBase} ${activeTab === 'packages' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'Packages' : 'Paket Membership'}
+                    </button>
+                    <button type="button" onClick={() => setActiveTab('membership-transactions')} className={`${navSubBtnBase} ${activeTab === 'membership-transactions' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'History' : 'Riwayat Membership'}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* 4. Personal Trainer Group */}
+              <div className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => toggleGroup('pt', 'coaches')}
+                  title="Personal Trainer"
+                  className={`${navBtnBase} justify-between ${sidebarMinimized ? 'md:justify-center md:px-2' : ''} ${
+                    ['coaches', 'addon', 'addon-transactions'].includes(activeTab)
+                      ? 'bg-[#F1EEE8] text-[#18181B] font-semibold'
+                      : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#FAF9F6]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5 min-w-0">
+                    <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z" />
+                    </svg>
+                    {!sidebarMinimized && <span>Personal Trainer</span>}
+                  </span>
+                  {!sidebarMinimized && (
+                    <svg
+                      className={`hidden md:block w-3.5 h-3.5 text-[#A1A1AA] transition-transform ${
+                        openSidebarGroup === 'pt' ? 'rotate-90' : ''
+                      }`}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                  )}
+                </button>
+                {!sidebarMinimized && openSidebarGroup === 'pt' && (
+                  <div className="hidden md:flex flex-col gap-0.5 mt-0.5">
+                    <button type="button" onClick={() => setActiveTab('coaches')} className={`${navSubBtnBase} ${activeTab === 'coaches' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'Coach Data' : 'Data Coach'}
+                    </button>
+                    <button type="button" onClick={() => setActiveTab('addon')} className={`${navSubBtnBase} ${activeTab === 'addon' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      Add-on
+                    </button>
+                    <button type="button" onClick={() => setActiveTab('addon-transactions')} className={`${navSubBtnBase} ${activeTab === 'addon-transactions' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'Add-on History' : 'Riwayat Add-on'}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* 5. Kasir Group */}
+              <div className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => toggleGroup('kasir', 'pos')}
+                  title={lang === 'en' ? 'Cashier' : 'Kasir'}
+                  className={`${navBtnBase} justify-between ${sidebarMinimized ? 'md:justify-center md:px-2' : ''} ${
+                    ['pos', 'pos-transactions'].includes(activeTab)
+                      ? 'bg-[#F1EEE8] text-[#18181B] font-semibold'
+                      : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#FAF9F6]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5 min-w-0">
+                    <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+                    </svg>
+                    {!sidebarMinimized && <span>{lang === 'en' ? 'Cashier' : 'Kasir'}</span>}
+                  </span>
+                  {!sidebarMinimized && (
+                    <svg
+                      className={`hidden md:block w-3.5 h-3.5 text-[#A1A1AA] transition-transform ${
+                        openSidebarGroup === 'kasir' ? 'rotate-90' : ''
+                      }`}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                  )}
+                </button>
+                {!sidebarMinimized && openSidebarGroup === 'kasir' && (
+                  <div className="hidden md:flex flex-col gap-0.5 mt-0.5">
+                    <button type="button" onClick={() => setActiveTab('pos')} className={`${navSubBtnBase} ${activeTab === 'pos' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'POS Cashier' : 'Kasir POS'}
+                    </button>
+                    <button type="button" onClick={() => setActiveTab('pos-transactions')} className={`${navSubBtnBase} ${activeTab === 'pos-transactions' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'Cashier History' : 'Riwayat Kasir'}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* 6. Produk & Stok Group */}
+              <div className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => toggleGroup('produk', 'products')}
+                  title={lang === 'en' ? 'Products & Stock' : 'Produk & Stok'}
+                  className={`${navBtnBase} justify-between ${sidebarMinimized ? 'md:justify-center md:px-2' : ''} ${
+                    ['products', 'product-categories', 'product-units', 'stock-opname'].includes(activeTab)
+                      ? 'bg-[#F1EEE8] text-[#18181B] font-semibold'
+                      : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#FAF9F6]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5 min-w-0">
+                    <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                    </svg>
+                    {!sidebarMinimized && <span>{lang === 'en' ? 'Products & Stock' : 'Produk & Stok'}</span>}
+                  </span>
+                  {!sidebarMinimized && (
+                    <svg
+                      className={`hidden md:block w-3.5 h-3.5 text-[#A1A1AA] transition-transform ${
+                        openSidebarGroup === 'produk' ? 'rotate-90' : ''
+                      }`}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                  )}
+                </button>
+                {!sidebarMinimized && openSidebarGroup === 'produk' && (
+                  <div className="hidden md:flex flex-col gap-0.5 mt-0.5">
+                    <button type="button" onClick={() => setActiveTab('products')} className={`${navSubBtnBase} ${activeTab === 'products' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'Products' : 'Produk'}
+                    </button>
+                    <button type="button" onClick={() => setActiveTab('product-categories')} className={`${navSubBtnBase} ${activeTab === 'product-categories' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'Categories' : 'Kategori Produk'}
+                    </button>
+                    <button type="button" onClick={() => setActiveTab('product-units')} className={`${navSubBtnBase} ${activeTab === 'product-units' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'Units' : 'Satuan'}
+                    </button>
+                    <button type="button" onClick={() => setActiveTab('stock-opname')} className={`${navSubBtnBase} ${activeTab === 'stock-opname' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'Stock Audit' : 'Stok Opname'}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* 7. Laporan Group */}
+              <div className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => toggleGroup('laporan', 'transaction-reports')}
+                  title={lang === 'en' ? 'Reports' : 'Laporan'}
+                  className={`${navBtnBase} justify-between ${sidebarMinimized ? 'md:justify-center md:px-2' : ''} ${
+                    ['transaction-reports', 'attendance-reports'].includes(activeTab)
+                      ? 'bg-[#F1EEE8] text-[#18181B] font-semibold'
+                      : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#FAF9F6]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5 min-w-0">
+                    <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+                    </svg>
+                    {!sidebarMinimized && <span>{lang === 'en' ? 'Reports' : 'Laporan'}</span>}
+                  </span>
+                  {!sidebarMinimized && (
+                    <svg
+                      className={`hidden md:block w-3.5 h-3.5 text-[#A1A1AA] transition-transform ${
+                        openSidebarGroup === 'laporan' ? 'rotate-90' : ''
+                      }`}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                  )}
+                </button>
+                {!sidebarMinimized && openSidebarGroup === 'laporan' && (
+                  <div className="hidden md:flex flex-col gap-0.5 mt-0.5">
+                    <button type="button" onClick={() => setActiveTab('transaction-reports')} className={`${navSubBtnBase} ${activeTab === 'transaction-reports' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'Transactions' : 'Laporan Transaksi'}
+                    </button>
+                    <button type="button" onClick={() => setActiveTab('attendance-reports')} className={`${navSubBtnBase} ${activeTab === 'attendance-reports' ? 'text-[#EA580C] font-semibold bg-[#FFF7ED]' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+                      {lang === 'en' ? 'Attendance' : 'Laporan Presensi'}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* 8. Sistem */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('sistem')}
+                title={lang === 'en' ? 'System' : 'Sistem'}
+                className={`${navBtnBase} justify-between ${sidebarMinimized ? 'md:justify-center md:px-2' : ''} ${
+                  activeTab === 'sistem'
+                    ? 'bg-[#F1EEE8] text-[#18181B] font-semibold'
+                    : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#FAF9F6]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2.5 min-w-0">
+                  <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                  </svg>
+                  {!sidebarMinimized && <span>{lang === 'en' ? 'System' : 'Sistem'}</span>}
+                </span>
+                {!sidebarMinimized && (
+                  <svg className="hidden md:block w-3.5 h-3.5 text-[#A1A1AA]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                  </svg>
+                )}
+              </button>
+            </nav>
+          </div>
+
+          {/* Sidebar Footer: Minimize sidebar */}
+          <div className="hidden md:block pt-2.5 mt-3 border-t border-[#ECEAE4]">
             <button
-              onClick={() => setActiveTab('dashboard')}
-              className={`${navBtnBase} font-semibold ${
-                activeTab === 'dashboard'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+              type="button"
+              onClick={() => setSidebarMinimized((prev) => !prev)}
+              className={`flex items-center gap-2.5 w-full px-2.5 py-2 rounded-xl text-[12px] font-medium text-[#52525B] hover:text-[#18181B] hover:bg-[#FAF9F6] transition-colors cursor-pointer ${
+                sidebarMinimized ? 'justify-center' : ''
               }`}
+              title={sidebarMinimized ? 'Expand sidebar' : 'Minimize sidebar'}
             >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-              </svg>
-              <span>Dashboard</span>
+              <span className="w-7 h-7 rounded-full border border-[#ECEAE4] bg-[#FAF9F6] flex items-center justify-center shrink-0">
+                <svg className="w-3.5 h-3.5 text-[#52525B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
+                  <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                  <path d="M9 4v16" />
+                </svg>
+              </span>
+              {!sidebarMinimized && <span>Minimize sidebar</span>}
             </button>
-
-            {/* 2. Check-in Presensi - heroicon-o-qr-code */}
-            <button
-              onClick={() => setActiveTab('checkin')}
-              className={`${navBtnBase} font-semibold ${
-                activeTab === 'checkin'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM16.5 13.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75ZM16.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 16.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75Z" />
-              </svg>
-              <span>{lang === 'en' ? 'Check-in Attendance' : 'Check-in Presensi'}</span>
-            </button>
-
-            {/* GROUP: MEMBERSHIP */}
-            <div className={navGroupCls}>
-              <span>MEMBERSHIP</span>
-              <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
-              </svg>
-            </div>
-
-            {/* 3. Data Member - heroicon-o-users */}
-            <button
-              onClick={() => setActiveTab('members')}
-              className={`${navBtnBase} ${
-                activeTab === 'members'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
-              </svg>
-              <span>{lang === 'en' ? 'Member Data' : 'Data Member'}</span>
-            </button>
-
-            {/* 4. Paket Membership - heroicon-o-archive-box */}
-            <button
-              onClick={() => setActiveTab('packages')}
-              className={`${navBtnBase} ${
-                activeTab === 'packages'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
-              </svg>
-              <span>{lang === 'en' ? 'Membership Plans' : 'Paket Membership'}</span>
-            </button>
-
-            {/* 5. Riwayat Membership - heroicon-o-credit-card */}
-            <button
-              onClick={() => setActiveTab('membership-transactions')}
-              className={`${navBtnBase} ${
-                activeTab === 'membership-transactions'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
-              </svg>
-              <span>{lang === 'en' ? 'Membership History' : 'Riwayat Membership'}</span>
-            </button>
-
-            {/* GROUP: PERSONAL TRAINER */}
-            <div className={navGroupCls}>
-              <span>PERSONAL TRAINER</span>
-              <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
-              </svg>
-            </div>
-
-            {/* 6. Data Coach - heroicon-o-identification */}
-            <button
-              onClick={() => setActiveTab('coaches')}
-              className={`${navBtnBase} ${
-                activeTab === 'coaches'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z" />
-              </svg>
-              <span>{lang === 'en' ? 'Coach Data' : 'Data Coach'}</span>
-            </button>
-
-            {/* 7. Add-on - heroicon-o-bookmark-square */}
-            <button
-              onClick={() => setActiveTab('addon')}
-              className={`${navBtnBase} ${
-                activeTab === 'addon'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 3.75V16.5L12 14.25L7.5 16.5V3.75m9 0H18A2.25 2.25 0 0 1 20.25 6v12A2.25 2.25 0 0 1 18 20.25H6A2.25 2.25 0 0 1 3.75 18V6A2.25 2.25 0 0 1 6 3.75h1.5m9 0h-9" />
-              </svg>
-              <span>Add-on</span>
-            </button>
-
-            {/* 8. Riwayat Add-on - heroicon-o-banknotes */}
-            <button
-              onClick={() => setActiveTab('addon-transactions')}
-              className={`${navBtnBase} ${
-                activeTab === 'addon-transactions'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
-              </svg>
-              <span>{lang === 'en' ? 'Add-on History' : 'Riwayat Add-on'}</span>
-            </button>
-
-            {/* GROUP: KASIR */}
-            <div className={navGroupCls}>
-              <span>{lang === 'en' ? 'CASHIER' : 'KASIR'}</span>
-              <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
-              </svg>
-            </div>
-
-            {/* 9. Kasir POS - heroicon-o-shopping-cart */}
-            <button
-              onClick={() => setActiveTab('pos')}
-              className={`${navBtnBase} ${
-                activeTab === 'pos'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
-              </svg>
-              <span>{lang === 'en' ? 'POS Cashier' : 'Kasir POS'}</span>
-            </button>
-
-            {/* 10. Riwayat Kasir - heroicon-o-receipt-percent */}
-            <button
-              onClick={() => setActiveTab('pos-transactions')}
-              className={`${navBtnBase} ${
-                activeTab === 'pos-transactions'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="m9 14.25 6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185ZM9.75 9h.008v.008H9.75V9Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm4.125 4.5h.008v.008h-.008V13.5Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
-              </svg>
-              <span>{lang === 'en' ? 'Cashier History' : 'Riwayat Kasir'}</span>
-            </button>
-
-            {/* GROUP: PRODUK */}
-            <div className={navGroupCls}>
-              <span>{lang === 'en' ? 'PRODUCTS' : 'PRODUK'}</span>
-              <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
-              </svg>
-            </div>
-
-            {/* 11. Produk - heroicon-o-cube */}
-            <button
-              onClick={() => setActiveTab('products')}
-              className={`${navBtnBase} ${
-                activeTab === 'products'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
-              </svg>
-              <span>{lang === 'en' ? 'Products' : 'Produk'}</span>
-            </button>
-
-            {/* 12. Kategori Produk - heroicon-o-tag */}
-            <button
-              onClick={() => setActiveTab('product-categories')}
-              className={`${navBtnBase} ${
-                activeTab === 'product-categories'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 6h.008v.008H6V6Z" />
-              </svg>
-              <span>{lang === 'en' ? 'Product Categories' : 'Kategori Produk'}</span>
-            </button>
-
-            {/* 13. Satuan - heroicon-o-cube */}
-            <button
-              onClick={() => setActiveTab('product-units')}
-              className={`${navBtnBase} ${
-                activeTab === 'product-units'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
-              </svg>
-              <span>{lang === 'en' ? 'Units' : 'Satuan'}</span>
-            </button>
-
-            {/* 14. Stok Opname - heroicon-o-clipboard-document-list */}
-            <button
-              onClick={() => setActiveTab('stock-opname')}
-              className={`${navBtnBase} ${
-                activeTab === 'stock-opname'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" />
-              </svg>
-              <span>{lang === 'en' ? 'Stock Audit' : 'Stok Opname'}</span>
-            </button>
-
-            {/* GROUP: LAPORAN */}
-            <div className={navGroupCls}>
-              <span>{lang === 'en' ? 'REPORTS' : 'LAPORAN'}</span>
-              <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
-              </svg>
-            </div>
-
-            {/* 15. Laporan Transaksi - heroicon-o-chart-bar */}
-            <button
-              onClick={() => setActiveTab('transaction-reports')}
-              className={`${navBtnBase} ${
-                activeTab === 'transaction-reports'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
-              </svg>
-              <span>{lang === 'en' ? 'Transaction Reports' : 'Laporan Transaksi'}</span>
-            </button>
-
-            {/* 16. Laporan Presensi - Table Grid (1 header row + 3 split rows) */}
-            <button
-              onClick={() => setActiveTab('attendance-reports')}
-              className={`${navBtnBase} ${
-                activeTab === 'attendance-reports'
-                  ? 'bg-slate-900 text-white font-semibold'
-                  : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-                <rect width="18" height="18" x="3" y="3" rx="2" />
-                <path d="M3 7.5h18" />
-                <path d="M3 12h18" />
-                <path d="M3 16.5h18" />
-                <path d="M12 7.5v13.5" />
-              </svg>
-              <span>{lang === 'en' ? 'Attendance Reports' : 'Laporan Presensi'}</span>
-            </button>
-          </nav>
+          </div>
         </aside>
 
         {/* ═══ MAIN CONTENT AREA ═══ */}
-        <main className="flex-1 p-4 sm:p-6 flex flex-col gap-5 min-w-0 overflow-y-auto">
-
-          {/* ═══════════ TAB 1: DASHBOARD (MATCHES SCREENSHOT 100%) ═══════════ */}
+        <main className="flex-1 p-3.5 sm:p-5 flex flex-col gap-4 min-w-0 overflow-y-auto">
+          {/* ═══════════ TAB 1: BERANDA / RINGKASAN (COAD V2) ═══════════ */}
           {activeTab === 'dashboard' && (
-            <>
-              {/* Header: Title + Date Badge */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Dashboard
-                </h1>
-                <div className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 shadow-2xs self-start sm:self-auto">
-                  {lang === 'en' ? 'Monday, 23 November 2026' : 'Senin, 23 November 2026'}
-                </div>
-              </div>
-
-              {/* Row 1: Two Big Wave Gradient Cards (Pemasukan + Check in hari ini) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                
-                {/* 1.1 Pemasukan Card (100% Exact Authentic COAD) */}
-                {lang === 'en' ? (
-                  <div className="relative rounded-2xl overflow-hidden shadow-xs border border-slate-200/50 bg-[#1dabe6] p-5 text-white flex flex-col justify-between min-h-[120px]">
-                    <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 496 120" fill="none" preserveAspectRatio="none" aria-hidden="true">
-                      <path d="M0 80 C160 55, 320 115, 496 60 L496 120 L0 120 Z" fill="#ffffff" fillOpacity="0.14" />
-                      <path d="M0 100 C180 75, 340 105, 496 85 L496 120 L0 120 Z" fill="#ffffff" fillOpacity="0.10" />
-                    </svg>
-                    <div className="relative z-10">
-                      <p className="text-xs font-semibold text-white/90">Revenue</p>
-                      <p className="text-3xl font-black text-white mt-1 tracking-tight">Rp 0</p>
-                    </div>
-                    <p className="relative z-10 text-xs text-white/80">No transactions yet</p>
-                  </div>
-                ) : (
-                  <div className="relative rounded-2xl overflow-hidden shadow-xs border border-slate-200/50 bg-[#1dabe6]">
-                    <Image
-                      src="/brand/coad-card-pemasukan.png"
-                      alt="Pemasukan: Rp 0, Belum ada transaksi"
-                      width={496}
-                      height={120}
-                      className="w-full h-auto object-cover block"
-                      priority
-                      unoptimized
-                    />
-                  </div>
-                )}
-
-                {/* 1.2 Check in hari ini Card (100% Exact Authentic COAD) */}
-                {lang === 'en' ? (
-                  <div className="relative rounded-2xl overflow-hidden shadow-xs border border-slate-200/50 bg-[#2bc155] p-5 text-white flex flex-col justify-between min-h-[120px]">
-                    <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 497 120" fill="none" preserveAspectRatio="none" aria-hidden="true">
-                      <path d="M0 80 C160 55, 320 115, 497 60 L497 120 L0 120 Z" fill="#ffffff" fillOpacity="0.14" />
-                      <path d="M0 100 C180 75, 340 105, 497 85 L497 120 L0 120 Z" fill="#ffffff" fillOpacity="0.10" />
-                    </svg>
-                    <div className="relative z-10">
-                      <p className="text-xs font-semibold text-white/90">Check-in Today</p>
-                      <p className="text-3xl font-black text-white mt-1 tracking-tight">{checkinRecords.length}</p>
-                    </div>
-                    <p className="relative z-10 text-xs text-white/80">members checked-in</p>
-                  </div>
-                ) : (
-                  <div className="relative rounded-2xl overflow-hidden shadow-xs border border-slate-200/50 bg-[#2bc155]">
-                    <Image
-                      src="/brand/coad-card-checkin.png"
-                      alt={`Check in hari ini: ${checkinRecords.length}`}
-                      width={497}
-                      height={120}
-                      className="w-full h-auto object-cover block"
-                      priority
-                      unoptimized
-                    />
-                    {/* Dynamic count overlay if count changes from 2 */}
-                    {checkinRecords.length !== 2 && (
-                      <div className="absolute top-[32px] sm:top-[34px] left-[16px] sm:left-[19px] bg-[#2bc155] text-white text-3xl font-extrabold pr-3 tracking-tight leading-none">
-                        {checkinRecords.length}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Row 2: Member Aktif, Member Baru, Follow Up Member Expired (Spacious 1:1 match to COAD) */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                
-                {/* 2.1 Member Aktif (3 cols / 25%) */}
-                <div className="md:col-span-3 p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between min-h-[140px]">
-                  <p className="text-xs font-semibold text-slate-500">{lang === 'en' ? 'Active Members' : 'Member Aktif'}</p>
-                  <p className="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">227</p>
-                  <p className="text-xs text-slate-400 mt-2">{lang === 'en' ? 'of 315 total members' : 'dari 315 total member'}</p>
-                </div>
-
-                {/* 2.2 Member Baru Bulan Ini (3 cols / 25%) */}
-                <div className="md:col-span-3 p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between min-h-[140px]">
-                  <p className="text-xs font-semibold text-slate-500">{lang === 'en' ? 'New Members This Month' : 'Member Baru Bulan Ini'}</p>
-                  <p className="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">315</p>
-                  <p className="text-xs text-slate-400 mt-2">{lang === 'en' ? 'registered November 2026' : 'terdaftar November 2026'}</p>
-                </div>
-
-                {/* 2.3 Follow Up Member Expired (6 cols / 50% - Pure Tailwind CSS + SVG, Zero Glitch / Halo) */}
-                <div className="md:col-span-6 relative overflow-hidden rounded-2xl bg-[#c4141c] p-5 sm:p-6 text-white shadow-2xs flex flex-col justify-between min-h-[160px]">
-                  {/* Decorative Subtle Wave Background */}
-                  <svg
-                    className="absolute inset-0 w-full h-full pointer-events-none"
-                    viewBox="0 0 687 208"
-                    fill="none"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M180 208C320 170 460 205 687 135V208H180Z"
-                      fill="#a81016"
-                      fillOpacity="0.45"
-                    />
-                    <path
-                      d="M0 208C160 200 320 160 520 185C590 192 645 180 687 165V208H0Z"
-                      fill="#8e0e13"
-                      fillOpacity="0.25"
-                    />
-                    <path
-                      d="M140 208C280 175 420 195 687 138"
-                      stroke="white"
-                      strokeOpacity="0.2"
-                      strokeWidth="1.5"
-                    />
-                  </svg>
-
-                  {/* Header: Title & Lihat semua link */}
-                  <div className="relative z-10 flex items-center justify-between gap-2">
-                    <h3 className="text-sm sm:text-base font-bold text-white tracking-tight whitespace-nowrap">
-                      {lang === 'en' ? 'Follow Up Expired Members' : 'Follow Up Member Expired'}
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('members')}
-                      className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs sm:text-sm font-medium text-white/90 hover:text-white transition-colors cursor-pointer"
-                    >
-                      <span>{lang === 'en' ? 'View all' : 'Lihat semua'}</span>
-                      <span aria-hidden="true">&rarr;</span>
-                    </button>
-                  </div>
-
-                  {/* Member Pills */}
-                  <div className="relative z-10 flex flex-col gap-2.5 mt-3 sm:mt-4">
-                    {/* Pill 1: Budi Santoso */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleOpenFollowUp({
-                          code: 'M-0283',
-                          name: 'Budi Santoso',
-                          expiredDate: '28/09/2026',
-                          phone: '081901000283',
-                        })
-                      }
-                      className="w-full flex items-center justify-between px-4 sm:px-5 py-2.5 rounded-full border border-white/40 bg-transparent hover:bg-white text-white hover:text-[#c4141c] hover:border-white transition-all text-left cursor-pointer group shadow-2xs"
-                    >
-                      <span className="text-xs sm:text-sm font-semibold tracking-wide">
-                        Budi Santoso
-                      </span>
-                      <span className="shrink-0 flex items-center justify-center">
-                        {/* Normal: Speech bubble with 3 dots */}
-                        <svg className="w-4 h-4 fill-current block group-hover:hidden" viewBox="0 0 20 20" aria-hidden="true">
-                          <path d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 0 1-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
-                        </svg>
-                        {/* Hover: Chevron right arrow (matches user's screenshot exactly) */}
-                        <svg className="w-4 h-4 text-current hidden group-hover:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <polyline points="9 18 15 12 9 6" />
-                        </svg>
-                      </span>
-                    </button>
-
-                    {/* Pill 2: Rian Pratama */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleOpenFollowUp({
-                          code: 'M-0282',
-                          name: 'Rian Pratama',
-                          expiredDate: '28/09/2026',
-                          phone: '081901000282',
-                        })
-                      }
-                      className="w-full flex items-center justify-between px-4 sm:px-5 py-2.5 rounded-full border border-white/40 bg-transparent hover:bg-white text-white hover:text-[#c4141c] hover:border-white transition-all text-left cursor-pointer group shadow-2xs"
-                    >
-                      <span className="text-xs sm:text-sm font-semibold tracking-wide">
-                        Rian Pratama
-                      </span>
-                      <span className="shrink-0 flex items-center justify-center">
-                        {/* Normal: Speech bubble with 3 dots */}
-                        <svg className="w-4 h-4 fill-current block group-hover:hidden" viewBox="0 0 20 20" aria-hidden="true">
-                          <path d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 0 1-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
-                        </svg>
-                        {/* Hover: Chevron right arrow (matches user's screenshot exactly) */}
-                        <svg className="w-4 h-4 text-current hidden group-hover:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <polyline points="9 18 15 12 9 6" />
-                        </svg>
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Row 3: Penjualan Membership, Penjualan Add-on, Penjualan Kasir */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                
-                {/* 3.1 Penjualan Membership */}
-                <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">{lang === 'en' ? 'Membership Sales' : 'Penjualan Membership'}</p>
-                    <p className="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</p>
-                  </div>
-                  <div className="flex items-center justify-between mt-3 pt-2">
-                    <p className="text-xs text-slate-400">{lang === 'en' ? '0 packages sold' : '0 paket terjual'}</p>
-                    <button
-                      onClick={() => setActiveTab('packages')}
-                      className="text-xs font-bold text-slate-900 hover:text-blue-600 cursor-pointer whitespace-nowrap"
-                    >
-                      {lang === 'en' ? 'View details' : 'Lihat detail'}
-                    </button>
-                  </div>
-                </div>
-
-                {/* 3.2 Penjualan Add-on */}
-                <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">{lang === 'en' ? 'Add-on Sales' : 'Penjualan Add-on'}</p>
-                    <p className="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</p>
-                  </div>
-                  <div className="flex items-center justify-between mt-3 pt-2">
-                    <p className="text-xs text-slate-400">{lang === 'en' ? '0 transactions' : '0 transaksi'}</p>
-                    <button
-                      onClick={() => setActiveTab('addon')}
-                      className="text-xs font-bold text-slate-900 hover:text-blue-600 cursor-pointer whitespace-nowrap"
-                    >
-                      {lang === 'en' ? 'View details' : 'Lihat detail'}
-                    </button>
-                  </div>
-                </div>
-
-                {/* 3.3 Penjualan Kasir */}
-                <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">{lang === 'en' ? 'Cashier Sales' : 'Penjualan Kasir'}</p>
-                    <p className="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</p>
-                  </div>
-                  <div className="flex items-center justify-between mt-3 pt-2">
-                    <p className="text-xs text-slate-400">{lang === 'en' ? '0 transactions' : '0 transaksi'}</p>
-                    <button
-                      onClick={() => setActiveTab('pos')}
-                      className="text-xs font-bold text-slate-900 hover:text-blue-600 cursor-pointer whitespace-nowrap"
-                    >
-                      {lang === 'en' ? 'View details' : 'Lihat detail'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Row 4: Tren Pemasukan & Presensi Member Charts (100% Identik ke Sistem COAD) */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                
-                {/* 4.1 Tren Pemasukan (Line & Area Chart) */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-base font-bold text-slate-900 tracking-tight">{lang === 'en' ? 'Revenue Trend' : 'Tren Pemasukan'}</h3>
-                    <div className="relative">
-                      <select
-                        value={trendFilter}
-                        onChange={(e) => setTrendFilter(e.target.value as TimeFilter)}
-                        className="appearance-none text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg pl-3 pr-7 py-1.5 cursor-pointer hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-slate-900 shadow-2xs transition"
-                      >
-                        <option value="7days">{lang === 'en' ? 'Last 7 Days' : '7 Hari Terakhir'}</option>
-                        <option value="30days">{lang === 'en' ? 'Last 30 Days' : '30 Hari Terakhir'}</option>
-                      </select>
-                      <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400">
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
-                          <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
-                        </svg>
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Interactive Legend Matching COAD */}
-                  <div className="flex items-center justify-center gap-4 text-xs text-slate-600 my-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowMembership(!showMembership)}
-                      className={`inline-flex items-center gap-1.5 transition cursor-pointer select-none ${
-                        showMembership ? 'opacity-100' : 'opacity-40 line-through text-slate-400'
-                      }`}
-                      title={lang === 'en' ? 'Click to toggle Membership' : 'Klik untuk menyembunyikan / menampilkan Membership'}
-                    >
-                      <span className="w-3 h-3 rounded-[2px] border-2 border-[#4099ff] bg-transparent" />
-                      <span>Membership</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowAddon(!showAddon)}
-                      className={`inline-flex items-center gap-1.5 transition cursor-pointer select-none ${
-                        showAddon ? 'opacity-100' : 'opacity-40 line-through text-slate-400'
-                      }`}
-                      title={lang === 'en' ? 'Click to toggle Add-on' : 'Klik untuk menyembunyikan / menampilkan Add-on'}
-                    >
-                      <span className="w-3 h-3 rounded-[2px] border-2 border-[#18bb85] bg-transparent" />
-                      <span>Add-on</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowPos(!showPos)}
-                      className={`inline-flex items-center gap-1.5 transition cursor-pointer select-none ${
-                        showPos ? 'opacity-100' : 'opacity-40 line-through text-slate-400'
-                      }`}
-                      title={lang === 'en' ? 'Click to toggle POS (Cashier)' : 'Klik untuk menyembunyikan / menampilkan POS (Kasir)'}
-                    >
-                      <span className="w-3 h-3 rounded-[2px] border-2 border-[#64748b] bg-transparent" />
-                      <span>{lang === 'en' ? 'POS (Cashier)' : 'POS (Kasir)'}</span>
-                    </button>
-                  </div>
-
-                  {/* Chart Area */}
-                  <div className="relative w-full overflow-hidden mt-1">
-                    <svg
-                      viewBox="0 0 540 215"
-                      className="w-full h-auto block select-none"
-                      preserveAspectRatio="xMidYMid meet"
-                    >
-                      <defs>
-                        <linearGradient id="addonGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#18bb85" stopOpacity="0.22" />
-                          <stop offset="85%" stopColor="#18bb85" stopOpacity="0.04" />
-                          <stop offset="100%" stopColor="#18bb85" stopOpacity="0.0" />
-                        </linearGradient>
-                        <linearGradient id="membershipGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#4099ff" stopOpacity="0.20" />
-                          <stop offset="85%" stopColor="#4099ff" stopOpacity="0.04" />
-                          <stop offset="100%" stopColor="#4099ff" stopOpacity="0.0" />
-                        </linearGradient>
-                      </defs>
-
-                      {/* Gridlines & Y-Axis Labels */}
-                      {[
-                        { y: 15, label: 'Rp 8.000.000' },
-                        { y: 35, label: 'Rp 7.000.000' },
-                        { y: 55, label: 'Rp 6.000.000' },
-                        { y: 75, label: 'Rp 5.000.000' },
-                        { y: 95, label: 'Rp 4.000.000' },
-                        { y: 115, label: 'Rp 3.000.000' },
-                        { y: 135, label: 'Rp 2.000.000' },
-                        { y: 155, label: 'Rp 1.000.000' },
-                        { y: 175, label: 'Rp 0' },
-                      ].map((grid) => (
-                        <g key={grid.label}>
-                          <line
-                            x1="78"
-                            y1={grid.y}
-                            x2="525"
-                            y2={grid.y}
-                            stroke="#e2e8f0"
-                            strokeWidth="0.8"
-                          />
-                          <text
-                            x="72"
-                            y={grid.y + 3.5}
-                            textAnchor="end"
-                            fill="#94a3b8"
-                            fontSize="10"
-                            fontFamily="system-ui, sans-serif"
-                          >
-                            {grid.label}
-                          </text>
-                        </g>
-                      ))}
-
-                      {/* Add-on Area & Smooth Bezier Line (Green) */}
-                      {showAddon && (
-                        <g>
-                          <path
-                            d="M 85 29 C 110 45, 130 70, 155 73 C 180 76, 200 66, 225 70 C 255 75, 275 174, 295 175 L 505 175 L 505 175 L 85 175 Z"
-                            fill="url(#addonGradient)"
-                          />
-                          <path
-                            d="M 85 29 C 110 45, 130 70, 155 73 C 180 76, 200 66, 225 70 C 255 75, 275 174, 295 175 L 505 175"
-                            fill="none"
-                            stroke="#18bb85"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                          {/* Data points dots */}
-                          {[
-                            { cx: 85, cy: 29 },
-                            { cx: 155, cy: 73 },
-                            { cx: 225, cy: 70 },
-                            { cx: 295, cy: 175 },
-                            { cx: 365, cy: 175 },
-                            { cx: 435, cy: 175 },
-                            { cx: 505, cy: 175 },
-                          ].map((pt, i) => (
-                            <circle
-                              key={i}
-                              cx={pt.cx}
-                              cy={pt.cy}
-                              r="3.5"
-                              fill="#18bb85"
-                              stroke="#ffffff"
-                              strokeWidth="1.2"
-                            />
-                          ))}
-                        </g>
-                      )}
-
-                      {/* Membership Area & Smooth Bezier Line (Blue) */}
-                      {showMembership && (
-                        <g>
-                          <path
-                            d="M 85 93 C 110 125, 130 158, 155 163 C 180 168, 200 170, 225 171 C 250 172, 275 174, 295 175 L 505 175 L 505 175 L 85 175 Z"
-                            fill="url(#membershipGradient)"
-                          />
-                          <path
-                            d="M 85 93 C 110 125, 130 158, 155 163 C 180 168, 200 170, 225 171 C 250 172, 275 174, 295 175 L 505 175"
-                            fill="none"
-                            stroke="#4099ff"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                          {/* Data points dots */}
-                          {[
-                            { cx: 85, cy: 93 },
-                            { cx: 155, cy: 163 },
-                            { cx: 225, cy: 171 },
-                            { cx: 295, cy: 175 },
-                            { cx: 365, cy: 175 },
-                            { cx: 435, cy: 175 },
-                            { cx: 505, cy: 175 },
-                          ].map((pt, i) => (
-                            <circle
-                              key={i}
-                              cx={pt.cx}
-                              cy={pt.cy}
-                              r="3.5"
-                              fill="#4099ff"
-                              stroke="#ffffff"
-                              strokeWidth="1.2"
-                            />
-                          ))}
-                        </g>
-                      )}
-
-                      {/* X-Axis Labels */}
-                      {[
-                        { x: 85, date: '17 Nov' },
-                        { x: 155, date: '18 Nov' },
-                        { x: 225, date: '19 Nov' },
-                        { x: 295, date: '20 Nov' },
-                        { x: 365, date: '21 Nov' },
-                        { x: 435, date: '22 Nov' },
-                        { x: 505, date: '23 Nov' },
-                      ].map((item, idx) => (
-                        <text
-                          key={idx}
-                          x={item.x}
-                          y="198"
-                          textAnchor="middle"
-                          fill="#94a3b8"
-                          fontSize="11"
-                          fontFamily="system-ui, sans-serif"
-                        >
-                          {item.date}
-                        </text>
-                      ))}
-
-                      {/* Interactive Invisible Hover Columns */}
-                      {[
-                        { x: 85, date: '17 Nov', add: 'Rp 7.300.000', mem: 'Rp 4.100.000' },
-                        { x: 155, date: '18 Nov', add: 'Rp 5.100.000', mem: 'Rp 600.000' },
-                        { x: 225, date: '19 Nov', add: 'Rp 5.250.000', mem: 'Rp 200.000' },
-                        { x: 295, date: '20 Nov', add: 'Rp 0', mem: 'Rp 0' },
-                        { x: 365, date: '21 Nov', add: 'Rp 0', mem: 'Rp 0' },
-                        { x: 435, date: '22 Nov', add: 'Rp 0', mem: 'Rp 0' },
-                        { x: 505, date: '23 Nov', add: 'Rp 0', mem: 'Rp 0' },
-                      ].map((col, idx) => (
-                        <rect
-                          key={idx}
-                          x={col.x - 30}
-                          y="10"
-                          width="60"
-                          height="170"
-                          fill="transparent"
-                          className="cursor-pointer"
-                          onMouseEnter={() => setHoveredTrendIdx(idx)}
-                          onMouseLeave={() => setHoveredTrendIdx(null)}
-                        />
-                      ))}
-                    </svg>
-
-                    {/* Tooltip Popup */}
-                    {hoveredTrendIdx !== null && (
-                      <div
-                        className="absolute top-2 pointer-events-none z-20 bg-slate-900/95 text-white text-[11px] p-2.5 rounded-lg shadow-xl backdrop-blur-xs transition-all border border-slate-700"
-                        style={{
-                          left: `${Math.min(Math.max((hoveredTrendIdx * 14.2) + 12, 10), 65)}%`,
-                        }}
-                      >
-                        <p className="font-bold text-slate-300 border-b border-slate-700 pb-1 mb-1">
-                          {[
-                            '17 Nov 2026',
-                            '18 Nov 2026',
-                            '19 Nov 2026',
-                            '20 Nov 2026',
-                            '21 Nov 2026',
-                            '22 Nov 2026',
-                            '23 Nov 2026',
-                          ][hoveredTrendIdx]}
-                        </p>
-                        {showAddon && (
-                          <p className="text-emerald-400 font-medium">
-                            Add-on: {[
-                              'Rp 7.300.000',
-                              'Rp 5.100.000',
-                              'Rp 5.250.000',
-                              'Rp 0',
-                              'Rp 0',
-                              'Rp 0',
-                              'Rp 0',
-                            ][hoveredTrendIdx]}
-                          </p>
-                        )}
-                        {showMembership && (
-                          <p className="text-blue-400 font-medium">
-                            Membership: {[
-                              'Rp 4.100.000',
-                              'Rp 600.000',
-                              'Rp 200.000',
-                              'Rp 0',
-                              'Rp 0',
-                              'Rp 0',
-                              'Rp 0',
-                            ][hoveredTrendIdx]}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* 4.2 Presensi Member (Bar Chart) */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-base font-bold text-slate-900 tracking-tight">{lang === 'en' ? 'Member Attendance' : 'Presensi Member'}</h3>
-                    <div className="relative">
-                      <select
-                        value={presensiFilter}
-                        onChange={(e) => setPresensiFilter(e.target.value as TimeFilter)}
-                        className="appearance-none text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg pl-3 pr-7 py-1.5 cursor-pointer hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-slate-900 shadow-2xs transition"
-                      >
-                        <option value="7days">{lang === 'en' ? 'Last 7 Days' : '7 Hari Terakhir'}</option>
-                        <option value="30days">{lang === 'en' ? 'Last 30 Days' : '30 Hari Terakhir'}</option>
-                      </select>
-                      <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400">
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
-                          <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
-                        </svg>
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Spacer to match header spacing of left card */}
-                  <div className="h-6 my-2" />
-
-                  {/* Chart Area */}
-                  <div className="relative w-full overflow-hidden mt-1">
-                    <svg
-                      viewBox="0 0 540 215"
-                      className="w-full h-auto block select-none"
-                      preserveAspectRatio="xMidYMid meet"
-                    >
-                      {/* Gridlines & Y-Axis Labels (0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88) */}
-                      {[
-                        { y: 15, label: '88' },
-                        { y: 29.5, label: '80' },
-                        { y: 44.1, label: '72' },
-                        { y: 58.6, label: '64' },
-                        { y: 73.2, label: '56' },
-                        { y: 87.7, label: '48' },
-                        { y: 102.3, label: '40' },
-                        { y: 116.8, label: '32' },
-                        { y: 131.4, label: '24' },
-                        { y: 145.9, label: '16' },
-                        { y: 160.5, label: '8' },
-                        { y: 175, label: '0' },
-                      ].map((grid) => (
-                        <g key={grid.label}>
-                          <line
-                            x1="40"
-                            y1={grid.y}
-                            x2="525"
-                            y2={grid.y}
-                            stroke="#e2e8f0"
-                            strokeWidth="0.8"
-                          />
-                          <text
-                            x="32"
-                            y={grid.y + 3.5}
-                            textAnchor="end"
-                            fill="#94a3b8"
-                            fontSize="10"
-                            fontFamily="system-ui, sans-serif"
-                          >
-                            {grid.label}
-                          </text>
-                        </g>
-                      ))}
-
-                      {/* Bars: Dark Slate Blue #3d4b5e matching COAD */}
-                      {/* 17 Nov: low bar (3 check-in) */}
-                      <rect
-                        x="59"
-                        y="169.5"
-                        width="32"
-                        height="5.5"
-                        rx="2"
-                        fill="#3d4b5e"
-                        className="transition-all hover:opacity-85"
-                      />
-
-                      {/* 19 Nov: high bar (80 check-in, reaches line 80!) */}
-                      <rect
-                        x="199"
-                        y="29.5"
-                        width="32"
-                        height="145.5"
-                        rx="3"
-                        fill="#3d4b5e"
-                        className="transition-all hover:opacity-85"
-                      />
-
-                      {/* 23 Nov: low bar (2 check-in, matches checkinRecords.length) */}
-                      <rect
-                        x="479"
-                        y={checkinRecords.length > 2 ? `${175 - (checkinRecords.length / 88) * 160}` : "171.4"}
-                        width="32"
-                        height={checkinRecords.length > 2 ? `${(checkinRecords.length / 88) * 160}` : "3.6"}
-                        rx="2"
-                        fill="#3d4b5e"
-                        className="transition-all hover:opacity-85"
-                      />
-
-                      {/* X-Axis Labels */}
-                      {[
-                        { x: 75, date: '17 Nov' },
-                        { x: 145, date: '18 Nov' },
-                        { x: 215, date: '19 Nov' },
-                        { x: 285, date: '20 Nov' },
-                        { x: 355, date: '21 Nov' },
-                        { x: 425, date: '22 Nov' },
-                        { x: 495, date: '23 Nov' },
-                      ].map((item, idx) => (
-                        <text
-                          key={idx}
-                          x={item.x}
-                          y="198"
-                          textAnchor="middle"
-                          fill="#94a3b8"
-                          fontSize="11"
-                          fontFamily="system-ui, sans-serif"
-                        >
-                          {item.date}
-                        </text>
-                      ))}
-
-                      {/* Interactive Invisible Hover Columns */}
-                      {[
-                        { x: 75, date: '17 Nov', count: 3 },
-                        { x: 145, date: '18 Nov', count: 0 },
-                        { x: 215, date: '19 Nov', count: 80 },
-                        { x: 285, date: '20 Nov', count: 0 },
-                        { x: 355, date: '21 Nov', count: 0 },
-                        { x: 425, date: '22 Nov', count: 0 },
-                        { x: 495, date: '23 Nov', count: checkinRecords.length },
-                      ].map((col, idx) => (
-                        <rect
-                          key={idx}
-                          x={col.x - 30}
-                          y="15"
-                          width="60"
-                          height="165"
-                          fill="transparent"
-                          className="cursor-pointer"
-                          onMouseEnter={() => setHoveredPresensiIdx(idx)}
-                          onMouseLeave={() => setHoveredPresensiIdx(null)}
-                        />
-                      ))}
-                    </svg>
-
-                    {/* Tooltip Popup */}
-                    {hoveredPresensiIdx !== null && (
-                      <div
-                        className="absolute top-2 pointer-events-none z-20 bg-slate-900/95 text-white text-[11px] p-2.5 rounded-lg shadow-xl backdrop-blur-xs transition-all border border-slate-700"
-                        style={{
-                          left: `${Math.min(Math.max((hoveredPresensiIdx * 14.2) + 8, 8), 68)}%`,
-                        }}
-                      >
-                        <p className="font-bold text-slate-300 border-b border-slate-700 pb-1 mb-1">
-                          {[
-                            '17 Nov 2026',
-                            '18 Nov 2026',
-                            '19 Nov 2026',
-                            '20 Nov 2026',
-                            '21 Nov 2026',
-                            '22 Nov 2026',
-                            '23 Nov 2026 (Hari Ini)',
-                          ][hoveredPresensiIdx]}
-                        </p>
-                        <p className="text-white font-medium">
-                          Presensi:{' '}
-                          <span className="font-bold text-blue-400">
-                            {[3, 0, 80, 0, 0, 0, checkinRecords.length][hoveredPresensiIdx]} Orang
-                          </span>
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </>
+            <CoadV2BerandaView
+              lang={lang}
+              checkinCount={checkinRecords.length}
+              onNavigate={(tab) => setActiveTab(tab)}
+              onOpenFollowUp={handleOpenFollowUp}
+            />
           )}
 
           {/* ═══════════ TAB 2: CHECK-IN PRESENSI MEMBER (100% IDENTIK KE COAD) ═══════════ */}
@@ -4446,6 +3830,9 @@ export default function DashboardMockup({
               </div>
             </div>
           )}
+
+          {/* ═══════════ TAB 17: SISTEM (COAD V2) ═══════════ */}
+          {activeTab === 'sistem' && <CoadV2SistemView lang={lang} />}
 
         </main>
       </div>

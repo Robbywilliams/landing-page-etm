@@ -50,8 +50,8 @@ export default function FolkCtaSection() {
 
   const whatsappMessage =
     lang === 'en'
-      ? 'Hello ETM Indonesia, I would like to schedule a free consultation regarding the COAD Gym Management System.'
-      : 'Halo ETM Indonesia, saya ingin berkonsultasi mengenai COAD Sistem Manajemen Gym.';
+      ? 'Hello ETM Indonesia, I would like to consult regarding an integrated management system for my business.'
+      : 'Halo ETM Indonesia, saya ingin berkonsultasi mengenai sistem manajemen terintegrasi untuk bisnis saya.';
 
   const whatsappUrl = `https://wa.me/${siteConfig.contact.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
     whatsappMessage
@@ -386,7 +386,7 @@ export default function FolkCtaSection() {
       data-nav-theme="dark"
       className="relative w-full py-12 sm:py-16 md:py-20"
       style={{
-        background: 'linear-gradient(180deg, #0F0D15 0%, #15131E 55%, #1f1f1f 100%)',
+        background: 'linear-gradient(180deg, #0F0D15 0%, #12101A 55%, #101010 100%)',
       }}
     >
       <div className="max-w-[90rem] mx-auto px-4 sm:px-6">
@@ -423,7 +423,7 @@ export default function FolkCtaSection() {
                     transform: revealed ? 'translateY(0)' : 'translateY(0.35em)',
                   }}
                 >
-                  {lang === 'en' ? 'All gym operations.' : 'Seluruh operasional gym.'}
+                  {lang === 'en' ? 'Our goal: make your business' : 'Target kami: bisnis Anda'}
                 </span>
                 <span
                   className="block md:whitespace-nowrap transition-all duration-[1100ms] delay-100 ease-[cubic-bezier(0.16,1,0.3,1)]"
@@ -432,7 +432,7 @@ export default function FolkCtaSection() {
                     transform: revealed ? 'translateY(0)' : 'translateY(0.35em)',
                   }}
                 >
-                  {lang === 'en' ? 'One unified platform.' : 'Satu platform.'}
+                  {lang === 'en' ? 'easier to manage.' : 'lebih mudah dikelola.'}
                 </span>
               </h2>
             </div>
@@ -450,9 +450,9 @@ export default function FolkCtaSection() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full h-full flex items-center justify-center bg-[#6C3FF5] hover:bg-[#7E57FF] text-white font-sans font-semibold text-sm sm:text-base tracking-[-0.01em] transition-colors duration-150 shadow-[0_0_24px_rgba(108,63,245,0.35)] hover:shadow-[0_0_32px_rgba(108,63,245,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#9A7CFF]"
+                className="etm-nav-btn etm-nav-btn-brand-dark w-full h-full flex items-center justify-center border border-[#6C3FF5] bg-[#6C3FF5] text-white font-sans font-semibold text-sm sm:text-base tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#9A7CFF]"
               >
-                {lang === 'en' ? 'Free Consultation' : 'Konsultasi Sekarang'}
+                {lang === 'en' ? 'Contact ETM Indonesia' : 'Hubungi ETM Indonesia'}
               </a>
             </div>
           </div>

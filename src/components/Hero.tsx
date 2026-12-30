@@ -1,34 +1,30 @@
 import HeroSection from './HeroSection';
-import GymContextShowcase from './GymContextShowcase';
+import EtmCompanySection from './EtmCompanySection';
 import HorizonTransitionSection from './HorizonTransitionSection';
-import SwitchToCoad from './SwitchToCoad';
-import WhoIsItFor from './WhoIsItFor';
-import RealStorySection from './RealStorySection';
-import CoadFaqSection from './CoadFaqSection';
+import EtmProductsSection from './EtmProductsSection';
+import EtmStandardsDialSection from './EtmStandardsDialSection';
+import EtmFaqSection from './EtmFaqSection';
 
 export default function Hero() {
   return (
     <div className="w-full">
-      {/* 1. Unified Attio-style Hero Header + Interactive COAD Dashboard Showcase */}
+      {/* 1. Pure ETM Indonesia Hero + System Blueprint Showcase */}
       <HeroSection />
 
-      {/* 2. Notion-style Integration Hub for COAD Website & Management */}
-      <GymContextShowcase />
+      {/* 2. About ETM (= Easy to Manage) & Core Strengths */}
+      <EtmCompanySection />
 
-      {/* 3. Attio-style Dark Horizon Transition & 5-Column Feature Grid */}
+      {/* 3. Attio-style Dark Luminous Horizon Arc & 5 ETM System Architecture Pillars */}
       <HorizonTransitionSection />
 
-      {/* 4. Before vs After Comparison */}
-      <SwitchToCoad />
+      {/* 4. Products by ETM: Centered Scroll-Stacking Deck (COAD + Redacted Upcoming Slots) */}
+      <EtmProductsSection />
 
-      {/* 4. Audience Showcase */}
-      <WhoIsItFor />
+      {/* 5. Curved Orbital Product Craft Standards Dial (01-04) */}
+      <EtmStandardsDialSection />
 
-      {/* 5. Real Story Section with Matrix ASCII Canvas Animation */}
-      <RealStorySection />
-
-      {/* 6. FAQ Accordion Section */}
-      <CoadFaqSection />
+      {/* 6. ETM Indonesia Company FAQ */}
+      <EtmFaqSection />
     </div>
   );
 }

@@ -39,7 +39,7 @@ export default function SmoothScroll() {
         const element = document.querySelector(href);
         if (element) {
           e.preventDefault();
-          lenis.scrollTo(element as HTMLElement, { offset: -70, duration: 1.2 });
+          lenis.scrollTo(element as HTMLElement, { offset: -24, duration: 1.2 });
         }
       }
     };

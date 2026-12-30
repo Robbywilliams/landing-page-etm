@@ -65,50 +65,50 @@ export default function Preloader({ onComplete }: PreloaderProps) {
       },
     });
 
-    // ── PHASE 1: Concentric circle wipe (0.0s - 0.9s) ──
+    // ── PHASE 1: Snappy concentric circle wipe (0.0s - 0.48s) ──
     tl.to(circles, {
       scale: 1,
-      duration: 0.65,
-      stagger: 0.14,
+      duration: 0.36,
+      stagger: 0.06,
       ease: 'power3.inOut',
     });
 
-    // ── PHASE 2: Logo appears (0.75s - 1.25s) ──
-    tl.set(logo, { visibility: 'visible' }, 0.75);
+    // ── PHASE 2: Logo lockup appears (0.34s - 0.68s) ──
+    tl.set(logo, { visibility: 'visible' }, 0.34);
     tl.to(
       logo,
       {
         scale: 1,
         opacity: 1,
-        duration: 0.5,
-        ease: 'back.out(1.5)',
+        duration: 0.34,
+        ease: 'back.out(1.4)',
       },
-      0.75
+      0.34
     );
 
-    // ── PHASE 3: Hold (1.3s - 2.5s) ──
-    tl.to({}, { duration: 1.2 }, 1.3);
+    // ── PHASE 3: Brief brand settle (0.68s - 0.94s) ──
+    tl.to({}, { duration: 0.26 }, 0.68);
 
-    // ── PHASE 4: Exit fade (2.5s - 3.0s) ──
+    // ── PHASE 4: Fast crisp exit fade (0.94s - 1.24s) ──
     tl.to(
       logo,
       {
-        scale: 0.85,
+        scale: 0.9,
         opacity: 0,
-        duration: 0.45,
+        duration: 0.26,
         ease: 'power2.inOut',
       },
-      2.5
+      0.94
     );
 
     tl.to(
       overlay,
       {
         opacity: 0,
-        duration: 0.45,
+        duration: 0.28,
         ease: 'power2.inOut',
       },
-      2.55
+      0.96
     );
 
     return () => {

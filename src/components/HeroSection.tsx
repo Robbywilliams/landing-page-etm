@@ -257,19 +257,19 @@ export default function HeroSection() {
           <AnnouncementPill href="#tentang" isPaused={isAnimationsPaused} />
         </div>
 
-        {/* Hero Headline (Authoritative high-contrast ETM flagship display scale, uniform dark ink) */}
-        <h1 className="font-inter font-semibold text-[#11101D] text-[32px] sm:text-[44px] md:text-[50px] lg:text-[54px] xl:text-[58px] leading-[1.06] tracking-[-0.036em] text-balance mx-auto max-w-[1040px]">
+        {/* Hero Headline (Bricolage Grotesque display scale, uniform dark ink) */}
+        <h1 className="font-display font-bold text-[#11101D] text-[33px] sm:text-[46px] md:text-[52px] lg:text-[56px] xl:text-[60px] leading-[1.05] tracking-[-0.032em] text-balance mx-auto max-w-[1040px]">
           {copy.headlineLead}
           {copy.headlineAccent}
         </h1>
 
         {/* Hero Subheadline */}
-        <p className="mt-[20px] max-w-[540px] mx-auto font-inter font-normal text-[15px] sm:text-[16.5px] leading-[1.58] tracking-[-0.012em] text-[#4B4E5C] text-balance">
+        <p className="mt-[20px] max-w-[540px] mx-auto font-sans font-normal text-[15px] sm:text-[16.5px] leading-[1.58] tracking-[-0.01em] text-[#4B4E5C] text-balance">
           {copy.subheadline}
         </p>
 
         {/* Centered CTA Button Pair (Brand Violet Primary + Crisp White Outline Secondary) */}
-        <div className="mt-[30px] flex flex-wrap items-center justify-center gap-3 font-inter tracking-[-0.01em]">
+        <div className="mt-[30px] flex flex-wrap items-center justify-center gap-3 font-sans tracking-[-0.01em]">
           <button
             ref={consultTriggerRef}
             type="button"

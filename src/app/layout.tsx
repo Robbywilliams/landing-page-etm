@@ -4,15 +4,17 @@ import './globals.css';
 import { siteConfig } from '@/config/site';
 import SmoothScroll from '@/components/SmoothScroll';
 
-const jakarta = localFont({
-  src: './fonts/plus-jakarta-sans-latin-var.woff2',
-  variable: '--font-jakarta',
+const bricolage = localFont({
+  src: './fonts/bricolage-grotesque-latin-var.woff2',
+  variable: '--font-display',
+  weight: '200 800',
   display: 'swap',
 });
 
-const inter = localFont({
-  src: './fonts/inter-latin-var.woff2',
-  variable: '--font-inter',
+const dmSans = localFont({
+  src: './fonts/dm-sans-latin-var.woff2',
+  variable: '--font-sans',
+  weight: '100 1000',
   display: 'swap',
 });
 
@@ -79,9 +81,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${jakarta.variable} ${inter.variable} ${plexMono.variable}`}
+      className={`${bricolage.variable} ${dmSans.variable} ${plexMono.variable}`}
     >
-      <body className="font-inter antialiased text-[#111111] bg-white selection:bg-[#6C3FF5]/20 selection:text-[#14102B]">
+      <body className="font-sans antialiased text-[#111111] bg-white selection:bg-[#6C3FF5]/20 selection:text-[#14102B]">
         <SmoothScroll />
         {children}
       </body>

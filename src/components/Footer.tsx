@@ -282,10 +282,10 @@ export default function Footer() {
                   textAnchor="middle"
                   fill="black"
                   style={{
-                    fontFamily: 'var(--font-jakarta), sans-serif',
+                    fontFamily: 'var(--font-display), sans-serif',
                     fontWeight: 800,
-                    fontSize: '172px',
-                    letterSpacing: '-0.045em',
+                    fontSize: '170px',
+                    letterSpacing: '-0.04em',
                   }}
                 >
                   ETM Indonesia

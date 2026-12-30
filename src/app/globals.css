@@ -146,10 +146,10 @@ textarea:disabled {
 
   .etm-nav-btn-brand-dark:hover {
     transform: translate(-3px, -3px);
-    background-color: #7E57FF;
-    border-color: #FFFFFF;
+    background-color: #7C52FF;
+    border-color: #C4B5FD;
     color: #FFFFFF;
-    box-shadow: 3px 4px 0 0 #FFFFFF;
+    box-shadow: 3px 4px 0 0 #3B1FA8;
   }
 
   .etm-nav-btn-dark:hover {
@@ -457,6 +457,27 @@ textarea:disabled {
   z-index: 2;
 }
 
+/* Grid-locked precision hover for CTA button: stays flush on grid lines without jumping off-grid */
+.folk-cta-btn {
+  transition:
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease;
+}
+
+@media (hover: hover) {
+  .folk-cta-btn:hover {
+    background-color: #f5f3fa;
+    border-color: #f5f3fa;
+    color: #14102b;
+  }
+}
+
+.folk-cta-btn:active {
+  opacity: 0.9;
+}
+
 @media screen and (min-width: 1440px) {
   .folk-cta-grid {
     --grid-cols: 48;
@@ -479,56 +500,60 @@ textarea:disabled {
 @media screen and (max-width: 991px) {
   .folk-cta-grid {
     --grid-cols: 24;
-    --grid-rows: 11;
-    height: 45.8333cqw;
+    --grid-rows: 10;
+    height: 41.6667cqw;
     grid-template-columns: repeat(24, 4.16667cqw);
-    grid-template-rows: repeat(11, 4.16667cqw);
+    grid-template-rows: repeat(10, 4.16667cqw);
     background-size: 4.16667cqw 4.16667cqw;
   }
 
   .folk-cta-text {
-    grid-area: 3 / 3 / span 4 / span 20;
+    grid-area: 2 / 3 / span 4 / span 20;
   }
 
   .folk-cta-action {
-    grid-area: 8 / 13 / span 2 / span 10;
+    grid-area: 7 / 13 / span 2 / span 10;
   }
 }
 
 @media screen and (max-width: 767px) {
   .folk-cta-grid {
-    --grid-cols: 16;
-    --grid-rows: 19;
-    height: 118.75cqw;
-    grid-template-columns: repeat(16, 6.25cqw);
-    grid-template-rows: repeat(19, 6.25cqw);
-    background-size: 6.25cqw 6.25cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1.5rem;
+    height: auto;
+    min-height: 0;
+    padding: 2.25rem 1.5rem;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: #15131e;
+    background-image: radial-gradient(
+      90% 100% at 50% 0%,
+      rgba(108, 63, 245, 0.14) 0%,
+      rgba(21, 19, 30, 0) 68%
+    );
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.65);
   }
 
   .folk-cta-text {
-    grid-area: 3 / 3 / span 10 / span 12;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    grid-area: auto;
+    background-color: transparent;
+    box-shadow: none;
+    padding: 0;
+    display: block;
+    width: 100%;
+    text-align: left;
   }
 
   .folk-cta-action {
-    grid-area: 14 / 3 / span 3 / span 12;
-  }
-}
-
-@media screen and (max-width: 479px) {
-  .folk-cta-grid {
-    --grid-rows: 20;
-    height: 125cqw;
-    grid-template-rows: repeat(20, 6.25cqw);
-  }
-
-  .folk-cta-text {
-    grid-row: 3 / span 11;
-  }
-
-  .folk-cta-action {
-    grid-row: 15 / span 3;
+    grid-area: auto;
+    background-color: transparent;
+    width: 100%;
   }
 }
 

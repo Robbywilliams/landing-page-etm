@@ -117,10 +117,13 @@ export default function FolkCtaSection() {
         return s / 2147483647;
       };
       lvl.fill(0);
-      for (let k = 0; k < Math.round(n * 0.06); k++) {
+      // Keep touch devices clean and quiet: only a whisper of ambient edge cells
+      const density = W < 768 ? 0.035 : 0.06;
+      const maxLvl = W < 768 ? 0.24 : 0.55;
+      for (let k = 0; k < Math.round(n * density); k++) {
         const i = (rnd() * n) | 0;
         if (mask[i]) continue;
-        lvl[i] = 0.45 + rnd() * 0.55;
+        lvl[i] = 0.14 + rnd() * maxLvl;
         col[i] = (rnd() * 5) | 0;
       }
     };
@@ -253,7 +256,7 @@ export default function FolkCtaSection() {
       }
 
       for (let i = 0; i < n; i++) {
-        if (lvl[i] > 0 && canHover) {
+        if (lvl[i] > 0) {
           lvl[i] -= dt / (quick[i] ? 0.14 : DECAY);
           if (lvl[i] < 0) lvl[i] = 0;
           else live = true;
@@ -398,23 +401,21 @@ export default function FolkCtaSection() {
               opacity: revealed ? 1 : 0.01,
             }}
           >
-            {/* Interactive ETM Violet Canvas Overlay (folk.app grid.js) */}
+            {/* Interactive ETM Violet Canvas Overlay (desktop & tablet grid only; hidden on mobile for clean legibility) */}
             <canvas
               ref={canvasRef}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 w-full h-full z-[1]"
+              className="hidden md:block pointer-events-none absolute inset-0 w-full h-full z-[1]"
               style={{ mixBlendMode: 'screen' }}
             />
 
-            {/* Left Boxed Headline Snapped to Grid Cells */}
+            {/* Boxed Headline (Clean editorial layout on mobile, grid-snapped on md+) */}
             <div className="folk-cta-text">
+              <p className="md:hidden text-[12.5px] font-semibold tracking-wide text-[#B794F6] mb-2.5">
+                {lang === 'en' ? 'Start with ETM Indonesia' : 'Mulai bersama ETM Indonesia'}
+              </p>
               <h2
-                className="font-display font-semibold tracking-[-0.02em] text-[#F5F5F8] m-0 select-none"
-                style={{
-                  fontSize: 'clamp(1.2rem, 2.2cqw, 1.95rem)',
-                  lineHeight: 1.18,
-                  textWrap: 'balance',
-                }}
+                className="font-display font-semibold tracking-[-0.025em] text-[#F5F5F8] m-0 select-none text-[25px] sm:text-[28px] md:text-[clamp(1.35rem,2.2cqw,1.95rem)] leading-[1.2] text-balance"
               >
                 <span
                   className="block md:whitespace-nowrap transition-all duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
@@ -435,9 +436,14 @@ export default function FolkCtaSection() {
                   {lang === 'en' ? 'easier to manage.' : 'lebih mudah dikelola.'}
                 </span>
               </h2>
+              <p className="md:hidden mt-3 text-[14.5px] leading-[1.6] text-[#B5B1C7]">
+                {lang === 'en'
+                  ? 'Discuss your daily workflows directly with the ETM team via WhatsApp.'
+                  : 'Diskusikan kebutuhan sistem operasional bisnis Anda langsung dengan tim ETM.'}
+              </p>
             </div>
 
-            {/* Right Solid ETM Brand CTA Button Snapped to Grid Cells */}
+            {/* Solid ETM Brand CTA Button (Clean pill button on mobile, grid-snapped on md+) */}
             <div
               ref={actionRef}
               className="folk-cta-action transition-all duration-[1100ms] delay-150 ease-[cubic-bezier(0.16,1,0.3,1)]"
@@ -450,7 +456,7 @@ export default function FolkCtaSection() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="etm-nav-btn etm-nav-btn-brand-dark w-full h-full flex items-center justify-center border border-[#6C3FF5] bg-[#6C3FF5] text-white font-sans font-semibold text-sm sm:text-base tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#9A7CFF]"
+                className="folk-cta-btn w-full min-h-[50px] md:h-full rounded-full md:rounded-none flex items-center justify-center border border-[#6C3FF5] bg-[#6C3FF5] text-white font-sans font-semibold text-[14.5px] md:text-base tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#9A7CFF]"
               >
                 {lang === 'en' ? 'Contact ETM Indonesia' : 'Hubungi ETM Indonesia'}
               </a>

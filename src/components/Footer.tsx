@@ -1,14 +1,13 @@
 'use client';
 
-import { useId } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { siteConfig } from '@/config/site';
 import { useLanding } from './LandingContext';
+import EtmFooterEngraving from './EtmFooterEngraving';
 
 export default function Footer() {
   const { lang } = useLanding();
-  const maskId = useId();
 
   const whatsappUrl = `https://wa.me/${siteConfig.contact.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
     siteConfig.contact.whatsappMessage
@@ -27,7 +26,7 @@ export default function Footer() {
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-16 sm:pt-20 lg:pt-24">
         {/* ═══ UPPER GRID: ASYMMETRIC BRAND ANCHOR + 3 NAVIGATION COLUMNS ═══ */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-10 pb-14 sm:pb-16 lg:pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-10 pb-12 sm:pb-16">
           {/* Brand & Direct Contact Column */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-6">
             <div>
@@ -81,7 +80,7 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* 3 Clean Structured Columns (Cal.com rhythm) */}
+          {/* 3 Clean Structured Columns */}
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-10">
             {/* Column 1: Perusahaan */}
             <div>
@@ -208,7 +207,7 @@ export default function Footer() {
         </div>
 
         {/* ═══ MIDDLE DIVIDER ROW: COAD LOGO (LEFT) + COPYRIGHT (RIGHT) ═══ */}
-        <div className="border-t border-white/[0.10] py-8 sm:py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="border-t border-white/[0.10] py-7 sm:py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           {/* Left: Official COAD Logo (clickable to coadgym.com) */}
           <div className="flex flex-wrap items-center gap-4">
             <a
@@ -241,61 +240,8 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* ═══ GIANT CROPPED PHOTO-MASKED WORDMARK (CAL.COM ARCHITECTURAL SIGNATURE) ═══ */}
-      <div
-        aria-hidden="true"
-        className="relative w-full max-w-[1440px] mx-auto px-3 sm:px-6 pt-2 sm:pt-4 overflow-hidden select-none pointer-events-none"
-      >
-        <div className="relative w-full aspect-[1200/175] sm:aspect-[1200/180] overflow-hidden">
-          {/* Layer 1: Sunlit modern architectural studio photograph visible cleanly through the giant letterforms */}
-          <Image
-            src="/brand/etm-footer-wordmark-bg.jpg"
-            alt=""
-            fill
-            sizes="(max-width: 1440px) 100vw, 1440px"
-            className="object-cover object-[center_52%] opacity-85 brightness-[0.82] contrast-[1.05] saturate-[0.88]"
-            unoptimized
-          />
-
-          {/* Layer 2: Fine halftone dot screen texture matching Cal.com's editorial print sheen */}
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage:
-                'radial-gradient(rgba(16, 16, 16, 0.36) 0.9px, transparent 0.9px)',
-              backgroundSize: '3px 3px',
-            }}
-          />
-
-          {/* Layer 3: Inverted SVG cutout mask in exact #101010 footer color so video shows ONLY inside the cropped wordmark */}
-          <svg
-            viewBox="0 0 1200 180"
-            preserveAspectRatio="xMidYMax slice"
-            className="absolute inset-0 w-full h-full block"
-          >
-            <defs>
-              <mask id={maskId}>
-                <rect x="0" y="0" width="1200" height="180" fill="white" />
-                <text
-                  x="600"
-                  y="204"
-                  textAnchor="middle"
-                  fill="black"
-                  style={{
-                    fontFamily: 'var(--font-display), sans-serif',
-                    fontWeight: 800,
-                    fontSize: '170px',
-                    letterSpacing: '-0.04em',
-                  }}
-                >
-                  ETM Indonesia
-                </text>
-              </mask>
-            </defs>
-            <rect x="0" y="0" width="1200" height="180" fill="#101010" mask={`url(#${maskId})`} />
-          </svg>
-        </div>
-      </div>
+      {/* ═══ FULL-BLEED PANORAMIC ETM HQ STEEL ENGRAVING (ORGANIC INK REVEAL + LIVING WALKERS) ═══ */}
+      <EtmFooterEngraving />
     </footer>
   );
 }
